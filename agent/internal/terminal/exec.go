@@ -11,8 +11,8 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 type execCreateRequest struct {
@@ -65,7 +65,7 @@ func CreateExec(ctx context.Context, client *docker.Client, containerID string, 
 	}
 	if resp.ID == "" {
 		return "", &docker.Error{
-			Code:    dockviewv1.ErrorCode_OPERATION_FAILED,
+			Code:    hakov1.ErrorCode_OPERATION_FAILED,
 			Message: "docker returned empty exec id",
 		}
 	}
@@ -106,7 +106,7 @@ func AttachExec(ctx context.Context, client *docker.Client, execID string) (net.
 		_ = resp.Body.Close()
 		_ = conn.Close()
 		return nil, nil, &docker.Error{
-			Code:       dockviewv1.ErrorCode_OPERATION_FAILED,
+			Code:       hakov1.ErrorCode_OPERATION_FAILED,
 			StatusCode: resp.StatusCode,
 			Message:    fmt.Sprintf("exec attach failed with HTTP %d", resp.StatusCode),
 		}

@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -46,21 +46,21 @@ func TestContainerActionLifecycle(t *testing.T) {
 	ctx := context.Background()
 
 	actions := []struct {
-		action  dockviewv1.ContainerActionType
+		action  hakov1.ContainerActionType
 		timeout int64
 		force   bool
 		want    string
 	}{
-		{dockviewv1.ContainerActionType_CONTAINER_START, 0, false, "POST /containers/c1/start"},
-		{dockviewv1.ContainerActionType_CONTAINER_STOP, 10, false, "POST /containers/c1/stop?t=10"},
-		{dockviewv1.ContainerActionType_CONTAINER_RESTART, 5, false, "POST /containers/c1/restart?t=5"},
-		{dockviewv1.ContainerActionType_CONTAINER_PAUSE, 0, false, "POST /containers/c1/pause"},
-		{dockviewv1.ContainerActionType_CONTAINER_UNPAUSE, 0, false, "POST /containers/c1/unpause"},
-		{dockviewv1.ContainerActionType_CONTAINER_REMOVE, 0, true, "DELETE /containers/c1?force=1"},
+		{hakov1.ContainerActionType_CONTAINER_START, 0, false, "POST /containers/c1/start"},
+		{hakov1.ContainerActionType_CONTAINER_STOP, 10, false, "POST /containers/c1/stop?t=10"},
+		{hakov1.ContainerActionType_CONTAINER_RESTART, 5, false, "POST /containers/c1/restart?t=5"},
+		{hakov1.ContainerActionType_CONTAINER_PAUSE, 0, false, "POST /containers/c1/pause"},
+		{hakov1.ContainerActionType_CONTAINER_UNPAUSE, 0, false, "POST /containers/c1/unpause"},
+		{hakov1.ContainerActionType_CONTAINER_REMOVE, 0, true, "DELETE /containers/c1?force=1"},
 	}
 
 	for _, tc := range actions {
-		resp, err := cs.ContainerAction(ctx, &dockviewv1.ContainerActionRequest{
+		resp, err := cs.ContainerAction(ctx, &hakov1.ContainerActionRequest{
 			ContainerId:    "c1",
 			Action:         tc.action,
 			TimeoutSeconds: tc.timeout,
@@ -82,9 +82,9 @@ func TestContainerActionLifecycle(t *testing.T) {
 		}
 	}
 
-	_, err = cs.ContainerAction(ctx, &dockviewv1.ContainerActionRequest{
+	_, err = cs.ContainerAction(ctx, &hakov1.ContainerActionRequest{
 		ContainerId: "c1",
-		Action:      dockviewv1.ContainerActionType_CONTAINER_ACTION_UNSPECIFIED,
+		Action:      hakov1.ContainerActionType_CONTAINER_ACTION_UNSPECIFIED,
 	})
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("expected InvalidArgument for unspecified action, got %v", status.Code(err))

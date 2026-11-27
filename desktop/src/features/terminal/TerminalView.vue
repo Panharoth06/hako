@@ -87,7 +87,7 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="flex min-h-0 flex-1 flex-col gap-5">
     <PageHeader
       title="Terminal"
       description="Interactive Docker exec sessions without inbound SSH shells."
@@ -138,6 +138,7 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
 
       <ContainerTerminal
         v-else
+        fill-height
         :server-id="serverStore.selectedServer?.id"
         :container-id="selectedContainerId"
         :container-name="selectedContainerName"

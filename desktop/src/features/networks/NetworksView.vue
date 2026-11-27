@@ -43,6 +43,7 @@ const {
   systemCount,
   customBridgeCount,
   loading,
+  refreshing,
   error,
   announcement,
   searchQuery,
@@ -244,10 +245,10 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
             <Plus class="h-3.5 w-3.5" aria-hidden="true" />
             Create Network
           </Button>
-          <Button variant="outline" size="sm" :disabled="loading" @click="syncNetworks">
+          <Button variant="outline" size="sm" :disabled="refreshing" @click="syncNetworks">
             <RefreshCw
               class="h-3.5 w-3.5"
-              :class="{ 'animate-spin': loading }"
+              :class="{ 'animate-spin': refreshing }"
               aria-hidden="true"
             />
             Refresh

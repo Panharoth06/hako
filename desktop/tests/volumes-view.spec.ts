@@ -174,7 +174,7 @@ describe('VolumesView', () => {
     expect(document.body.textContent).toContain(
       '/var/lib/docker/volumes/postgres-primary-data/_data',
     );
-    expect(document.body.textContent).toContain('com.dockview.backup=daily');
+    expect(document.body.textContent).toContain('com.hako.backup=daily');
     const closeInspectBtn = Array.from(document.body.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === 'Close',
     ) as HTMLButtonElement;

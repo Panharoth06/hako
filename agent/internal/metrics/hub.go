@@ -6,12 +6,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 // HostSampler samples host metrics on demand.
 type HostSampler interface {
-	Sample(ctx context.Context) (*dockviewv1.HostMetricsResponse, error)
+	Sample(ctx context.Context) (*hakov1.HostMetricsResponse, error)
 }
 
 // HostHub fans out lazy-sampled host metrics across subscribers using
@@ -20,11 +20,11 @@ type HostHub struct {
 	sampler     HostSampler
 	minInterval time.Duration
 
-	latest atomic.Pointer[dockviewv1.HostMetricsResponse]
+	latest atomic.Pointer[hakov1.HostMetricsResponse]
 
 	mu          sync.Mutex
 	nextID      uint64
-	subscribers map[uint64]chan *dockviewv1.HostMetricsResponse
+	subscribers map[uint64]chan *hakov1.HostMetricsResponse
 	cancelLoop  context.CancelFunc
 	loopDone    chan struct{}
 }
@@ -38,7 +38,7 @@ func NewHostHub(sampler HostSampler, defaultInterval time.Duration) *HostHub {
 	return &HostHub{
 		sampler:     sampler,
 		minInterval: defaultInterval,
-		subscribers: make(map[uint64]chan *dockviewv1.HostMetricsResponse),
+		subscribers: make(map[uint64]chan *hakov1.HostMetricsResponse),
 	}
 }
 
@@ -50,7 +50,7 @@ func (h *HostHub) SubscriberCount() int {
 }
 
 // Latest returns the latest cached snapshot if recent, or collects a fresh one.
-func (h *HostHub) Latest(ctx context.Context) (*dockviewv1.HostMetricsResponse, error) {
+func (h *HostHub) Latest(ctx context.Context) (*hakov1.HostMetricsResponse, error) {
 	if snap := h.latest.Load(); snap != nil {
 		if time.Since(time.UnixMilli(snap.GetTimestampUnixMs())) < h.minInterval {
 			return snap, nil
@@ -66,12 +66,12 @@ func (h *HostHub) Latest(ctx context.Context) (*dockviewv1.HostMetricsResponse, 
 
 // Subscribe registers a coalesced size-1 subscriber channel and starts the
 // background sampler lazily when transitioning from 0 -> 1 subscribers.
-func (h *HostHub) Subscribe(interval time.Duration) (<-chan *dockviewv1.HostMetricsResponse, func()) {
+func (h *HostHub) Subscribe(interval time.Duration) (<-chan *hakov1.HostMetricsResponse, func()) {
 	if interval <= 0 {
 		interval = h.minInterval
 	}
 
-	ch := make(chan *dockviewv1.HostMetricsResponse, 1)
+	ch := make(chan *hakov1.HostMetricsResponse, 1)
 
 	h.mu.Lock()
 	h.nextID++

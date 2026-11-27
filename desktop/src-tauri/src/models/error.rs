@@ -1,4 +1,4 @@
-use crate::proto::dockview::v1::{ErrorCode as ProtoErrorCode, RequestMeta};
+use crate::proto::hako::v1::{ErrorCode as ProtoErrorCode, RequestMeta};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 

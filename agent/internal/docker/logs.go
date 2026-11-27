@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 const logBufferSize = 8 * 1024
@@ -42,7 +42,7 @@ type LogOptions struct {
 }
 
 // StreamLogs reads Docker container logs and invokes onEntry for each parsed line.
-func (c *Client) StreamLogs(ctx context.Context, containerID string, opts LogOptions, onEntry func(*dockviewv1.ContainerLogEntry) error) error {
+func (c *Client) StreamLogs(ctx context.Context, containerID string, opts LogOptions, onEntry func(*hakov1.ContainerLogEntry) error) error {
 	if err := ValidateContainerID(containerID); err != nil {
 		return err
 	}
@@ -78,7 +78,7 @@ func (c *Client) StreamLogs(ctx context.Context, containerID string, opts LogOpt
 	return readMultiplexedLogStream(resp.Body, opts.Timestamps, onEntry)
 }
 
-func readTTYLogStream(r io.Reader, hasTimestamps bool, onEntry func(*dockviewv1.ContainerLogEntry) error) error {
+func readTTYLogStream(r io.Reader, hasTimestamps bool, onEntry func(*hakov1.ContainerLogEntry) error) error {
 	br := logReaderPool.Get().(*bufio.Reader)
 	br.Reset(r)
 	defer func() {
@@ -89,7 +89,7 @@ func readTTYLogStream(r io.Reader, hasTimestamps bool, onEntry func(*dockviewv1.
 	for {
 		line, err := br.ReadString('\n')
 		if len(line) > 0 {
-			entry := parseLogLine(dockviewv1.LogStreamType_LOG_STREAM_STDOUT, strings.TrimRight(line, "\r\n"), hasTimestamps)
+			entry := parseLogLine(hakov1.LogStreamType_LOG_STREAM_STDOUT, strings.TrimRight(line, "\r\n"), hasTimestamps)
 			if cbErr := onEntry(entry); cbErr != nil {
 				return cbErr
 			}
@@ -103,7 +103,7 @@ func readTTYLogStream(r io.Reader, hasTimestamps bool, onEntry func(*dockviewv1.
 	}
 }
 
-func readMultiplexedLogStream(r io.Reader, hasTimestamps bool, onEntry func(*dockviewv1.ContainerLogEntry) error) error {
+func readMultiplexedLogStream(r io.Reader, hasTimestamps bool, onEntry func(*hakov1.ContainerLogEntry) error) error {
 	br := logReaderPool.Get().(*bufio.Reader)
 	br.Reset(r)
 	defer func() {
@@ -125,9 +125,9 @@ func readMultiplexedLogStream(r io.Reader, hasTimestamps bool, onEntry func(*doc
 			return err
 		}
 
-		streamType := dockviewv1.LogStreamType_LOG_STREAM_STDOUT
+		streamType := hakov1.LogStreamType_LOG_STREAM_STDOUT
 		if header[0] == 2 {
-			streamType = dockviewv1.LogStreamType_LOG_STREAM_STDERR
+			streamType = hakov1.LogStreamType_LOG_STREAM_STDERR
 		}
 		frameLen := int(binary.BigEndian.Uint32(header[4:8]))
 		if frameLen == 0 {
@@ -157,7 +157,7 @@ func readMultiplexedLogStream(r io.Reader, hasTimestamps bool, onEntry func(*doc
 	}
 }
 
-func parseLogLine(stream dockviewv1.LogStreamType, raw string, hasTimestamps bool) *dockviewv1.ContainerLogEntry {
+func parseLogLine(stream hakov1.LogStreamType, raw string, hasTimestamps bool) *hakov1.ContainerLogEntry {
 	tsMs := time.Now().UTC().UnixMilli()
 	msg := raw
 	if hasTimestamps {
@@ -168,7 +168,7 @@ func parseLogLine(stream dockviewv1.LogStreamType, raw string, hasTimestamps boo
 			}
 		}
 	}
-	return &dockviewv1.ContainerLogEntry{
+	return &hakov1.ContainerLogEntry{
 		TimestampUnixMs: tsMs,
 		Stream:          stream,
 		Message:         msg,

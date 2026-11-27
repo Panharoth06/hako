@@ -7,17 +7,17 @@ import (
 	"testing"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
 type pingSystemServer struct {
-	dockviewv1.UnimplementedSystemServiceServer
+	hakov1.UnimplementedSystemServiceServer
 }
 
-func (pingSystemServer) HealthCheck(_ context.Context, _ *dockviewv1.HealthCheckRequest) (*dockviewv1.HealthCheckResponse, error) {
-	return &dockviewv1.HealthCheckResponse{
+func (pingSystemServer) HealthCheck(_ context.Context, _ *hakov1.HealthCheckRequest) (*hakov1.HealthCheckResponse, error) {
+	return &hakov1.HealthCheckResponse{
 		AgentReachable:  true,
 		DockerReachable: false,
 		AgentVersion:    "test",
@@ -29,7 +29,7 @@ func TestServeStdioRPCAndCleanEOFShutdown(t *testing.T) {
 	s2cR, s2cW := io.Pipe()
 
 	srv := NewGRPCServer()
-	dockviewv1.RegisterSystemServiceServer(srv, pingSystemServer{})
+	hakov1.RegisterSystemServiceServer(srv, pingSystemServer{})
 
 	serveDone := make(chan error, 1)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -53,11 +53,11 @@ func TestServeStdioRPCAndCleanEOFShutdown(t *testing.T) {
 		t.Fatalf("grpc.NewClient: %v", err)
 	}
 
-	client := dockviewv1.NewSystemServiceClient(cc)
+	client := hakov1.NewSystemServiceClient(cc)
 	rpcCtx, rpcCancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer rpcCancel()
 
-	resp, err := client.HealthCheck(rpcCtx, &dockviewv1.HealthCheckRequest{})
+	resp, err := client.HealthCheck(rpcCtx, &hakov1.HealthCheckRequest{})
 	if err != nil {
 		t.Fatalf("HealthCheck over stdio: %v", err)
 	}

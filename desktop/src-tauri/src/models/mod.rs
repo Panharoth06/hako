@@ -145,6 +145,15 @@ pub struct ServerInfo {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct AgentProcessMetrics {
+    pub rss_bytes: u64,
+    pub cpu_percent: f64,
+    pub memory_limit_bytes: u64,
+    pub goroutines: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HealthStatus {
     pub server_id: String,
     pub state: ConnectionState,
@@ -152,6 +161,8 @@ pub struct HealthStatus {
     pub docker_reachable: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub latency_ms: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_metrics: Option<AgentProcessMetrics>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<AppError>,
     pub checked_at: String,
@@ -435,6 +446,14 @@ pub struct HostMetricsFrame {
     pub disk_total_bytes: u64,
     pub network_rx_bytes_per_sec: f64,
     pub network_tx_bytes_per_sec: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_rss_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_cpu_percent: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_memory_limit_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_goroutines: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -498,6 +517,22 @@ pub enum TerminalStreamEvent {
     Closed,
 }
 
+fn default_metrics_timeline_minutes() -> u32 {
+    1
+}
+
+fn default_reconnect_on_startup() -> bool {
+    true
+}
+
+fn default_retention_days() -> u32 {
+    7
+}
+
+fn default_background_container_stats() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserPreferences {
@@ -509,9 +544,22 @@ pub struct UserPreferences {
     pub high_contrast: bool,
     pub terminal_theme: String,
     pub metrics_interval_seconds: u32,
+    #[serde(default = "default_metrics_timeline_minutes")]
     pub metrics_timeline_minutes: u32,
     pub log_tail_cap: u32,
     pub terminal_font_size: u32,
+    #[serde(default = "default_reconnect_on_startup")]
+    pub reconnect_on_startup: bool,
+    #[serde(default = "default_background_container_stats")]
+    pub background_container_stats: bool,
+    #[serde(default)]
+    pub last_selected_server_id: Option<String>,
+    #[serde(default)]
+    pub last_connected_server_ids: Vec<String>,
+    #[serde(default = "default_retention_days")]
+    pub events_retention_days: u32,
+    #[serde(default = "default_retention_days")]
+    pub logs_retention_days: u32,
 }
 
 impl Default for UserPreferences {
@@ -525,11 +573,36 @@ impl Default for UserPreferences {
             high_contrast: false,
             terminal_theme: "auto".to_string(),
             metrics_interval_seconds: 2,
-            metrics_timeline_minutes: 15,
+            metrics_timeline_minutes: 1,
             log_tail_cap: 2000,
             terminal_font_size: 13,
+            reconnect_on_startup: true,
+            background_container_stats: true,
+            last_selected_server_id: None,
+            last_connected_server_ids: Vec::new(),
+            events_retention_days: 7,
+            logs_retention_days: 7,
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StorageSummary {
+    pub db_path: String,
+    pub db_bytes: u64,
+    pub cache_bytes: u64,
+    pub total_bytes: u64,
+    pub events_count: u64,
+    pub events_bytes: u64,
+    pub logs_count: u64,
+    pub logs_bytes: u64,
+    pub metrics_count: u64,
+    pub metrics_bytes: u64,
+    pub stats_count: u64,
+    pub stats_bytes: u64,
+    pub history_count: u64,
+    pub history_bytes: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

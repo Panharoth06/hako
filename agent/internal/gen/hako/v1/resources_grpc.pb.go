@@ -2,9 +2,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v7.36.2
-// source: dockview/v1/resources.proto
+// source: hako/v1/resources.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	context "context"
@@ -19,12 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ImageService_ListImages_FullMethodName   = "/dockview.v1.ImageService/ListImages"
-	ImageService_InspectImage_FullMethodName = "/dockview.v1.ImageService/InspectImage"
-	ImageService_PullImage_FullMethodName    = "/dockview.v1.ImageService/PullImage"
-	ImageService_TagImage_FullMethodName     = "/dockview.v1.ImageService/TagImage"
-	ImageService_RemoveImage_FullMethodName  = "/dockview.v1.ImageService/RemoveImage"
-	ImageService_PruneImages_FullMethodName  = "/dockview.v1.ImageService/PruneImages"
+	ImageService_ListImages_FullMethodName   = "/hako.v1.ImageService/ListImages"
+	ImageService_InspectImage_FullMethodName = "/hako.v1.ImageService/InspectImage"
+	ImageService_PullImage_FullMethodName    = "/hako.v1.ImageService/PullImage"
+	ImageService_TagImage_FullMethodName     = "/hako.v1.ImageService/TagImage"
+	ImageService_RemoveImage_FullMethodName  = "/hako.v1.ImageService/RemoveImage"
+	ImageService_PruneImages_FullMethodName  = "/hako.v1.ImageService/PruneImages"
 )
 
 // ImageServiceClient is the client API for ImageService service.
@@ -280,7 +280,7 @@ func _ImageService_PruneImages_Handler(srv interface{}, ctx context.Context, dec
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ImageService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.ImageService",
+	ServiceName: "hako.v1.ImageService",
 	HandlerType: (*ImageServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -311,15 +311,15 @@ var ImageService_ServiceDesc = grpc.ServiceDesc{
 			ServerStreams: true,
 		},
 	},
-	Metadata: "dockview/v1/resources.proto",
+	Metadata: "hako/v1/resources.proto",
 }
 
 const (
-	VolumeService_ListVolumes_FullMethodName   = "/dockview.v1.VolumeService/ListVolumes"
-	VolumeService_InspectVolume_FullMethodName = "/dockview.v1.VolumeService/InspectVolume"
-	VolumeService_CreateVolume_FullMethodName  = "/dockview.v1.VolumeService/CreateVolume"
-	VolumeService_RemoveVolume_FullMethodName  = "/dockview.v1.VolumeService/RemoveVolume"
-	VolumeService_PruneVolumes_FullMethodName  = "/dockview.v1.VolumeService/PruneVolumes"
+	VolumeService_ListVolumes_FullMethodName   = "/hako.v1.VolumeService/ListVolumes"
+	VolumeService_InspectVolume_FullMethodName = "/hako.v1.VolumeService/InspectVolume"
+	VolumeService_CreateVolume_FullMethodName  = "/hako.v1.VolumeService/CreateVolume"
+	VolumeService_RemoveVolume_FullMethodName  = "/hako.v1.VolumeService/RemoveVolume"
+	VolumeService_PruneVolumes_FullMethodName  = "/hako.v1.VolumeService/PruneVolumes"
 )
 
 // VolumeServiceClient is the client API for VolumeService service.
@@ -540,7 +540,7 @@ func _VolumeService_PruneVolumes_Handler(srv interface{}, ctx context.Context, d
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var VolumeService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.VolumeService",
+	ServiceName: "hako.v1.VolumeService",
 	HandlerType: (*VolumeServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -565,16 +565,16 @@ var VolumeService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "dockview/v1/resources.proto",
+	Metadata: "hako/v1/resources.proto",
 }
 
 const (
-	NetworkService_ListNetworks_FullMethodName      = "/dockview.v1.NetworkService/ListNetworks"
-	NetworkService_InspectNetwork_FullMethodName    = "/dockview.v1.NetworkService/InspectNetwork"
-	NetworkService_CreateNetwork_FullMethodName     = "/dockview.v1.NetworkService/CreateNetwork"
-	NetworkService_RemoveNetwork_FullMethodName     = "/dockview.v1.NetworkService/RemoveNetwork"
-	NetworkService_ConnectNetwork_FullMethodName    = "/dockview.v1.NetworkService/ConnectNetwork"
-	NetworkService_DisconnectNetwork_FullMethodName = "/dockview.v1.NetworkService/DisconnectNetwork"
+	NetworkService_ListNetworks_FullMethodName      = "/hako.v1.NetworkService/ListNetworks"
+	NetworkService_InspectNetwork_FullMethodName    = "/hako.v1.NetworkService/InspectNetwork"
+	NetworkService_CreateNetwork_FullMethodName     = "/hako.v1.NetworkService/CreateNetwork"
+	NetworkService_RemoveNetwork_FullMethodName     = "/hako.v1.NetworkService/RemoveNetwork"
+	NetworkService_ConnectNetwork_FullMethodName    = "/hako.v1.NetworkService/ConnectNetwork"
+	NetworkService_DisconnectNetwork_FullMethodName = "/hako.v1.NetworkService/DisconnectNetwork"
 )
 
 // NetworkServiceClient is the client API for NetworkService service.
@@ -828,7 +828,7 @@ func _NetworkService_DisconnectNetwork_Handler(srv interface{}, ctx context.Cont
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var NetworkService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.NetworkService",
+	ServiceName: "hako.v1.NetworkService",
 	HandlerType: (*NetworkServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -857,11 +857,11 @@ var NetworkService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "dockview/v1/resources.proto",
+	Metadata: "hako/v1/resources.proto",
 }
 
 const (
-	HostCommandService_ExecuteHostCommand_FullMethodName = "/dockview.v1.HostCommandService/ExecuteHostCommand"
+	HostCommandService_ExecuteHostCommand_FullMethodName = "/hako.v1.HostCommandService/ExecuteHostCommand"
 )
 
 // HostCommandServiceClient is the client API for HostCommandService service.
@@ -950,7 +950,7 @@ func _HostCommandService_ExecuteHostCommand_Handler(srv interface{}, ctx context
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var HostCommandService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.HostCommandService",
+	ServiceName: "hako.v1.HostCommandService",
 	HandlerType: (*HostCommandServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -959,5 +959,5 @@ var HostCommandService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "dockview/v1/resources.proto",
+	Metadata: "hako/v1/resources.proto",
 }

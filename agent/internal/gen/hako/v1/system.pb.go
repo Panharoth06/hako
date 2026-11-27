@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.36.2
-// source: dockview/v1/system.proto
+// source: hako/v1/system.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -30,7 +30,7 @@ type AgentInfoRequest struct {
 
 func (x *AgentInfoRequest) Reset() {
 	*x = AgentInfoRequest{}
-	mi := &file_dockview_v1_system_proto_msgTypes[0]
+	mi := &file_hako_v1_system_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +42,7 @@ func (x *AgentInfoRequest) String() string {
 func (*AgentInfoRequest) ProtoMessage() {}
 
 func (x *AgentInfoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[0]
+	mi := &file_hako_v1_system_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +55,7 @@ func (x *AgentInfoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentInfoRequest.ProtoReflect.Descriptor instead.
 func (*AgentInfoRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *AgentInfoRequest) GetMeta() *RequestMeta {
@@ -82,7 +82,7 @@ type AgentInfoResponse struct {
 
 func (x *AgentInfoResponse) Reset() {
 	*x = AgentInfoResponse{}
-	mi := &file_dockview_v1_system_proto_msgTypes[1]
+	mi := &file_hako_v1_system_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -94,7 +94,7 @@ func (x *AgentInfoResponse) String() string {
 func (*AgentInfoResponse) ProtoMessage() {}
 
 func (x *AgentInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[1]
+	mi := &file_hako_v1_system_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -107,7 +107,7 @@ func (x *AgentInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentInfoResponse.ProtoReflect.Descriptor instead.
 func (*AgentInfoResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *AgentInfoResponse) GetHostname() string {
@@ -182,7 +182,7 @@ type HealthCheckRequest struct {
 
 func (x *HealthCheckRequest) Reset() {
 	*x = HealthCheckRequest{}
-	mi := &file_dockview_v1_system_proto_msgTypes[2]
+	mi := &file_hako_v1_system_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -194,7 +194,7 @@ func (x *HealthCheckRequest) String() string {
 func (*HealthCheckRequest) ProtoMessage() {}
 
 func (x *HealthCheckRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[2]
+	mi := &file_hako_v1_system_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -207,7 +207,7 @@ func (x *HealthCheckRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthCheckRequest.ProtoReflect.Descriptor instead.
 func (*HealthCheckRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{2}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *HealthCheckRequest) GetMeta() *RequestMeta {
@@ -215,6 +215,74 @@ func (x *HealthCheckRequest) GetMeta() *RequestMeta {
 		return x.Meta
 	}
 	return nil
+}
+
+type AgentProcessMetrics struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	RssBytes         uint64                 `protobuf:"varint,1,opt,name=rss_bytes,json=rssBytes,proto3" json:"rss_bytes,omitempty"`
+	CpuPercent       float64                `protobuf:"fixed64,2,opt,name=cpu_percent,json=cpuPercent,proto3" json:"cpu_percent,omitempty"`
+	MemoryLimitBytes uint64                 `protobuf:"varint,3,opt,name=memory_limit_bytes,json=memoryLimitBytes,proto3" json:"memory_limit_bytes,omitempty"`
+	Goroutines       uint32                 `protobuf:"varint,4,opt,name=goroutines,proto3" json:"goroutines,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AgentProcessMetrics) Reset() {
+	*x = AgentProcessMetrics{}
+	mi := &file_hako_v1_system_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentProcessMetrics) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentProcessMetrics) ProtoMessage() {}
+
+func (x *AgentProcessMetrics) ProtoReflect() protoreflect.Message {
+	mi := &file_hako_v1_system_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentProcessMetrics.ProtoReflect.Descriptor instead.
+func (*AgentProcessMetrics) Descriptor() ([]byte, []int) {
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AgentProcessMetrics) GetRssBytes() uint64 {
+	if x != nil {
+		return x.RssBytes
+	}
+	return 0
+}
+
+func (x *AgentProcessMetrics) GetCpuPercent() float64 {
+	if x != nil {
+		return x.CpuPercent
+	}
+	return 0
+}
+
+func (x *AgentProcessMetrics) GetMemoryLimitBytes() uint64 {
+	if x != nil {
+		return x.MemoryLimitBytes
+	}
+	return 0
+}
+
+func (x *AgentProcessMetrics) GetGoroutines() uint32 {
+	if x != nil {
+		return x.Goroutines
+	}
+	return 0
 }
 
 type HealthCheckResponse struct {
@@ -225,13 +293,14 @@ type HealthCheckResponse struct {
 	DockerVersion   string                 `protobuf:"bytes,4,opt,name=docker_version,json=dockerVersion,proto3" json:"docker_version,omitempty"`
 	DockerError     *AgentError            `protobuf:"bytes,5,opt,name=docker_error,json=dockerError,proto3" json:"docker_error,omitempty"`
 	CheckedAtUnixMs int64                  `protobuf:"varint,6,opt,name=checked_at_unix_ms,json=checkedAtUnixMs,proto3" json:"checked_at_unix_ms,omitempty"`
+	AgentMetrics    *AgentProcessMetrics   `protobuf:"bytes,7,opt,name=agent_metrics,json=agentMetrics,proto3" json:"agent_metrics,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *HealthCheckResponse) Reset() {
 	*x = HealthCheckResponse{}
-	mi := &file_dockview_v1_system_proto_msgTypes[3]
+	mi := &file_hako_v1_system_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -243,7 +312,7 @@ func (x *HealthCheckResponse) String() string {
 func (*HealthCheckResponse) ProtoMessage() {}
 
 func (x *HealthCheckResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[3]
+	mi := &file_hako_v1_system_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -256,7 +325,7 @@ func (x *HealthCheckResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthCheckResponse.ProtoReflect.Descriptor instead.
 func (*HealthCheckResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{3}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *HealthCheckResponse) GetAgentReachable() bool {
@@ -301,6 +370,13 @@ func (x *HealthCheckResponse) GetCheckedAtUnixMs() int64 {
 	return 0
 }
 
+func (x *HealthCheckResponse) GetAgentMetrics() *AgentProcessMetrics {
+	if x != nil {
+		return x.AgentMetrics
+	}
+	return nil
+}
+
 type HostMetricsRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Meta            *RequestMeta           `protobuf:"bytes,1,opt,name=meta,proto3" json:"meta,omitempty"`
@@ -311,7 +387,7 @@ type HostMetricsRequest struct {
 
 func (x *HostMetricsRequest) Reset() {
 	*x = HostMetricsRequest{}
-	mi := &file_dockview_v1_system_proto_msgTypes[4]
+	mi := &file_hako_v1_system_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -323,7 +399,7 @@ func (x *HostMetricsRequest) String() string {
 func (*HostMetricsRequest) ProtoMessage() {}
 
 func (x *HostMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[4]
+	mi := &file_hako_v1_system_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -336,7 +412,7 @@ func (x *HostMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostMetricsRequest.ProtoReflect.Descriptor instead.
 func (*HostMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{4}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *HostMetricsRequest) GetMeta() *RequestMeta {
@@ -354,27 +430,31 @@ func (x *HostMetricsRequest) GetIntervalSeconds() uint32 {
 }
 
 type HostMetricsResponse struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	TimestampUnixMs      int64                  `protobuf:"varint,1,opt,name=timestamp_unix_ms,json=timestampUnixMs,proto3" json:"timestamp_unix_ms,omitempty"`
-	CpuPercent           float64                `protobuf:"fixed64,2,opt,name=cpu_percent,json=cpuPercent,proto3" json:"cpu_percent,omitempty"`
-	LoadAvg_1            float64                `protobuf:"fixed64,3,opt,name=load_avg_1,json=loadAvg1,proto3" json:"load_avg_1,omitempty"`
-	LoadAvg_5            float64                `protobuf:"fixed64,4,opt,name=load_avg_5,json=loadAvg5,proto3" json:"load_avg_5,omitempty"`
-	LoadAvg_15           float64                `protobuf:"fixed64,5,opt,name=load_avg_15,json=loadAvg15,proto3" json:"load_avg_15,omitempty"`
-	MemoryUsedBytes      uint64                 `protobuf:"varint,6,opt,name=memory_used_bytes,json=memoryUsedBytes,proto3" json:"memory_used_bytes,omitempty"`
-	MemoryTotalBytes     uint64                 `protobuf:"varint,7,opt,name=memory_total_bytes,json=memoryTotalBytes,proto3" json:"memory_total_bytes,omitempty"`
-	SwapUsedBytes        uint64                 `protobuf:"varint,8,opt,name=swap_used_bytes,json=swapUsedBytes,proto3" json:"swap_used_bytes,omitempty"`
-	SwapTotalBytes       uint64                 `protobuf:"varint,9,opt,name=swap_total_bytes,json=swapTotalBytes,proto3" json:"swap_total_bytes,omitempty"`
-	DiskUsedBytes        uint64                 `protobuf:"varint,10,opt,name=disk_used_bytes,json=diskUsedBytes,proto3" json:"disk_used_bytes,omitempty"`
-	DiskTotalBytes       uint64                 `protobuf:"varint,11,opt,name=disk_total_bytes,json=diskTotalBytes,proto3" json:"disk_total_bytes,omitempty"`
-	NetworkRxBytesPerSec float64                `protobuf:"fixed64,12,opt,name=network_rx_bytes_per_sec,json=networkRxBytesPerSec,proto3" json:"network_rx_bytes_per_sec,omitempty"`
-	NetworkTxBytesPerSec float64                `protobuf:"fixed64,13,opt,name=network_tx_bytes_per_sec,json=networkTxBytesPerSec,proto3" json:"network_tx_bytes_per_sec,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	TimestampUnixMs       int64                  `protobuf:"varint,1,opt,name=timestamp_unix_ms,json=timestampUnixMs,proto3" json:"timestamp_unix_ms,omitempty"`
+	CpuPercent            float64                `protobuf:"fixed64,2,opt,name=cpu_percent,json=cpuPercent,proto3" json:"cpu_percent,omitempty"`
+	LoadAvg_1             float64                `protobuf:"fixed64,3,opt,name=load_avg_1,json=loadAvg1,proto3" json:"load_avg_1,omitempty"`
+	LoadAvg_5             float64                `protobuf:"fixed64,4,opt,name=load_avg_5,json=loadAvg5,proto3" json:"load_avg_5,omitempty"`
+	LoadAvg_15            float64                `protobuf:"fixed64,5,opt,name=load_avg_15,json=loadAvg15,proto3" json:"load_avg_15,omitempty"`
+	MemoryUsedBytes       uint64                 `protobuf:"varint,6,opt,name=memory_used_bytes,json=memoryUsedBytes,proto3" json:"memory_used_bytes,omitempty"`
+	MemoryTotalBytes      uint64                 `protobuf:"varint,7,opt,name=memory_total_bytes,json=memoryTotalBytes,proto3" json:"memory_total_bytes,omitempty"`
+	SwapUsedBytes         uint64                 `protobuf:"varint,8,opt,name=swap_used_bytes,json=swapUsedBytes,proto3" json:"swap_used_bytes,omitempty"`
+	SwapTotalBytes        uint64                 `protobuf:"varint,9,opt,name=swap_total_bytes,json=swapTotalBytes,proto3" json:"swap_total_bytes,omitempty"`
+	DiskUsedBytes         uint64                 `protobuf:"varint,10,opt,name=disk_used_bytes,json=diskUsedBytes,proto3" json:"disk_used_bytes,omitempty"`
+	DiskTotalBytes        uint64                 `protobuf:"varint,11,opt,name=disk_total_bytes,json=diskTotalBytes,proto3" json:"disk_total_bytes,omitempty"`
+	NetworkRxBytesPerSec  float64                `protobuf:"fixed64,12,opt,name=network_rx_bytes_per_sec,json=networkRxBytesPerSec,proto3" json:"network_rx_bytes_per_sec,omitempty"`
+	NetworkTxBytesPerSec  float64                `protobuf:"fixed64,13,opt,name=network_tx_bytes_per_sec,json=networkTxBytesPerSec,proto3" json:"network_tx_bytes_per_sec,omitempty"`
+	AgentRssBytes         uint64                 `protobuf:"varint,14,opt,name=agent_rss_bytes,json=agentRssBytes,proto3" json:"agent_rss_bytes,omitempty"`
+	AgentCpuPercent       float64                `protobuf:"fixed64,15,opt,name=agent_cpu_percent,json=agentCpuPercent,proto3" json:"agent_cpu_percent,omitempty"`
+	AgentMemoryLimitBytes uint64                 `protobuf:"varint,16,opt,name=agent_memory_limit_bytes,json=agentMemoryLimitBytes,proto3" json:"agent_memory_limit_bytes,omitempty"`
+	AgentGoroutines       uint32                 `protobuf:"varint,17,opt,name=agent_goroutines,json=agentGoroutines,proto3" json:"agent_goroutines,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *HostMetricsResponse) Reset() {
 	*x = HostMetricsResponse{}
-	mi := &file_dockview_v1_system_proto_msgTypes[5]
+	mi := &file_hako_v1_system_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -386,7 +466,7 @@ func (x *HostMetricsResponse) String() string {
 func (*HostMetricsResponse) ProtoMessage() {}
 
 func (x *HostMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[5]
+	mi := &file_hako_v1_system_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -399,7 +479,7 @@ func (x *HostMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostMetricsResponse.ProtoReflect.Descriptor instead.
 func (*HostMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{5}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *HostMetricsResponse) GetTimestampUnixMs() int64 {
@@ -493,6 +573,34 @@ func (x *HostMetricsResponse) GetNetworkTxBytesPerSec() float64 {
 	return 0
 }
 
+func (x *HostMetricsResponse) GetAgentRssBytes() uint64 {
+	if x != nil {
+		return x.AgentRssBytes
+	}
+	return 0
+}
+
+func (x *HostMetricsResponse) GetAgentCpuPercent() float64 {
+	if x != nil {
+		return x.AgentCpuPercent
+	}
+	return 0
+}
+
+func (x *HostMetricsResponse) GetAgentMemoryLimitBytes() uint64 {
+	if x != nil {
+		return x.AgentMemoryLimitBytes
+	}
+	return 0
+}
+
+func (x *HostMetricsResponse) GetAgentGoroutines() uint32 {
+	if x != nil {
+		return x.AgentGoroutines
+	}
+	return 0
+}
+
 type DockerEventsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Meta          *RequestMeta           `protobuf:"bytes,1,opt,name=meta,proto3" json:"meta,omitempty"`
@@ -502,7 +610,7 @@ type DockerEventsRequest struct {
 
 func (x *DockerEventsRequest) Reset() {
 	*x = DockerEventsRequest{}
-	mi := &file_dockview_v1_system_proto_msgTypes[6]
+	mi := &file_hako_v1_system_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -514,7 +622,7 @@ func (x *DockerEventsRequest) String() string {
 func (*DockerEventsRequest) ProtoMessage() {}
 
 func (x *DockerEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[6]
+	mi := &file_hako_v1_system_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -527,7 +635,7 @@ func (x *DockerEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DockerEventsRequest.ProtoReflect.Descriptor instead.
 func (*DockerEventsRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{6}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DockerEventsRequest) GetMeta() *RequestMeta {
@@ -551,7 +659,7 @@ type DockerEvent struct {
 
 func (x *DockerEvent) Reset() {
 	*x = DockerEvent{}
-	mi := &file_dockview_v1_system_proto_msgTypes[7]
+	mi := &file_hako_v1_system_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -563,7 +671,7 @@ func (x *DockerEvent) String() string {
 func (*DockerEvent) ProtoMessage() {}
 
 func (x *DockerEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_system_proto_msgTypes[7]
+	mi := &file_hako_v1_system_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,7 +684,7 @@ func (x *DockerEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DockerEvent.ProtoReflect.Descriptor instead.
 func (*DockerEvent) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_system_proto_rawDescGZIP(), []int{7}
+	return file_hako_v1_system_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DockerEvent) GetId() string {
@@ -621,13 +729,13 @@ func (x *DockerEvent) GetTimestampUnixMs() int64 {
 	return 0
 }
 
-var File_dockview_v1_system_proto protoreflect.FileDescriptor
+var File_hako_v1_system_proto protoreflect.FileDescriptor
 
-const file_dockview_v1_system_proto_rawDesc = "" +
+const file_hako_v1_system_proto_rawDesc = "" +
 	"\n" +
-	"\x18dockview/v1/system.proto\x12\vdockview.v1\x1a\x18dockview/v1/common.proto\"@\n" +
-	"\x10AgentInfoRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"\xd5\x02\n" +
+	"\x14hako/v1/system.proto\x12\ahako.v1\x1a\x14hako/v1/common.proto\"<\n" +
+	"\x10AgentInfoRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"\xd5\x02\n" +
 	"\x11AgentInfoResponse\x12\x1a\n" +
 	"\bhostname\x18\x01 \x01(\tR\bhostname\x12\x17\n" +
 	"\aos_name\x18\x02 \x01(\tR\x06osName\x12\"\n" +
@@ -637,19 +745,28 @@ const file_dockview_v1_system_proto_rawDesc = "" +
 	"\x10protocol_version\x18\x06 \x01(\tR\x0fprotocolVersion\x12%\n" +
 	"\x0euptime_seconds\x18\a \x01(\x03R\ruptimeSeconds\x12\x1b\n" +
 	"\tcpu_cores\x18\b \x01(\rR\bcpuCores\x12,\n" +
-	"\x12memory_total_bytes\x18\t \x01(\x04R\x10memoryTotalBytes\"B\n" +
-	"\x12HealthCheckRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"\x9e\x02\n" +
+	"\x12memory_total_bytes\x18\t \x01(\x04R\x10memoryTotalBytes\">\n" +
+	"\x12HealthCheckRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"\xa1\x01\n" +
+	"\x13AgentProcessMetrics\x12\x1b\n" +
+	"\trss_bytes\x18\x01 \x01(\x04R\brssBytes\x12\x1f\n" +
+	"\vcpu_percent\x18\x02 \x01(\x01R\n" +
+	"cpuPercent\x12,\n" +
+	"\x12memory_limit_bytes\x18\x03 \x01(\x04R\x10memoryLimitBytes\x12\x1e\n" +
+	"\n" +
+	"goroutines\x18\x04 \x01(\rR\n" +
+	"goroutines\"\xdd\x02\n" +
 	"\x13HealthCheckResponse\x12'\n" +
 	"\x0fagent_reachable\x18\x01 \x01(\bR\x0eagentReachable\x12)\n" +
 	"\x10docker_reachable\x18\x02 \x01(\bR\x0fdockerReachable\x12#\n" +
 	"\ragent_version\x18\x03 \x01(\tR\fagentVersion\x12%\n" +
-	"\x0edocker_version\x18\x04 \x01(\tR\rdockerVersion\x12:\n" +
-	"\fdocker_error\x18\x05 \x01(\v2\x17.dockview.v1.AgentErrorR\vdockerError\x12+\n" +
-	"\x12checked_at_unix_ms\x18\x06 \x01(\x03R\x0fcheckedAtUnixMs\"m\n" +
-	"\x12HostMetricsRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12)\n" +
-	"\x10interval_seconds\x18\x02 \x01(\rR\x0fintervalSeconds\"\xac\x04\n" +
+	"\x0edocker_version\x18\x04 \x01(\tR\rdockerVersion\x126\n" +
+	"\fdocker_error\x18\x05 \x01(\v2\x13.hako.v1.AgentErrorR\vdockerError\x12+\n" +
+	"\x12checked_at_unix_ms\x18\x06 \x01(\x03R\x0fcheckedAtUnixMs\x12A\n" +
+	"\ragent_metrics\x18\a \x01(\v2\x1c.hako.v1.AgentProcessMetricsR\fagentMetrics\"i\n" +
+	"\x12HostMetricsRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12)\n" +
+	"\x10interval_seconds\x18\x02 \x01(\rR\x0fintervalSeconds\"\xe4\x05\n" +
 	"\x13HostMetricsResponse\x12*\n" +
 	"\x11timestamp_unix_ms\x18\x01 \x01(\x03R\x0ftimestampUnixMs\x12\x1f\n" +
 	"\vcpu_percent\x18\x02 \x01(\x01R\n" +
@@ -667,9 +784,13 @@ const file_dockview_v1_system_proto_rawDesc = "" +
 	" \x01(\x04R\rdiskUsedBytes\x12(\n" +
 	"\x10disk_total_bytes\x18\v \x01(\x04R\x0ediskTotalBytes\x126\n" +
 	"\x18network_rx_bytes_per_sec\x18\f \x01(\x01R\x14networkRxBytesPerSec\x126\n" +
-	"\x18network_tx_bytes_per_sec\x18\r \x01(\x01R\x14networkTxBytesPerSec\"C\n" +
-	"\x13DockerEventsRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"\xaf\x01\n" +
+	"\x18network_tx_bytes_per_sec\x18\r \x01(\x01R\x14networkTxBytesPerSec\x12&\n" +
+	"\x0fagent_rss_bytes\x18\x0e \x01(\x04R\ragentRssBytes\x12*\n" +
+	"\x11agent_cpu_percent\x18\x0f \x01(\x01R\x0fagentCpuPercent\x127\n" +
+	"\x18agent_memory_limit_bytes\x18\x10 \x01(\x04R\x15agentMemoryLimitBytes\x12)\n" +
+	"\x10agent_goroutines\x18\x11 \x01(\rR\x0fagentGoroutines\"?\n" +
+	"\x13DockerEventsRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"\xaf\x01\n" +
 	"\vDockerEvent\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x16\n" +
@@ -677,83 +798,85 @@ const file_dockview_v1_system_proto_rawDesc = "" +
 	"\n" +
 	"actor_name\x18\x04 \x01(\tR\tactorName\x12\x19\n" +
 	"\bactor_id\x18\x05 \x01(\tR\aactorId\x12*\n" +
-	"\x11timestamp_unix_ms\x18\x06 \x01(\x03R\x0ftimestampUnixMs2\xb3\x03\n" +
-	"\rSystemService\x12M\n" +
-	"\fGetAgentInfo\x12\x1d.dockview.v1.AgentInfoRequest\x1a\x1e.dockview.v1.AgentInfoResponse\x12P\n" +
-	"\vHealthCheck\x12\x1f.dockview.v1.HealthCheckRequest\x1a .dockview.v1.HealthCheckResponse\x12S\n" +
-	"\x0eGetHostMetrics\x12\x1f.dockview.v1.HostMetricsRequest\x1a .dockview.v1.HostMetricsResponse\x12X\n" +
-	"\x11StreamHostMetrics\x12\x1f.dockview.v1.HostMetricsRequest\x1a .dockview.v1.HostMetricsResponse0\x01\x12R\n" +
-	"\x12StreamDockerEvents\x12 .dockview.v1.DockerEventsRequest\x1a\x18.dockview.v1.DockerEvent0\x01BHZFgithub.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1b\x06proto3"
+	"\x11timestamp_unix_ms\x18\x06 \x01(\x03R\x0ftimestampUnixMs2\x8b\x03\n" +
+	"\rSystemService\x12E\n" +
+	"\fGetAgentInfo\x12\x19.hako.v1.AgentInfoRequest\x1a\x1a.hako.v1.AgentInfoResponse\x12H\n" +
+	"\vHealthCheck\x12\x1b.hako.v1.HealthCheckRequest\x1a\x1c.hako.v1.HealthCheckResponse\x12K\n" +
+	"\x0eGetHostMetrics\x12\x1b.hako.v1.HostMetricsRequest\x1a\x1c.hako.v1.HostMetricsResponse\x12P\n" +
+	"\x11StreamHostMetrics\x12\x1b.hako.v1.HostMetricsRequest\x1a\x1c.hako.v1.HostMetricsResponse0\x01\x12J\n" +
+	"\x12StreamDockerEvents\x12\x1c.hako.v1.DockerEventsRequest\x1a\x14.hako.v1.DockerEvent0\x01B8Z6github.com/hako/hako/agent/internal/gen/hako/v1;hakov1b\x06proto3"
 
 var (
-	file_dockview_v1_system_proto_rawDescOnce sync.Once
-	file_dockview_v1_system_proto_rawDescData []byte
+	file_hako_v1_system_proto_rawDescOnce sync.Once
+	file_hako_v1_system_proto_rawDescData []byte
 )
 
-func file_dockview_v1_system_proto_rawDescGZIP() []byte {
-	file_dockview_v1_system_proto_rawDescOnce.Do(func() {
-		file_dockview_v1_system_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dockview_v1_system_proto_rawDesc), len(file_dockview_v1_system_proto_rawDesc)))
+func file_hako_v1_system_proto_rawDescGZIP() []byte {
+	file_hako_v1_system_proto_rawDescOnce.Do(func() {
+		file_hako_v1_system_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_hako_v1_system_proto_rawDesc), len(file_hako_v1_system_proto_rawDesc)))
 	})
-	return file_dockview_v1_system_proto_rawDescData
+	return file_hako_v1_system_proto_rawDescData
 }
 
-var file_dockview_v1_system_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
-var file_dockview_v1_system_proto_goTypes = []any{
-	(*AgentInfoRequest)(nil),    // 0: dockview.v1.AgentInfoRequest
-	(*AgentInfoResponse)(nil),   // 1: dockview.v1.AgentInfoResponse
-	(*HealthCheckRequest)(nil),  // 2: dockview.v1.HealthCheckRequest
-	(*HealthCheckResponse)(nil), // 3: dockview.v1.HealthCheckResponse
-	(*HostMetricsRequest)(nil),  // 4: dockview.v1.HostMetricsRequest
-	(*HostMetricsResponse)(nil), // 5: dockview.v1.HostMetricsResponse
-	(*DockerEventsRequest)(nil), // 6: dockview.v1.DockerEventsRequest
-	(*DockerEvent)(nil),         // 7: dockview.v1.DockerEvent
-	(*RequestMeta)(nil),         // 8: dockview.v1.RequestMeta
-	(*AgentError)(nil),          // 9: dockview.v1.AgentError
+var file_hako_v1_system_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_hako_v1_system_proto_goTypes = []any{
+	(*AgentInfoRequest)(nil),    // 0: hako.v1.AgentInfoRequest
+	(*AgentInfoResponse)(nil),   // 1: hako.v1.AgentInfoResponse
+	(*HealthCheckRequest)(nil),  // 2: hako.v1.HealthCheckRequest
+	(*AgentProcessMetrics)(nil), // 3: hako.v1.AgentProcessMetrics
+	(*HealthCheckResponse)(nil), // 4: hako.v1.HealthCheckResponse
+	(*HostMetricsRequest)(nil),  // 5: hako.v1.HostMetricsRequest
+	(*HostMetricsResponse)(nil), // 6: hako.v1.HostMetricsResponse
+	(*DockerEventsRequest)(nil), // 7: hako.v1.DockerEventsRequest
+	(*DockerEvent)(nil),         // 8: hako.v1.DockerEvent
+	(*RequestMeta)(nil),         // 9: hako.v1.RequestMeta
+	(*AgentError)(nil),          // 10: hako.v1.AgentError
 }
-var file_dockview_v1_system_proto_depIdxs = []int32{
-	8,  // 0: dockview.v1.AgentInfoRequest.meta:type_name -> dockview.v1.RequestMeta
-	8,  // 1: dockview.v1.HealthCheckRequest.meta:type_name -> dockview.v1.RequestMeta
-	9,  // 2: dockview.v1.HealthCheckResponse.docker_error:type_name -> dockview.v1.AgentError
-	8,  // 3: dockview.v1.HostMetricsRequest.meta:type_name -> dockview.v1.RequestMeta
-	8,  // 4: dockview.v1.DockerEventsRequest.meta:type_name -> dockview.v1.RequestMeta
-	0,  // 5: dockview.v1.SystemService.GetAgentInfo:input_type -> dockview.v1.AgentInfoRequest
-	2,  // 6: dockview.v1.SystemService.HealthCheck:input_type -> dockview.v1.HealthCheckRequest
-	4,  // 7: dockview.v1.SystemService.GetHostMetrics:input_type -> dockview.v1.HostMetricsRequest
-	4,  // 8: dockview.v1.SystemService.StreamHostMetrics:input_type -> dockview.v1.HostMetricsRequest
-	6,  // 9: dockview.v1.SystemService.StreamDockerEvents:input_type -> dockview.v1.DockerEventsRequest
-	1,  // 10: dockview.v1.SystemService.GetAgentInfo:output_type -> dockview.v1.AgentInfoResponse
-	3,  // 11: dockview.v1.SystemService.HealthCheck:output_type -> dockview.v1.HealthCheckResponse
-	5,  // 12: dockview.v1.SystemService.GetHostMetrics:output_type -> dockview.v1.HostMetricsResponse
-	5,  // 13: dockview.v1.SystemService.StreamHostMetrics:output_type -> dockview.v1.HostMetricsResponse
-	7,  // 14: dockview.v1.SystemService.StreamDockerEvents:output_type -> dockview.v1.DockerEvent
-	10, // [10:15] is the sub-list for method output_type
-	5,  // [5:10] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+var file_hako_v1_system_proto_depIdxs = []int32{
+	9,  // 0: hako.v1.AgentInfoRequest.meta:type_name -> hako.v1.RequestMeta
+	9,  // 1: hako.v1.HealthCheckRequest.meta:type_name -> hako.v1.RequestMeta
+	10, // 2: hako.v1.HealthCheckResponse.docker_error:type_name -> hako.v1.AgentError
+	3,  // 3: hako.v1.HealthCheckResponse.agent_metrics:type_name -> hako.v1.AgentProcessMetrics
+	9,  // 4: hako.v1.HostMetricsRequest.meta:type_name -> hako.v1.RequestMeta
+	9,  // 5: hako.v1.DockerEventsRequest.meta:type_name -> hako.v1.RequestMeta
+	0,  // 6: hako.v1.SystemService.GetAgentInfo:input_type -> hako.v1.AgentInfoRequest
+	2,  // 7: hako.v1.SystemService.HealthCheck:input_type -> hako.v1.HealthCheckRequest
+	5,  // 8: hako.v1.SystemService.GetHostMetrics:input_type -> hako.v1.HostMetricsRequest
+	5,  // 9: hako.v1.SystemService.StreamHostMetrics:input_type -> hako.v1.HostMetricsRequest
+	7,  // 10: hako.v1.SystemService.StreamDockerEvents:input_type -> hako.v1.DockerEventsRequest
+	1,  // 11: hako.v1.SystemService.GetAgentInfo:output_type -> hako.v1.AgentInfoResponse
+	4,  // 12: hako.v1.SystemService.HealthCheck:output_type -> hako.v1.HealthCheckResponse
+	6,  // 13: hako.v1.SystemService.GetHostMetrics:output_type -> hako.v1.HostMetricsResponse
+	6,  // 14: hako.v1.SystemService.StreamHostMetrics:output_type -> hako.v1.HostMetricsResponse
+	8,  // 15: hako.v1.SystemService.StreamDockerEvents:output_type -> hako.v1.DockerEvent
+	11, // [11:16] is the sub-list for method output_type
+	6,  // [6:11] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
-func init() { file_dockview_v1_system_proto_init() }
-func file_dockview_v1_system_proto_init() {
-	if File_dockview_v1_system_proto != nil {
+func init() { file_hako_v1_system_proto_init() }
+func file_hako_v1_system_proto_init() {
+	if File_hako_v1_system_proto != nil {
 		return
 	}
-	file_dockview_v1_common_proto_init()
+	file_hako_v1_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dockview_v1_system_proto_rawDesc), len(file_dockview_v1_system_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hako_v1_system_proto_rawDesc), len(file_hako_v1_system_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_dockview_v1_system_proto_goTypes,
-		DependencyIndexes: file_dockview_v1_system_proto_depIdxs,
-		MessageInfos:      file_dockview_v1_system_proto_msgTypes,
+		GoTypes:           file_hako_v1_system_proto_goTypes,
+		DependencyIndexes: file_hako_v1_system_proto_depIdxs,
+		MessageInfos:      file_hako_v1_system_proto_msgTypes,
 	}.Build()
-	File_dockview_v1_system_proto = out.File
-	file_dockview_v1_system_proto_goTypes = nil
-	file_dockview_v1_system_proto_depIdxs = nil
+	File_hako_v1_system_proto = out.File
+	file_hako_v1_system_proto_goTypes = nil
+	file_hako_v1_system_proto_depIdxs = nil
 }

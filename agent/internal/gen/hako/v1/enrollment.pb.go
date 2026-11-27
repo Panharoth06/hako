@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.36.2
-// source: dockview/v1/enrollment.proto
+// source: hako/v1/enrollment.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -60,11 +60,11 @@ func (x ClientRole) String() string {
 }
 
 func (ClientRole) Descriptor() protoreflect.EnumDescriptor {
-	return file_dockview_v1_enrollment_proto_enumTypes[0].Descriptor()
+	return file_hako_v1_enrollment_proto_enumTypes[0].Descriptor()
 }
 
 func (ClientRole) Type() protoreflect.EnumType {
-	return &file_dockview_v1_enrollment_proto_enumTypes[0]
+	return &file_hako_v1_enrollment_proto_enumTypes[0]
 }
 
 func (x ClientRole) Number() protoreflect.EnumNumber {
@@ -73,7 +73,7 @@ func (x ClientRole) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClientRole.Descriptor instead.
 func (ClientRole) EnumDescriptor() ([]byte, []int) {
-	return file_dockview_v1_enrollment_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_enrollment_proto_rawDescGZIP(), []int{0}
 }
 
 type EnrollRequest struct {
@@ -88,7 +88,7 @@ type EnrollRequest struct {
 
 func (x *EnrollRequest) Reset() {
 	*x = EnrollRequest{}
-	mi := &file_dockview_v1_enrollment_proto_msgTypes[0]
+	mi := &file_hako_v1_enrollment_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -100,7 +100,7 @@ func (x *EnrollRequest) String() string {
 func (*EnrollRequest) ProtoMessage() {}
 
 func (x *EnrollRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_enrollment_proto_msgTypes[0]
+	mi := &file_hako_v1_enrollment_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -113,7 +113,7 @@ func (x *EnrollRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrollRequest.ProtoReflect.Descriptor instead.
 func (*EnrollRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_enrollment_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_enrollment_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *EnrollRequest) GetMeta() *RequestMeta {
@@ -148,7 +148,7 @@ type EnrollResponse struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	ClientFingerprintSha256 string                 `protobuf:"bytes,1,opt,name=client_fingerprint_sha256,json=clientFingerprintSha256,proto3" json:"client_fingerprint_sha256,omitempty"`
 	ServerFingerprintSha256 string                 `protobuf:"bytes,2,opt,name=server_fingerprint_sha256,json=serverFingerprintSha256,proto3" json:"server_fingerprint_sha256,omitempty"`
-	Role                    ClientRole             `protobuf:"varint,3,opt,name=role,proto3,enum=dockview.v1.ClientRole" json:"role,omitempty"`
+	Role                    ClientRole             `protobuf:"varint,3,opt,name=role,proto3,enum=hako.v1.ClientRole" json:"role,omitempty"`
 	EnrolledAtUnixMs        int64                  `protobuf:"varint,4,opt,name=enrolled_at_unix_ms,json=enrolledAtUnixMs,proto3" json:"enrolled_at_unix_ms,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -156,7 +156,7 @@ type EnrollResponse struct {
 
 func (x *EnrollResponse) Reset() {
 	*x = EnrollResponse{}
-	mi := &file_dockview_v1_enrollment_proto_msgTypes[1]
+	mi := &file_hako_v1_enrollment_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -168,7 +168,7 @@ func (x *EnrollResponse) String() string {
 func (*EnrollResponse) ProtoMessage() {}
 
 func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_enrollment_proto_msgTypes[1]
+	mi := &file_hako_v1_enrollment_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -181,7 +181,7 @@ func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrollResponse.ProtoReflect.Descriptor instead.
 func (*EnrollResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_enrollment_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_enrollment_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *EnrollResponse) GetClientFingerprintSha256() string {
@@ -212,21 +212,21 @@ func (x *EnrollResponse) GetEnrolledAtUnixMs() int64 {
 	return 0
 }
 
-var File_dockview_v1_enrollment_proto protoreflect.FileDescriptor
+var File_hako_v1_enrollment_proto protoreflect.FileDescriptor
 
-const file_dockview_v1_enrollment_proto_rawDesc = "" +
+const file_hako_v1_enrollment_proto_rawDesc = "" +
 	"\n" +
-	"\x1cdockview/v1/enrollment.proto\x12\vdockview.v1\x1a\x18dockview/v1/common.proto\"\x9c\x01\n" +
-	"\rEnrollRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x14\n" +
+	"\x18hako/v1/enrollment.proto\x12\ahako.v1\x1a\x14hako/v1/common.proto\"\x98\x01\n" +
+	"\rEnrollRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\x12&\n" +
 	"\x0fclient_cert_pem\x18\x03 \x01(\fR\rclientCertPem\x12\x1f\n" +
 	"\vclient_name\x18\x04 \x01(\tR\n" +
-	"clientName\"\xe4\x01\n" +
+	"clientName\"\xe0\x01\n" +
 	"\x0eEnrollResponse\x12:\n" +
 	"\x19client_fingerprint_sha256\x18\x01 \x01(\tR\x17clientFingerprintSha256\x12:\n" +
-	"\x19server_fingerprint_sha256\x18\x02 \x01(\tR\x17serverFingerprintSha256\x12+\n" +
-	"\x04role\x18\x03 \x01(\x0e2\x17.dockview.v1.ClientRoleR\x04role\x12-\n" +
+	"\x19server_fingerprint_sha256\x18\x02 \x01(\tR\x17serverFingerprintSha256\x12'\n" +
+	"\x04role\x18\x03 \x01(\x0e2\x13.hako.v1.ClientRoleR\x04role\x12-\n" +
 	"\x13enrolled_at_unix_ms\x18\x04 \x01(\x03R\x10enrolledAtUnixMs*\x8e\x01\n" +
 	"\n" +
 	"ClientRole\x12\x1b\n" +
@@ -234,35 +234,35 @@ const file_dockview_v1_enrollment_proto_rawDesc = "" +
 	"\x12CLIENT_ROLE_VIEWER\x10\x01\x12\x18\n" +
 	"\x14CLIENT_ROLE_OPERATOR\x10\x02\x12\x15\n" +
 	"\x11CLIENT_ROLE_ADMIN\x10\x03\x12\x1a\n" +
-	"\x16CLIENT_ROLE_HOST_ADMIN\x10\x042V\n" +
-	"\x11EnrollmentService\x12A\n" +
-	"\x06Enroll\x12\x1a.dockview.v1.EnrollRequest\x1a\x1b.dockview.v1.EnrollResponseBHZFgithub.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1b\x06proto3"
+	"\x16CLIENT_ROLE_HOST_ADMIN\x10\x042N\n" +
+	"\x11EnrollmentService\x129\n" +
+	"\x06Enroll\x12\x16.hako.v1.EnrollRequest\x1a\x17.hako.v1.EnrollResponseB8Z6github.com/hako/hako/agent/internal/gen/hako/v1;hakov1b\x06proto3"
 
 var (
-	file_dockview_v1_enrollment_proto_rawDescOnce sync.Once
-	file_dockview_v1_enrollment_proto_rawDescData []byte
+	file_hako_v1_enrollment_proto_rawDescOnce sync.Once
+	file_hako_v1_enrollment_proto_rawDescData []byte
 )
 
-func file_dockview_v1_enrollment_proto_rawDescGZIP() []byte {
-	file_dockview_v1_enrollment_proto_rawDescOnce.Do(func() {
-		file_dockview_v1_enrollment_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dockview_v1_enrollment_proto_rawDesc), len(file_dockview_v1_enrollment_proto_rawDesc)))
+func file_hako_v1_enrollment_proto_rawDescGZIP() []byte {
+	file_hako_v1_enrollment_proto_rawDescOnce.Do(func() {
+		file_hako_v1_enrollment_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_hako_v1_enrollment_proto_rawDesc), len(file_hako_v1_enrollment_proto_rawDesc)))
 	})
-	return file_dockview_v1_enrollment_proto_rawDescData
+	return file_hako_v1_enrollment_proto_rawDescData
 }
 
-var file_dockview_v1_enrollment_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_dockview_v1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
-var file_dockview_v1_enrollment_proto_goTypes = []any{
-	(ClientRole)(0),        // 0: dockview.v1.ClientRole
-	(*EnrollRequest)(nil),  // 1: dockview.v1.EnrollRequest
-	(*EnrollResponse)(nil), // 2: dockview.v1.EnrollResponse
-	(*RequestMeta)(nil),    // 3: dockview.v1.RequestMeta
+var file_hako_v1_enrollment_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_hako_v1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_hako_v1_enrollment_proto_goTypes = []any{
+	(ClientRole)(0),        // 0: hako.v1.ClientRole
+	(*EnrollRequest)(nil),  // 1: hako.v1.EnrollRequest
+	(*EnrollResponse)(nil), // 2: hako.v1.EnrollResponse
+	(*RequestMeta)(nil),    // 3: hako.v1.RequestMeta
 }
-var file_dockview_v1_enrollment_proto_depIdxs = []int32{
-	3, // 0: dockview.v1.EnrollRequest.meta:type_name -> dockview.v1.RequestMeta
-	0, // 1: dockview.v1.EnrollResponse.role:type_name -> dockview.v1.ClientRole
-	1, // 2: dockview.v1.EnrollmentService.Enroll:input_type -> dockview.v1.EnrollRequest
-	2, // 3: dockview.v1.EnrollmentService.Enroll:output_type -> dockview.v1.EnrollResponse
+var file_hako_v1_enrollment_proto_depIdxs = []int32{
+	3, // 0: hako.v1.EnrollRequest.meta:type_name -> hako.v1.RequestMeta
+	0, // 1: hako.v1.EnrollResponse.role:type_name -> hako.v1.ClientRole
+	1, // 2: hako.v1.EnrollmentService.Enroll:input_type -> hako.v1.EnrollRequest
+	2, // 3: hako.v1.EnrollmentService.Enroll:output_type -> hako.v1.EnrollResponse
 	3, // [3:4] is the sub-list for method output_type
 	2, // [2:3] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name
@@ -270,28 +270,28 @@ var file_dockview_v1_enrollment_proto_depIdxs = []int32{
 	0, // [0:2] is the sub-list for field type_name
 }
 
-func init() { file_dockview_v1_enrollment_proto_init() }
-func file_dockview_v1_enrollment_proto_init() {
-	if File_dockview_v1_enrollment_proto != nil {
+func init() { file_hako_v1_enrollment_proto_init() }
+func file_hako_v1_enrollment_proto_init() {
+	if File_hako_v1_enrollment_proto != nil {
 		return
 	}
-	file_dockview_v1_common_proto_init()
+	file_hako_v1_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dockview_v1_enrollment_proto_rawDesc), len(file_dockview_v1_enrollment_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hako_v1_enrollment_proto_rawDesc), len(file_hako_v1_enrollment_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_dockview_v1_enrollment_proto_goTypes,
-		DependencyIndexes: file_dockview_v1_enrollment_proto_depIdxs,
-		EnumInfos:         file_dockview_v1_enrollment_proto_enumTypes,
-		MessageInfos:      file_dockview_v1_enrollment_proto_msgTypes,
+		GoTypes:           file_hako_v1_enrollment_proto_goTypes,
+		DependencyIndexes: file_hako_v1_enrollment_proto_depIdxs,
+		EnumInfos:         file_hako_v1_enrollment_proto_enumTypes,
+		MessageInfos:      file_hako_v1_enrollment_proto_msgTypes,
 	}.Build()
-	File_dockview_v1_enrollment_proto = out.File
-	file_dockview_v1_enrollment_proto_goTypes = nil
-	file_dockview_v1_enrollment_proto_depIdxs = nil
+	File_hako_v1_enrollment_proto = out.File
+	file_hako_v1_enrollment_proto_goTypes = nil
+	file_hako_v1_enrollment_proto_depIdxs = nil
 }

@@ -1,6 +1,8 @@
 import { computed, getCurrentScope, onScopeDispose, ref } from 'vue';
+import { useSwrResource } from '@/composables/useSwrResource';
 import { IpcChannel } from '@/services/tauri/channel';
 import { getIpcClient, toAppError } from '@/services/tauri/client';
+import { useContainerStore } from '@/stores/container';
 import type { AppError, DockerImage, ImagePruneResult, ImagePullProgress } from '@/types/ipc';
 import { formatBytes } from '@/utils/formatters';
 
@@ -33,15 +35,24 @@ function initialPullState(): ImagePullState {
 }
 
 export function useImages(serverIdGetter: () => string | null | undefined) {
-  const images = ref<DockerImage[]>([]);
-  const loading = ref(false);
-  const error = ref<AppError | null>(null);
+  const containerStore = useContainerStore();
+  const {
+    items: images,
+    loading,
+    refreshing,
+    error,
+    refresh: refreshImages,
+  } = useSwrResource<DockerImage>({
+    serverIdGetter,
+    readCache: (sid) => containerStore.imagesByServer[sid],
+    writeCache: (sid, list) => containerStore.setImagesForServer(sid, list),
+    fetchList: (sid) => getIpcClient().imageList(sid),
+  });
   const announcement = ref('');
   const searchQuery = ref('');
   const usageFilter = ref<ImageUsageFilter>('all');
   const pullState = ref<ImagePullState>(initialPullState());
 
-  let refreshGen = 0;
   let activePullChannel: IpcChannel<ImagePullProgress> | null = null;
   let activePullAbort: (() => void) | null = null;
   let activePullSessionId: string | null = null;
@@ -76,32 +87,6 @@ export function useImages(serverIdGetter: () => string | null | undefined) {
     });
   });
 
-  async function refreshImages(): Promise<void> {
-    const serverId = serverIdGetter();
-    const gen = ++refreshGen;
-    if (!serverId) {
-      images.value = [];
-      error.value = null;
-      loading.value = false;
-      return;
-    }
-    loading.value = true;
-    error.value = null;
-    try {
-      const list = await getIpcClient().imageList(serverId);
-      if (gen !== refreshGen) return;
-      images.value = list;
-    } catch (err) {
-      if (gen !== refreshGen) return;
-      error.value = toAppError(err, serverId);
-      images.value = [];
-    } finally {
-      if (gen === refreshGen) {
-        loading.value = false;
-      }
-    }
-  }
-
   function cancelPull(): void {
     const abort = activePullAbort;
     const sessionId = activePullSessionId;
@@ -121,9 +106,11 @@ export function useImages(serverIdGetter: () => string | null | undefined) {
     }
     abort?.();
     if (sessionId) {
-      void getIpcClient().imagePullCancel?.(sessionId)?.catch(() => {
-        // Ignore cleanup failures for already-completed pull streams
-      });
+      void getIpcClient()
+        .imagePullCancel?.(sessionId)
+        ?.catch(() => {
+          // Ignore cleanup failures for already-completed pull streams
+        });
     }
   }
 
@@ -232,9 +219,11 @@ export function useImages(serverIdGetter: () => string | null | undefined) {
         .imagePull(serverId, trimmed, channel)
         .then((sessionId) => {
           if (settled || channel.isClosed || activePullChannel !== channel) {
-            void getIpcClient().imagePullCancel?.(sessionId)?.catch(() => {
-              // Ignore cleanup failures
-            });
+            void getIpcClient()
+              .imagePullCancel?.(sessionId)
+              ?.catch(() => {
+                // Ignore cleanup failures
+              });
             return;
           }
           activePullSessionId = sessionId;
@@ -295,6 +284,7 @@ export function useImages(serverIdGetter: () => string | null | undefined) {
     images,
     filteredImages,
     loading,
+    refreshing,
     error,
     announcement,
     searchQuery,

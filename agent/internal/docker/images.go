@@ -10,8 +10,9 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"sync"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 const maxNDJSONLineBytes = 1024 * 1024
@@ -40,13 +41,13 @@ func (c *Client) listContainerRefs(ctx context.Context) ([]dockerContainerRefJSO
 func ValidateImageID(id string) error {
 	if id == "" || len(id) > 256 {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "image_id must be 1..256 characters",
 		}
 	}
 	if strings.Contains(id, "..") || strings.HasPrefix(id, "/") || strings.HasSuffix(id, "/") {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "image_id contains invalid path sequence",
 		}
 	}
@@ -58,7 +59,7 @@ func ValidateImageID(id string) error {
 			c == '_' || c == '-' || c == '.' || c == ':' || c == '/' || c == '@'
 		if !valid {
 			return &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "image_id contains invalid characters",
 			}
 		}
@@ -71,13 +72,13 @@ func ParseImageReference(reference string) (string, string, error) {
 	ref := strings.TrimSpace(reference)
 	if ref == "" || len(ref) > 256 {
 		return "", "", &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "image reference must be 1..256 characters",
 		}
 	}
 	if strings.Contains(ref, "..") || strings.HasPrefix(ref, "/") || strings.HasSuffix(ref, "/") {
 		return "", "", &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "image reference contains invalid path sequence",
 		}
 	}
@@ -89,7 +90,7 @@ func ParseImageReference(reference string) (string, string, error) {
 			c == '_' || c == '-' || c == '.' || c == ':' || c == '/' || c == '@'
 		if !valid {
 			return "", "", &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "image reference contains invalid characters",
 			}
 		}
@@ -99,7 +100,7 @@ func ParseImageReference(reference string) (string, string, error) {
 		repo, digest, ok := strings.Cut(ref, "@")
 		if !ok || repo == "" || digest == "" {
 			return "", "", &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "invalid digest image reference",
 			}
 		}
@@ -113,7 +114,7 @@ func ParseImageReference(reference string) (string, string, error) {
 		tag := ref[lastColon+1:]
 		if fromImage == "" || tag == "" {
 			return "", "", &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "invalid image reference tag",
 			}
 		}
@@ -127,7 +128,7 @@ func validateImageRepoAndTag(repo, tag string) (string, string, error) {
 	if cleanRepo == "" || len(cleanRepo) > 256 || strings.Contains(cleanRepo, "..") ||
 		strings.HasPrefix(cleanRepo, "/") || strings.HasSuffix(cleanRepo, "/") {
 		return "", "", &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "invalid repository name",
 		}
 	}
@@ -139,7 +140,7 @@ func validateImageRepoAndTag(repo, tag string) (string, string, error) {
 			c == '_' || c == '-' || c == '.' || c == ':' || c == '/'
 		if !valid {
 			return "", "", &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "repository contains invalid characters",
 			}
 		}
@@ -151,7 +152,7 @@ func validateImageRepoAndTag(repo, tag string) (string, string, error) {
 	}
 	if len(cleanTag) > 128 || strings.HasPrefix(cleanTag, ".") || strings.HasPrefix(cleanTag, "-") {
 		return "", "", &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "invalid image tag",
 		}
 	}
@@ -163,7 +164,7 @@ func validateImageRepoAndTag(repo, tag string) (string, string, error) {
 			c == '_' || c == '-' || c == '.'
 		if !valid {
 			return "", "", &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "image tag contains invalid characters",
 			}
 		}
@@ -216,14 +217,31 @@ type dockerImagePruneJSON struct {
 }
 
 // ListImages fetches Docker images using slim JSON decoding and correlates container references.
-func (c *Client) ListImages(ctx context.Context) ([]*dockviewv1.ImageSummary, error) {
-	var raw []dockerImageSummaryJSON
-	if err := c.DoJSON(ctx, http.MethodGet, "/images/json", nil, &raw); err != nil {
-		return nil, err
+func (c *Client) ListImages(ctx context.Context) ([]*hakov1.ImageSummary, error) {
+	var (
+		raw     []dockerImageSummaryJSON
+		imgErr  error
+		refs    []dockerContainerRefJSON
+		refsErr error
+		wg      sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		imgErr = c.DoJSON(ctx, http.MethodGet, "/images/json", nil, &raw)
+	}()
+	go func() {
+		defer wg.Done()
+		refs, refsErr = c.listContainerRefs(ctx)
+	}()
+	wg.Wait()
+
+	if imgErr != nil {
+		return nil, imgErr
 	}
 
 	containerNamesByImage := make(map[string][]string)
-	if refs, err := c.listContainerRefs(ctx); err == nil {
+	if refsErr == nil {
 		for _, ctr := range refs {
 			if ctr.ImageID == "" || len(ctr.Names) == 0 {
 				continue
@@ -236,7 +254,7 @@ func (c *Client) ListImages(ctx context.Context) ([]*dockviewv1.ImageSummary, er
 		}
 	}
 
-	out := make([]*dockviewv1.ImageSummary, 0, len(raw))
+	out := make([]*hakov1.ImageSummary, 0, len(raw))
 	for _, item := range raw {
 		repoTags := filterRepoTags(item.RepoTags)
 		names := containerNamesByImage[item.ID]
@@ -248,7 +266,7 @@ func (c *Client) ListImages(ctx context.Context) ([]*dockviewv1.ImageSummary, er
 		if item.Size > 0 {
 			sizeBytes = uint64(item.Size)
 		}
-		out = append(out, &dockviewv1.ImageSummary{
+		out = append(out, &hakov1.ImageSummary{
 			Id:              item.ID,
 			RepoTags:        repoTags,
 			RepoDigests:     item.RepoDigests,
@@ -264,7 +282,7 @@ func (c *Client) ListImages(ctx context.Context) ([]*dockviewv1.ImageSummary, er
 }
 
 // InspectImage fetches slim image details including OS, architecture, and labels.
-func (c *Client) InspectImage(ctx context.Context, imageID string) (*dockviewv1.ImageSummary, error) {
+func (c *Client) InspectImage(ctx context.Context, imageID string) (*hakov1.ImageSummary, error) {
 	if err := ValidateImageID(imageID); err != nil {
 		return nil, err
 	}
@@ -289,7 +307,7 @@ func (c *Client) InspectImage(ctx context.Context, imageID string) (*dockviewv1.
 	if raw.Size > 0 {
 		sizeBytes = uint64(raw.Size)
 	}
-	return &dockviewv1.ImageSummary{
+	return &hakov1.ImageSummary{
 		Id:              raw.ID,
 		RepoTags:        repoTags,
 		RepoDigests:     raw.RepoDigests,
@@ -305,7 +323,7 @@ func (c *Client) InspectImage(ctx context.Context, imageID string) (*dockviewv1.
 }
 
 // PullImage pulls an image from a registry and streams progress frames until completion or error.
-func (c *Client) PullImage(ctx context.Context, reference string, onProgress func(*dockviewv1.ImagePullProgress) error) error {
+func (c *Client) PullImage(ctx context.Context, reference string, onProgress func(*hakov1.ImagePullProgress) error) error {
 	fromImage, tag, err := ParseImageReference(reference)
 	if err != nil {
 		return err
@@ -347,11 +365,11 @@ func (c *Client) PullImage(ctx context.Context, reference string, onProgress fun
 					errMsg = strings.TrimSpace(ev.Error)
 				}
 				if errMsg != "" {
-					return onProgress(&dockviewv1.ImagePullProgress{
+					return onProgress(&hakov1.ImagePullProgress{
 						Status: ev.Status,
 						Id:     ev.ID,
 						Done:   false,
-						Error: &dockviewv1.AgentError{
+						Error: &hakov1.AgentError{
 							Code:      classifyPullErrorCode(errMsg),
 							Message:   errMsg,
 							Retryable: false,
@@ -367,7 +385,7 @@ func (c *Client) PullImage(ctx context.Context, reference string, onProgress fun
 					lastTotal = ev.ProgressDetail.Total
 				}
 
-				frame := &dockviewv1.ImagePullProgress{
+				frame := &hakov1.ImagePullProgress{
 					Status:  ev.Status,
 					Id:      ev.ID,
 					Current: ev.ProgressDetail.Current,
@@ -387,7 +405,7 @@ func (c *Client) PullImage(ctx context.Context, reference string, onProgress fun
 					if finalStatus == "" {
 						finalStatus = "Downloaded " + strings.TrimSpace(reference)
 					}
-					return onProgress(&dockviewv1.ImagePullProgress{
+					return onProgress(&hakov1.ImagePullProgress{
 						Status:  finalStatus,
 						Id:      strings.TrimSpace(reference),
 						Current: lastCurrent,
@@ -476,15 +494,15 @@ func filterRepoTags(tags []string) []string {
 	return out
 }
 
-func classifyPullErrorCode(msg string) dockviewv1.ErrorCode {
+func classifyPullErrorCode(msg string) hakov1.ErrorCode {
 	lower := strings.ToLower(msg)
 	switch {
 	case strings.Contains(lower, "not found") || strings.Contains(lower, "manifest unknown"):
-		return dockviewv1.ErrorCode_RESOURCE_NOT_FOUND
+		return hakov1.ErrorCode_RESOURCE_NOT_FOUND
 	case strings.Contains(lower, "unauthorized") || strings.Contains(lower, "denied"):
-		return dockviewv1.ErrorCode_PERMISSION_DENIED
+		return hakov1.ErrorCode_PERMISSION_DENIED
 	default:
-		return dockviewv1.ErrorCode_OPERATION_FAILED
+		return hakov1.ErrorCode_OPERATION_FAILED
 	}
 }
 

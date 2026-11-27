@@ -1,11 +1,21 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ResourceLineChart from '@/components/charts/ResourceLineChart.vue';
 import ErrorBanner from '@/components/ui/ErrorBanner.vue';
-import { useContainerStats } from '@/composables/useMetrics';
+import SegmentedControl, { type SegmentedOption } from '@/components/ui/SegmentedControl.vue';
+import {
+  isServerBackgroundStatsActive,
+  useContainerStats,
+  useSharedContainerStats,
+} from '@/composables/useMetrics';
 import { getChartThemePalette } from '@/lib/themeTokens';
-import { usePreferencesStore } from '@/stores/preferences';
-import { formatBytes, formatBytesPerSec, formatTimeShort } from '@/utils/formatters';
+import {
+  MONITORING_TIMELINE_OPTIONS,
+  normalizeTimelineMinutes,
+  usePreferencesStore,
+} from '@/stores/preferences';
+import type { MonitoringTimelineMinutes } from '@/types/ipc';
+import { formatBytes, formatBytesPerSec, formatTimelineLabel } from '@/utils/formatters';
 
 const props = defineProps<{
   serverId: string;
@@ -13,11 +23,55 @@ const props = defineProps<{
 }>();
 
 const preferencesStore = usePreferencesStore();
-const { samplesByContainer, latestByContainer, error, start } = useContainerStats();
+const timelineMinutes = ref<MonitoringTimelineMinutes>(1);
+
+const sharedStats = useSharedContainerStats({
+  serverId: () => props.serverId,
+  containerId: () => props.containerId,
+  timelineMinutes: () => timelineMinutes.value,
+});
+
+const {
+  windowedSamplesByContainer,
+  timeWindowByContainer,
+  latestByContainer,
+  error,
+  start,
+  stop,
+} = useContainerStats({
+  timelineMinutes: () => timelineMinutes.value,
+});
+
+const usingSharedMonitor = computed(() => isServerBackgroundStatsActive(props.serverId));
+
+const timelineOptions: SegmentedOption[] = MONITORING_TIMELINE_OPTIONS.map((minutes) => ({
+  value: String(minutes),
+  label: formatTimelineLabel(minutes),
+}));
+
+const timelineValue = computed({
+  get: () => String(timelineMinutes.value),
+  set: (val: string) => {
+    timelineMinutes.value = normalizeTimelineMinutes(Number(val));
+  },
+});
 
 const chartColors = computed(() => getChartThemePalette(preferencesStore.resolvedTheme));
-const samples = computed(() => samplesByContainer.value[props.containerId] ?? []);
-const latest = computed(() => latestByContainer.value[props.containerId] ?? null);
+const samples = computed(() =>
+  usingSharedMonitor.value
+    ? sharedStats.windowedSamples.value
+    : (windowedSamplesByContainer.value[props.containerId] ?? []),
+);
+const activeTimeWindow = computed(() =>
+  usingSharedMonitor.value
+    ? (sharedStats.timeWindow.value ?? undefined)
+    : (timeWindowByContainer.value[props.containerId] ?? undefined),
+);
+const latest = computed(() =>
+  usingSharedMonitor.value
+    ? sharedStats.latest.value
+    : (latestByContainer.value[props.containerId] ?? null),
+);
 
 const hasMemoryLimit = computed(() =>
   latest.value
@@ -25,7 +79,12 @@ const hasMemoryLimit = computed(() =>
     : samples.value.some((f) => f.memoryLimitBytes > 0),
 );
 
-const labels = computed(() => samples.value.map((f) => formatTimeShort(f.timestamp)));
+const timestamps = computed(() =>
+  samples.value.map((f) => {
+    const ts = Date.parse(f.timestamp);
+    return Number.isFinite(ts) ? ts : Date.now();
+  }),
+);
 
 const cpuSeries = computed(() => [
   {
@@ -83,12 +142,20 @@ const blockSeries = computed(() => [
   },
 ]);
 
+function syncStatsSource() {
+  if (!props.serverId || !props.containerId) return;
+  if (usingSharedMonitor.value) {
+    void stop();
+    void sharedStats.hydrate();
+  } else {
+    void start(props.serverId, [props.containerId]);
+  }
+}
+
 watch(
-  [() => props.serverId, () => props.containerId],
-  ([srvId, ctrId]) => {
-    if (srvId && ctrId) {
-      void start(srvId, [ctrId]);
-    }
+  [() => props.serverId, () => props.containerId, usingSharedMonitor],
+  () => {
+    syncStatsSource();
   },
   { immediate: true },
 );
@@ -98,7 +165,18 @@ const labelClass = 'text-3xs font-semibold uppercase tracking-widest text-fg-sub
 
 <template>
   <div class="space-y-4">
-    <ErrorBanner v-if="error" :error="error" @retry="start(props.serverId, [props.containerId])" />
+    <ErrorBanner v-if="error" :error="error" @retry="syncStatsSource" />
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-2xs text-fg-muted">
+        {{ formatTimelineLabel(timelineMinutes) }} rolling window · sampled every 2s.
+      </span>
+      <SegmentedControl
+        v-model="timelineValue"
+        :options="timelineOptions"
+        aria-label="Container statistics timeline window"
+      />
+    </div>
 
     <div
       v-if="latest"
@@ -136,39 +214,53 @@ const labelClass = 'text-3xs font-semibold uppercase tracking-widest text-fg-sub
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <ResourceLineChart
         title="CPU Utilization"
-        :labels="labels"
+        :timestamps="timestamps"
         :series="cpuSeries"
         unit="%"
+        :precision="1"
+        :timeline-minutes="timelineMinutes"
+        :time-window="activeTimeWindow"
+        :gap-threshold-ms="15_000"
         :stream-state="error ? 'error' : undefined"
         :interval-seconds="2"
       />
       <ResourceLineChart
         title="Memory Usage"
-        :labels="labels"
+        :timestamps="timestamps"
         :series="memSeries"
         :unit="hasMemoryLimit ? '%' : ' MiB'"
+        :precision="1"
         :y-max="hasMemoryLimit ? 100 : undefined"
         :thresholds="hasMemoryLimit ? { warn: 75, danger: 90 } : undefined"
+        :timeline-minutes="timelineMinutes"
+        :time-window="activeTimeWindow"
+        :gap-threshold-ms="15_000"
         :stream-state="error ? 'error' : undefined"
         :interval-seconds="2"
       />
       <ResourceLineChart
         title="Network Throughput"
-        :labels="labels"
+        :timestamps="timestamps"
         :series="netSeries"
         unit=""
         y-axis-scale="binary-bytes"
         :value-formatter="formatBytesPerSec"
+        :timeline-minutes="timelineMinutes"
+        :time-window="activeTimeWindow"
+        :gap-threshold-ms="15_000"
         :stream-state="error ? 'error' : undefined"
         :interval-seconds="2"
       />
       <ResourceLineChart
         title="Block I/O"
-        :labels="labels"
+        :timestamps="timestamps"
         :series="blockSeries"
         unit=""
         y-axis-scale="binary-bytes"
         :value-formatter="formatBytesPerSec"
+        :timeline-minutes="timelineMinutes"
+        :time-window="activeTimeWindow"
+        :gap-threshold-ms="15_000"
         :stream-state="error ? 'error' : undefined"
         :interval-seconds="2"
         info-tooltip="Disk read and write throughput for this container. Sustained write spikes often indicate heavy logging or database commits."

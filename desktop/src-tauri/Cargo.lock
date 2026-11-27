@@ -1188,46 +1188,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dockview-desktop"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "dirs 6.0.0",
- "hex",
- "hyper",
- "hyper-util",
- "keyring",
- "lzma-rs",
- "prost",
- "rand 0.9.5",
- "rcgen",
- "russh",
- "rustls",
- "rustls-pemfile",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sqlx",
- "ssh2-config",
- "tauri",
- "tauri-build",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-stream",
- "tokio-util",
- "tonic",
- "tonic-build",
- "tower 0.5.3",
- "tracing",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
 name = "dom_query"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2011,6 +1971,46 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+]
+
+[[package]]
+name = "hako-desktop"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "dirs 6.0.0",
+ "hex",
+ "hyper",
+ "hyper-util",
+ "keyring",
+ "lzma-rs",
+ "prost",
+ "rand 0.9.5",
+ "rcgen",
+ "russh",
+ "rustls",
+ "rustls-pemfile",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlx",
+ "ssh2-config",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-stream",
+ "tokio-util",
+ "tonic",
+ "tonic-build",
+ "tower 0.5.3",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]

@@ -23,6 +23,11 @@ import {
   type DisplayContainerRow,
   useContainers,
 } from '@/composables/useContainers';
+import {
+  getLatestContainerStatsMap,
+  isServerBackgroundStatsActive,
+  useContainerStats,
+} from '@/composables/useMetrics';
 import { useServers } from '@/composables/useServers';
 import { CONTAINER_GRID_CLASS, CONTAINER_ROW_HEIGHT } from '@/lib/containerTable';
 import { useConnectionStore } from '@/stores/connection';
@@ -35,12 +40,19 @@ const connectionStore = useConnectionStore();
 const { loadServers, connectServer } = useServers();
 
 const {
+  latestByContainer,
+  start: startContainerStats,
+  stop: stopContainerStats,
+} = useContainerStats();
+
+const {
   containers,
   filteredContainers,
   displayRows,
   hasComposeStacks,
   viewMode,
   loading,
+  refreshing,
   error,
   announcement,
   searchQuery,
@@ -59,7 +71,16 @@ const {
   runAction,
   runBulkAction,
   runStackAction,
-} = useContainers(() => serverStore.selectedServer?.id);
+} = useContainers(
+  () => serverStore.selectedServer?.id,
+  () => {
+    const srvId = serverStore.selectedServer?.id;
+    if (srvId && isServerBackgroundStatsActive(srvId)) {
+      return getLatestContainerStatsMap(srvId);
+    }
+    return latestByContainer.value;
+  },
+);
 
 const scrollContainerRef = ref<HTMLElement | null>(null);
 const focusedIndex = ref(0);
@@ -138,6 +159,35 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
   pendingRemoveTargets.value = [];
   void syncContainers();
 });
+
+const activeStatsIds = computed(() =>
+  containers.value
+    .filter((c) => c.state === 'running' || c.state === 'paused')
+    .map((c) => c.id)
+    .sort(),
+);
+
+const activeStatsKey = computed(() => activeStatsIds.value.join(','));
+
+watch(
+  [
+    () => serverStore.selectedServer?.id,
+    isDisconnected,
+    activeStatsKey,
+    () =>
+      serverStore.selectedServer?.id
+        ? isServerBackgroundStatsActive(serverStore.selectedServer.id)
+        : false,
+  ],
+  ([srvId, disconnected, , backgroundActive]) => {
+    if (!srvId || disconnected || backgroundActive || activeStatsIds.value.length === 0) {
+      void stopContainerStats();
+      return;
+    }
+    void startContainerStats(srvId, activeStatsIds.value);
+  },
+  { immediate: true },
+);
 
 watch(
   () => displayRows.value.length,
@@ -312,10 +362,14 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
           v-if="!isDisconnected"
           variant="outline"
           size="sm"
-          :disabled="loading"
+          :disabled="refreshing"
           @click="syncContainers"
         >
-          <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': loading }" aria-hidden="true" />
+          <RefreshCw
+            class="h-3.5 w-3.5"
+            :class="{ 'animate-spin': refreshing }"
+            aria-hidden="true"
+          />
           Refresh
         </Button>
       </template>

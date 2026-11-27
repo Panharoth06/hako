@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>dockview</title>
+    <title>Hako</title>
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('dockview:theme');
+          var stored = localStorage.getItem('hako:theme');
           var prefersDark =
             window.matchMedia &&
             window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -21,7 +21,7 @@
           root.style.colorScheme = resolved;
           root.dataset.theme = resolved;
 
-          var rawAppearance = localStorage.getItem('dockview:appearance');
+          var rawAppearance = localStorage.getItem('hako:appearance');
           if (rawAppearance) {
             var parsed = JSON.parse(rawAppearance);
             if (parsed && typeof parsed === 'object') {

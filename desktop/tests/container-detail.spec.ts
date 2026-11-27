@@ -145,4 +145,35 @@ describe('ContainerDetailView & ContainerInspectTab', () => {
     expect(wrapper.text()).toContain('billing-worker #1');
     wrapper.unmount();
   });
+
+  it('defaults Statistics tab to 1m rolling window and switches presets without restarting stream', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const statsSpy = vi.spyOn(mock, 'containerStatsStart');
+    setIpcClient(mock);
+    const router = createAppRouter(true);
+    await router.push('/containers/srv-prod-eu-1/a1f92c84d110?tab=statistics');
+    await router.isReady();
+
+    const wrapper = mount(ContainerDetailView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    expect(statsSpy).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain('1m rolling window');
+    const group = wrapper.find(
+      '[role="radiogroup"][aria-label="Container statistics timeline window"]',
+    );
+    expect(group.exists()).toBe(true);
+    const radios = group.findAll('[role="radio"]');
+    expect(radios.map((r) => r.text())).toEqual(['1m', '5m', '15m', '30m', '1h']);
+    expect(radios[0]?.attributes('aria-checked')).toBe('true');
+
+    await radios[1]!.trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('5m rolling window');
+    expect(statsSpy).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
 });

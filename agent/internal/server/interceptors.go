@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/audit"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
-	"github.com/dockview/dockview/agent/internal/security"
+	"github.com/hako/hako/agent/internal/audit"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/security"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -14,7 +14,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-const enrollFullMethod = "/dockview.v1.EnrollmentService/Enroll"
+const enrollFullMethod = "/hako.v1.EnrollmentService/Enroll"
 
 // AuthConfig configures authentication and RBAC enforcement for gRPC interceptors.
 type AuthConfig struct {
@@ -120,7 +120,7 @@ func authenticateAndAuthorize(ctx context.Context, cfg AuthConfig, fullMethod st
 		p := security.Principal{
 			Mode:       "stdio",
 			ClientName: "ssh-user",
-			Role:       dockviewv1.ClientRole_CLIENT_ROLE_ADMIN,
+			Role:       hakov1.ClientRole_CLIENT_ROLE_ADMIN,
 		}
 		if !security.AuthorizeMethod(p.Role, fullMethod) {
 			return p, ctx, status.Error(codes.PermissionDenied, "operation not permitted in stdio mode")
@@ -175,7 +175,7 @@ func authenticateAndAuthorize(ctx context.Context, cfg AuthConfig, fullMethod st
 	if !security.AuthorizeMethod(role, fullMethod) {
 		return p, ctx, status.Error(codes.PermissionDenied, "insufficient role permissions")
 	}
-	if actionReq, ok := req.(*dockviewv1.ContainerActionRequest); ok {
+	if actionReq, ok := req.(*hakov1.ContainerActionRequest); ok {
 		if !security.AuthorizeContainerAction(role, actionReq.GetAction()) {
 			return p, ctx, status.Error(codes.PermissionDenied, "insufficient role permissions for container action")
 		}
@@ -193,31 +193,31 @@ func modeLabel(stdio bool) string {
 
 func extractTarget(req any) string {
 	switch r := req.(type) {
-	case *dockviewv1.ContainerInspectRequest:
+	case *hakov1.ContainerInspectRequest:
 		return r.GetContainerId()
-	case *dockviewv1.ContainerActionRequest:
+	case *hakov1.ContainerActionRequest:
 		return r.GetContainerId() + ":" + r.GetAction().String()
-	case *dockviewv1.ImageInspectRequest:
+	case *hakov1.ImageInspectRequest:
 		return r.GetImageId()
-	case *dockviewv1.ImageTagRequest:
+	case *hakov1.ImageTagRequest:
 		return r.GetImageId() + "->" + r.GetRepo() + ":" + r.GetTag()
-	case *dockviewv1.ImageRemoveRequest:
+	case *hakov1.ImageRemoveRequest:
 		return r.GetImageId()
-	case *dockviewv1.VolumeInspectRequest:
+	case *hakov1.VolumeInspectRequest:
 		return r.GetName()
-	case *dockviewv1.VolumeCreateRequest:
+	case *hakov1.VolumeCreateRequest:
 		return r.GetName()
-	case *dockviewv1.VolumeRemoveRequest:
+	case *hakov1.VolumeRemoveRequest:
 		return r.GetName()
-	case *dockviewv1.NetworkInspectRequest:
+	case *hakov1.NetworkInspectRequest:
 		return r.GetNetworkId()
-	case *dockviewv1.NetworkCreateRequest:
+	case *hakov1.NetworkCreateRequest:
 		return r.GetName()
-	case *dockviewv1.NetworkRemoveRequest:
+	case *hakov1.NetworkRemoveRequest:
 		return r.GetNetworkId()
-	case *dockviewv1.NetworkConnectRequest:
+	case *hakov1.NetworkConnectRequest:
 		return r.GetNetworkId() + ":" + r.GetContainerId()
-	case *dockviewv1.NetworkDisconnectRequest:
+	case *hakov1.NetworkDisconnectRequest:
 		return r.GetNetworkId() + ":" + r.GetContainerId()
 	default:
 		return ""

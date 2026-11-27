@@ -343,4 +343,47 @@ describe('ImagesView', () => {
 
     wrapper.unmount();
   });
+
+  it('shows cached images immediately on revisit while refreshing silently in background', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    let resolveSecondFetch!: (list: Awaited<ReturnType<typeof mock.imageList>>) => void;
+    const origImageList = mock.imageList.bind(mock);
+    let calls = 0;
+    mock.imageList = vi.fn(async (serverId) => {
+      calls += 1;
+      if (calls === 1) {
+        return origImageList(serverId);
+      }
+      return new Promise((resolve) => {
+        resolveSecondFetch = resolve;
+      });
+    });
+    setIpcClient(mock);
+
+    const router = createAppRouter(true);
+    await router.push('/images');
+    await router.isReady();
+
+    const firstMount = mount(ImagesView, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(firstMount.text()).toContain('All (7)');
+    firstMount.unmount();
+
+    // Revisit Images while second RPC is still pending: cached rows appear immediately with zero skeleton
+    const secondMount = mount(ImagesView, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(secondMount.text()).toContain('All (7)');
+    expect(secondMount.text()).toContain('traefik:v3.2');
+    const refreshBtn = secondMount.findAll('button').find((b) => b.text().trim() === 'Refresh');
+    expect(refreshBtn?.attributes('disabled')).toBeDefined();
+
+    // Background refresh completes and updates cleanly
+    const updated = await origImageList('srv-prod-eu-1');
+    resolveSecondFetch(updated.slice(0, 5));
+    await flushPromises();
+    expect(secondMount.text()).toContain('All (5)');
+    expect(refreshBtn?.attributes('disabled')).toBeUndefined();
+    secondMount.unmount();
+  });
 });

@@ -1,13 +1,14 @@
 [package]
-name = "dockview-desktop"
+name = "hako-desktop"
 version = "0.1.0"
-description = "dockview remote Docker desktop management application"
-authors = ["dockview"]
+description = "Hako remote Docker desktop management application"
+authors = ["hako"]
+license = "MIT"
 edition = "2021"
 rust-version = "1.89"
 
 [lib]
-name = "dockview_desktop_lib"
+name = "hako_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

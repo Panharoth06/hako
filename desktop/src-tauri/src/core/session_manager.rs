@@ -1,5 +1,5 @@
 use crate::models::{AppError, AppErrorCode, AppResult};
-use crate::proto::dockview::v1::{
+use crate::proto::hako::v1::{
     terminal_client_message::Payload as ClientPayload, TerminalClientMessage, TerminalClose,
     TerminalInput, TerminalResize,
 };

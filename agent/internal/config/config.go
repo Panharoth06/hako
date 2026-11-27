@@ -9,20 +9,20 @@ import (
 )
 
 const (
-	AgentVersion    = "0.2.0"
-	ProtocolVersion = "dockview.v1"
+	AgentVersion    = "0.3.0"
+	ProtocolVersion = "hako.v1"
 
 	DefaultMemoryLimitBytes int64 = 36 << 20 // 36 MiB soft ceiling under 50 MB RSS budget
 	DefaultGCPercent        int   = 50
 	DefaultListenAddr             = ":9443"
-	DefaultDataDir                = "/var/lib/dockview-agent"
+	DefaultDataDir                = "/var/lib/hako-agent"
 	DefaultMaxLogStreams          = 10
 	DefaultStatsWorkers           = 8
 	DefaultExecIdleTimeout        = 30 * time.Minute
 	DefaultExecMaxDuration        = 4 * time.Hour
 )
 
-// Config holds runtime configuration for dockview-agent.
+// Config holds runtime configuration for hako-agent.
 type Config struct {
 	ListenAddr      string
 	DockerSocket    string
@@ -36,11 +36,11 @@ type Config struct {
 // DefaultConfig returns production-safe defaults with environment overrides.
 func DefaultConfig() Config {
 	cfg := Config{
-		ListenAddr:      envOrDefault("DOCKVIEW_LISTEN_ADDR", DefaultListenAddr),
-		DockerSocket:    os.Getenv("DOCKVIEW_DOCKER_SOCKET"),
-		DataDir:         envOrDefault("DOCKVIEW_DATA_DIR", DefaultDataDir),
-		MaxLogStreams:   envIntOrDefault("DOCKVIEW_MAX_LOG_STREAMS", DefaultMaxLogStreams),
-		StatsWorkers:    envIntOrDefault("DOCKVIEW_STATS_WORKERS", DefaultStatsWorkers),
+		ListenAddr:      envOrDefault("HAKO_LISTEN_ADDR", DefaultListenAddr),
+		DockerSocket:    os.Getenv("HAKO_DOCKER_SOCKET"),
+		DataDir:         envOrDefault("HAKO_DATA_DIR", DefaultDataDir),
+		MaxLogStreams:   envIntOrDefault("HAKO_MAX_LOG_STREAMS", DefaultMaxLogStreams),
+		StatsWorkers:    envIntOrDefault("HAKO_STATS_WORKERS", DefaultStatsWorkers),
 		ExecIdleTimeout: DefaultExecIdleTimeout,
 		ExecMaxDuration: DefaultExecMaxDuration,
 	}

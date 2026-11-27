@@ -3,7 +3,7 @@ use std::path::PathBuf;
 fn main() {
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let proto_root = manifest_dir.join("../../proto");
-    let proto_dir = proto_root.join("dockview/v1");
+    let proto_dir = proto_root.join("hako/v1");
 
     let protos = [
         proto_dir.join("common.proto"),
@@ -23,7 +23,7 @@ fn main() {
         .build_server(true)
         .build_client(true)
         .compile_protos(&protos, &[proto_root])
-        .expect("failed to compile dockview.v1 protobuf contracts");
+        .expect("failed to compile hako.v1 protobuf contracts");
 
     tauri_build::build();
 }

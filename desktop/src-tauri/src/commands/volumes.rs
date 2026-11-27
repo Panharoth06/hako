@@ -2,8 +2,8 @@ use crate::core::state::AppState;
 use crate::grpc::client::map_volume_summary;
 use crate::models::error::new_request_meta;
 use crate::models::{AppError, AppResult, DockerVolume, VolumeCreateConfig, VolumePruneResult};
-use crate::proto::dockview::v1::volume_service_client::VolumeServiceClient;
-use crate::proto::dockview::v1::{
+use crate::proto::hako::v1::volume_service_client::VolumeServiceClient;
+use crate::proto::hako::v1::{
     VolumeCreateRequest, VolumeInspectRequest, VolumeListRequest, VolumePruneRequest,
     VolumeRemoveRequest,
 };

@@ -1,5 +1,5 @@
 PROTO_DIR := proto
-PROTO_FILES := $(wildcard $(PROTO_DIR)/dockview/v1/*.proto)
+PROTO_FILES := $(wildcard $(PROTO_DIR)/hako/v1/*.proto)
 GO_OUT_DIR := agent/internal/gen
 AGENT_DIR := agent
 DIST_DIR := $(AGENT_DIR)/dist
@@ -20,7 +20,7 @@ agent-test:
 agent-build:
 	@mkdir -p $(DIST_DIR)
 	@for arch in amd64 arm64; do \
-		out="$(DIST_DIR)/dockview-agent-linux-$$arch"; \
+		out="$(DIST_DIR)/hako-agent-linux-$$arch"; \
 		echo "Building $$out..."; \
 		(cd $(AGENT_DIR) && CGO_ENABLED=0 GOOS=linux GOARCH=$$arch go build -tags grpcnotrace -ldflags="-s -w" -trimpath -o "../$$out" ./cmd/agent); \
 		gzip -9 -k -f "$$out"; \

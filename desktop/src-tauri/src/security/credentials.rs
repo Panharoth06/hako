@@ -3,7 +3,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use thiserror::Error;
 
-const KEYRING_SERVICE: &str = "io.dockview.desktop";
+const KEYRING_SERVICE: &str = "io.hako.desktop";
+const LEGACY_KEYRING_SERVICE: &str = "io.dockview.desktop";
 
 #[derive(Debug, Error)]
 pub enum CredentialError {
@@ -76,7 +77,15 @@ impl CredentialStore for OsKeyringStore {
             .map_err(|e| CredentialError::Backend(e.to_string()))?;
         match entry.get_password() {
             Ok(val) => Ok(Some(val)),
-            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(keyring::Error::NoEntry) => {
+                let legacy = keyring::Entry::new(LEGACY_KEYRING_SERVICE, account)
+                    .map_err(|e| CredentialError::Backend(e.to_string()))?;
+                match legacy.get_password() {
+                    Ok(val) => Ok(Some(val)),
+                    Err(keyring::Error::NoEntry) => Ok(None),
+                    Err(e) => Err(CredentialError::Backend(e.to_string())),
+                }
+            }
             Err(e) => Err(CredentialError::Backend(e.to_string())),
         }
     }

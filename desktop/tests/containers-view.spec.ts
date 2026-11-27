@@ -217,8 +217,9 @@ describe('ContainersView (Virtualized Explorer)', () => {
     termEmptyWrapper.unmount();
   });
 
-  it('renders ContainerRow triage badges, Exited (137) disclosure, port scope prefixes, and no-limit memory indicator', () => {
+  it('renders ContainerRow triage badges, Exited (137) disclosure, port scope prefixes, and no-limit memory indicator', async () => {
     const oomRow = mount(ContainerRow, {
+      attachTo: document.body,
       props: {
         container: {
           id: 'ctr-oom-123456',
@@ -245,6 +246,20 @@ describe('ContainersView (Virtualized Explorer)', () => {
     expect(oomRow.text()).toContain('local:8080');
     expect(oomRow.text()).toContain('+1');
     expect(oomRow.text()).toContain('no limit');
+
+    // Focusing/hovering the multi-port button reveals all port bindings in a Reka Tooltip; clicking opens Popover
+    const portsBtn = oomRow.find('button[aria-label^="All port bindings:"]');
+    expect(portsBtn.exists()).toBe(true);
+    await portsBtn.trigger('focus');
+    await flushPromises();
+    const tooltipText = document.body.querySelector('[role="tooltip"]')?.textContent ?? '';
+    expect(tooltipText).toContain('local:8080');
+    expect(tooltipText).toContain('*:80');
+    await portsBtn.trigger('blur');
+    await portsBtn.trigger('click');
+    await flushPromises();
+    expect(document.body.textContent).toContain('Port bindings (2)');
+
     oomRow.unmount();
 
     const healthyRow = mount(ContainerRow, {
@@ -367,6 +382,71 @@ describe('ContainersView (Virtualized Explorer)', () => {
     expect(actionSpy).toHaveBeenCalledTimes(2);
     expect(wrapper.text()).toContain('stopped');
 
+    wrapper.unmount();
+  });
+
+  it('streams live container CPU and memory stats onto running rows when containerList returns zeros', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    mock.containerList = async () => [
+      {
+        id: 'ctr-live-1',
+        name: 'admin',
+        image: 'ghcr.io/acme/admin:1.0',
+        state: 'running',
+        status: 'Up 2 hours',
+        cpuPercent: 0,
+        memoryUsedBytes: 0,
+        memoryLimitBytes: 0,
+        ports: [],
+        createdAt: '2026-11-27T00:00:00Z',
+      },
+      {
+        id: 'ctr-stopped-1',
+        name: 'worker-idle',
+        image: 'ghcr.io/acme/worker:1.0',
+        state: 'exited',
+        status: 'Exited (0)',
+        cpuPercent: 0,
+        memoryUsedBytes: 0,
+        memoryLimitBytes: 0,
+        ports: [],
+        createdAt: '2026-11-27T00:00:00Z',
+      },
+    ];
+    const statsSpy = vi.fn(
+      async (_serverId: string, ids: string[], channel: { emit: (frame: unknown) => void }) => {
+        expect(ids).toEqual(['ctr-live-1']);
+        channel.emit({
+          containerId: 'ctr-live-1',
+          timestamp: '2026-11-27T15:20:00Z',
+          cpuPercent: 14.3,
+          memoryUsedBytes: 256 * 1024 * 1024,
+          memoryLimitBytes: 1024 * 1024 * 1024,
+          networkRxBytesPerSec: 1024,
+          networkTxBytesPerSec: 512,
+          blockReadBytesPerSec: 0,
+          blockWriteBytesPerSec: 0,
+        });
+        return 'stats-session-1';
+      },
+    );
+    mock.containerStatsStart = statsSpy as typeof mock.containerStatsStart;
+    setIpcClient(mock);
+
+    const router = createAppRouter(true);
+    await router.push('/containers');
+    await router.isReady();
+
+    const wrapper = mount(ContainersView, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    expect(statsSpy).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain('14.3%');
+    expect(wrapper.text()).toContain('256.0 MiB');
     wrapper.unmount();
   });
 });

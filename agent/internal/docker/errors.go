@@ -6,14 +6,14 @@ import (
 	"os"
 	"syscall"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 // Error represents a structured failure when interacting with Docker Engine.
 type Error struct {
-	Code       dockviewv1.ErrorCode
+	Code       hakov1.ErrorCode
 	StatusCode int
 	Message    string
 	Retryable  bool
@@ -47,7 +47,7 @@ func ClassifyError(err error) *Error {
 		errors.Is(err, syscall.EACCES) ||
 		errors.Is(err, syscall.EPERM) {
 		return &Error{
-			Code:      dockviewv1.ErrorCode_DOCKER_UNAVAILABLE,
+			Code:      hakov1.ErrorCode_DOCKER_UNAVAILABLE,
 			Message:   "Docker daemon socket is unavailable: " + err.Error(),
 			Retryable: true,
 			Err:       err,
@@ -57,21 +57,21 @@ func ClassifyError(err error) *Error {
 	if errors.As(err, &netErr) {
 		if netErr.Timeout() {
 			return &Error{
-				Code:      dockviewv1.ErrorCode_OPERATION_TIMEOUT,
+				Code:      hakov1.ErrorCode_OPERATION_TIMEOUT,
 				Message:   "Docker daemon request timed out: " + err.Error(),
 				Retryable: true,
 				Err:       err,
 			}
 		}
 		return &Error{
-			Code:      dockviewv1.ErrorCode_DOCKER_UNAVAILABLE,
+			Code:      hakov1.ErrorCode_DOCKER_UNAVAILABLE,
 			Message:   "Docker daemon connection failed: " + err.Error(),
 			Retryable: true,
 			Err:       err,
 		}
 	}
 	return &Error{
-		Code:      dockviewv1.ErrorCode_OPERATION_FAILED,
+		Code:      hakov1.ErrorCode_OPERATION_FAILED,
 		Message:   err.Error(),
 		Retryable: false,
 		Err:       err,
@@ -85,15 +85,15 @@ func ToGRPCError(err error) error {
 	}
 	classified := ClassifyError(err)
 	switch classified.Code {
-	case dockviewv1.ErrorCode_DOCKER_UNAVAILABLE:
+	case hakov1.ErrorCode_DOCKER_UNAVAILABLE:
 		return status.Error(codes.Unavailable, classified.Message)
-	case dockviewv1.ErrorCode_RESOURCE_NOT_FOUND:
+	case hakov1.ErrorCode_RESOURCE_NOT_FOUND:
 		return status.Error(codes.NotFound, classified.Message)
-	case dockviewv1.ErrorCode_INVALID_REQUEST:
+	case hakov1.ErrorCode_INVALID_REQUEST:
 		return status.Error(codes.InvalidArgument, classified.Message)
-	case dockviewv1.ErrorCode_OPERATION_TIMEOUT:
+	case hakov1.ErrorCode_OPERATION_TIMEOUT:
 		return status.Error(codes.DeadlineExceeded, classified.Message)
-	case dockviewv1.ErrorCode_PERMISSION_DENIED:
+	case hakov1.ErrorCode_PERMISSION_DENIED:
 		return status.Error(codes.PermissionDenied, classified.Message)
 	default:
 		return status.Error(codes.FailedPrecondition, classified.Message)
@@ -104,28 +104,28 @@ func fromHTTPStatus(statusCode int, msg string) *Error {
 	switch statusCode {
 	case 404:
 		return &Error{
-			Code:       dockviewv1.ErrorCode_RESOURCE_NOT_FOUND,
+			Code:       hakov1.ErrorCode_RESOURCE_NOT_FOUND,
 			StatusCode: statusCode,
 			Message:    msg,
 			Retryable:  false,
 		}
 	case 400:
 		return &Error{
-			Code:       dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:       hakov1.ErrorCode_INVALID_REQUEST,
 			StatusCode: statusCode,
 			Message:    msg,
 			Retryable:  false,
 		}
 	case 403:
 		return &Error{
-			Code:       dockviewv1.ErrorCode_PERMISSION_DENIED,
+			Code:       hakov1.ErrorCode_PERMISSION_DENIED,
 			StatusCode: statusCode,
 			Message:    msg,
 			Retryable:  false,
 		}
 	default:
 		return &Error{
-			Code:       dockviewv1.ErrorCode_OPERATION_FAILED,
+			Code:       hakov1.ErrorCode_OPERATION_FAILED,
 			StatusCode: statusCode,
 			Message:    msg,
 			Retryable:  statusCode >= 500,

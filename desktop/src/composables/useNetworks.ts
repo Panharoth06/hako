@@ -1,18 +1,28 @@
 import { computed, ref } from 'vue';
-import { getIpcClient, toAppError } from '@/services/tauri/client';
-import type { AppError, DockerNetwork, NetworkCreateConfig } from '@/types/ipc';
+import { useSwrResource } from '@/composables/useSwrResource';
+import { getIpcClient } from '@/services/tauri/client';
+import { useContainerStore } from '@/stores/container';
+import type { DockerNetwork, NetworkCreateConfig } from '@/types/ipc';
 
 export type NetworkKindFilter = 'all' | 'custom' | 'system';
 
 export function useNetworks(serverIdGetter: () => string | null | undefined) {
-  const networks = ref<DockerNetwork[]>([]);
-  const loading = ref(false);
-  const error = ref<AppError | null>(null);
+  const containerStore = useContainerStore();
+  const {
+    items: networks,
+    loading,
+    refreshing,
+    error,
+    refresh: refreshNetworks,
+  } = useSwrResource<DockerNetwork>({
+    serverIdGetter,
+    readCache: (sid) => containerStore.networksByServer[sid],
+    writeCache: (sid, list) => containerStore.setNetworksForServer(sid, list),
+    fetchList: (sid) => getIpcClient().networkList(sid),
+  });
   const announcement = ref('');
   const searchQuery = ref('');
   const kindFilter = ref<NetworkKindFilter>('all');
-
-  let refreshGen = 0;
 
   const customNetworks = computed(() => networks.value.filter((n) => !n.isBuiltIn));
   const systemNetworks = computed(() => networks.value.filter((n) => n.isBuiltIn));
@@ -37,32 +47,6 @@ export function useNetworks(serverIdGetter: () => string | null | undefined) {
       );
     });
   });
-
-  async function refreshNetworks(): Promise<void> {
-    const serverId = serverIdGetter();
-    const gen = ++refreshGen;
-    if (!serverId) {
-      networks.value = [];
-      error.value = null;
-      loading.value = false;
-      return;
-    }
-    loading.value = true;
-    error.value = null;
-    try {
-      const list = await getIpcClient().networkList(serverId);
-      if (gen !== refreshGen) return;
-      networks.value = list;
-    } catch (err) {
-      if (gen !== refreshGen) return;
-      error.value = toAppError(err, serverId);
-      networks.value = [];
-    } finally {
-      if (gen === refreshGen) {
-        loading.value = false;
-      }
-    }
-  }
 
   async function createNetwork(config: NetworkCreateConfig): Promise<DockerNetwork> {
     const serverId = serverIdGetter();
@@ -108,6 +92,7 @@ export function useNetworks(serverIdGetter: () => string | null | undefined) {
     systemCount,
     customBridgeCount,
     loading,
+    refreshing,
     error,
     announcement,
     searchQuery,

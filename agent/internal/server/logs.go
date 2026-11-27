@@ -6,15 +6,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 var logSessionSeq atomic.Uint64
 
-func (s *ContainerServer) StreamContainerLogs(req *dockviewv1.ContainerLogsRequest, stream dockviewv1.ContainerService_StreamContainerLogsServer) error {
+func (s *ContainerServer) StreamContainerLogs(req *hakov1.ContainerLogsRequest, stream hakov1.ContainerService_StreamContainerLogsServer) error {
 	if s.docker == nil {
 		return status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -38,7 +38,7 @@ func (s *ContainerServer) StreamContainerLogs(req *dockviewv1.ContainerLogsReque
 
 	sessionID := fmt.Sprintf("logs-%d", logSessionSeq.Add(1))
 	const queueCap = 256
-	entryCh := make(chan *dockviewv1.ContainerLogEntry, queueCap)
+	entryCh := make(chan *hakov1.ContainerLogEntry, queueCap)
 	var droppedCount atomic.Uint64
 
 	readDone := make(chan error, 1)
@@ -49,7 +49,7 @@ func (s *ContainerServer) StreamContainerLogs(req *dockviewv1.ContainerLogsReque
 			Timestamps: req.GetTimestamps(),
 			SinceUnixS: req.GetSinceUnixS(),
 			TTY:        isTTY,
-		}, func(entry *dockviewv1.ContainerLogEntry) error {
+		}, func(entry *hakov1.ContainerLogEntry) error {
 			select {
 			case entryCh <- entry:
 				return nil
@@ -75,13 +75,13 @@ func (s *ContainerServer) StreamContainerLogs(req *dockviewv1.ContainerLogsReque
 	ticker := time.NewTicker(20 * time.Millisecond)
 	defer ticker.Stop()
 
-	batch := make([]*dockviewv1.ContainerLogEntry, 0, maxBatchSize)
+	batch := make([]*hakov1.ContainerLogEntry, 0, maxBatchSize)
 	flush := func() error {
 		dropped := droppedCount.Swap(0)
 		if len(batch) == 0 && dropped == 0 {
 			return nil
 		}
-		err := stream.Send(&dockviewv1.ContainerLogBatch{
+		err := stream.Send(&hakov1.ContainerLogBatch{
 			SessionId:    sessionID,
 			Entries:      batch,
 			DroppedCount: dropped,

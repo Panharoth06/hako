@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -71,7 +71,7 @@ func TestClientPingVersionAndErrorClassification(t *testing.T) {
 
 	err = client.DoJSON(context.Background(), http.MethodGet, "/containers/missing/json", nil, nil)
 	classified := ClassifyError(err)
-	if classified.Code != dockviewv1.ErrorCode_RESOURCE_NOT_FOUND {
+	if classified.Code != hakov1.ErrorCode_RESOURCE_NOT_FOUND {
 		t.Fatalf("expected RESOURCE_NOT_FOUND, got %v", classified.Code)
 	}
 	if status.Code(ToGRPCError(err)) != codes.NotFound {
@@ -80,7 +80,7 @@ func TestClientPingVersionAndErrorClassification(t *testing.T) {
 
 	downClient := NewClient(filepath.Join(t.TempDir(), "does-not-exist.sock"))
 	downErr := downClient.Ping(context.Background())
-	if ClassifyError(downErr).Code != dockviewv1.ErrorCode_DOCKER_UNAVAILABLE {
+	if ClassifyError(downErr).Code != hakov1.ErrorCode_DOCKER_UNAVAILABLE {
 		t.Fatalf("expected DOCKER_UNAVAILABLE, got %v", ClassifyError(downErr).Code)
 	}
 	if status.Code(ToGRPCError(downErr)) != codes.Unavailable {

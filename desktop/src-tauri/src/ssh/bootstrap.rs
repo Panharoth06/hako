@@ -4,8 +4,8 @@ use sha2::{Digest, Sha256};
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 
-pub const REMOTE_AGENT_PATH: &str = "~/.cache/dockview/dockview-agent";
-pub const EXPECTED_AGENT_VERSION: &str = "0.2.0";
+pub const REMOTE_AGENT_PATH: &str = "~/.cache/hako/hako-agent";
+pub const EXPECTED_AGENT_VERSION: &str = "0.3.0";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RemoteArch {
@@ -19,7 +19,7 @@ impl RemoteArch {
             "x86_64" | "amd64" => Ok(RemoteArch::Amd64),
             "aarch64" | "arm64" => Ok(RemoteArch::Arm64),
             other => Err(AppError::operation_failed(
-                format!("Unsupported remote Linux architecture for dockview-agent: '{other}'"),
+                format!("Unsupported remote Linux architecture for hako-agent: '{other}'"),
                 false,
             )),
         }
@@ -27,8 +27,8 @@ impl RemoteArch {
 
     pub fn resource_filename(self) -> &'static str {
         match self {
-            RemoteArch::Amd64 => "dockview-agent-linux-amd64.xz",
-            RemoteArch::Arm64 => "dockview-agent-linux-arm64.xz",
+            RemoteArch::Amd64 => "hako-agent-linux-amd64.xz",
+            RemoteArch::Arm64 => "hako-agent-linux-arm64.xz",
         }
     }
 }
@@ -74,7 +74,7 @@ pub fn decompress_xz_and_hash(xz_bytes: &[u8]) -> AppResult<(Vec<u8>, String)> {
 }
 
 pub fn version_matches(output: &str, expected: &str) -> bool {
-    output.contains(expected) && output.contains("dockview.v1")
+    output.contains(expected) && output.contains("hako.v1")
 }
 
 pub async fn ensure_remote_agent(
@@ -83,7 +83,7 @@ pub async fn ensure_remote_agent(
 ) -> AppResult<String> {
     let probe = session
         .exec_capture(
-            "uname -m && ( [ -x \"$HOME/.cache/dockview/dockview-agent\" ] && \"$HOME/.cache/dockview/dockview-agent\" --version || true )",
+            "uname -m && ( [ -x \"$HOME/.cache/hako/hako-agent\" ] && \"$HOME/.cache/hako/hako-agent\" --version || true )",
             None,
         )
         .await?;
@@ -104,7 +104,7 @@ pub async fn ensure_remote_agent(
     let version_line = lines.collect::<Vec<_>>().join(" ");
 
     if version_matches(&version_line, EXPECTED_AGENT_VERSION) {
-        return Ok("\"$HOME/.cache/dockview/dockview-agent\" --stdio".to_string());
+        return Ok("\"$HOME/.cache/hako/hako-agent\" --stdio".to_string());
     }
 
     let xz_path = resolve_bundled_agent_xz(resource_dir, arch)?;
@@ -126,14 +126,14 @@ pub async fn ensure_remote_agent(
     let (upload_cmd, payload): (String, Vec<u8>) = if has_xz {
         (
             format!(
-                "mkdir -p \"$HOME/.cache/dockview\" && xz -dc > \"$HOME/.cache/dockview/dockview-agent.tmp\" && echo \"{expected_sha256}  $HOME/.cache/dockview/dockview-agent.tmp\" | sha256sum -c - >/dev/null && chmod 700 \"$HOME/.cache/dockview/dockview-agent.tmp\" && mv -f \"$HOME/.cache/dockview/dockview-agent.tmp\" \"$HOME/.cache/dockview/dockview-agent\""
+                "mkdir -p \"$HOME/.cache/hako\" && xz -dc > \"$HOME/.cache/hako/hako-agent.tmp\" && echo \"{expected_sha256}  $HOME/.cache/hako/hako-agent.tmp\" | sha256sum -c - >/dev/null && chmod 700 \"$HOME/.cache/hako/hako-agent.tmp\" && mv -f \"$HOME/.cache/hako/hako-agent.tmp\" \"$HOME/.cache/hako/hako-agent\""
             ),
             xz_bytes,
         )
     } else {
         (
             format!(
-                "mkdir -p \"$HOME/.cache/dockview\" && cat > \"$HOME/.cache/dockview/dockview-agent.tmp\" && echo \"{expected_sha256}  $HOME/.cache/dockview/dockview-agent.tmp\" | sha256sum -c - >/dev/null && chmod 700 \"$HOME/.cache/dockview/dockview-agent.tmp\" && mv -f \"$HOME/.cache/dockview/dockview-agent.tmp\" \"$HOME/.cache/dockview/dockview-agent\""
+                "mkdir -p \"$HOME/.cache/hako\" && cat > \"$HOME/.cache/hako/hako-agent.tmp\" && echo \"{expected_sha256}  $HOME/.cache/hako/hako-agent.tmp\" | sha256sum -c - >/dev/null && chmod 700 \"$HOME/.cache/hako/hako-agent.tmp\" && mv -f \"$HOME/.cache/hako/hako-agent.tmp\" \"$HOME/.cache/hako/hako-agent\""
             ),
             raw_binary,
         )
@@ -149,7 +149,7 @@ pub async fn ensure_remote_agent(
         ));
     }
 
-    Ok("\"$HOME/.cache/dockview/dockview-agent\" --stdio".to_string())
+    Ok("\"$HOME/.cache/hako/hako-agent\" --stdio".to_string())
 }
 
 #[cfg(test)]
@@ -162,8 +162,8 @@ mod tests {
         assert_eq!(RemoteArch::from_uname("aarch64").unwrap(), RemoteArch::Arm64);
         assert!(RemoteArch::from_uname("riscv64").is_err());
 
-        assert!(version_matches("dockview-agent 0.2.0 (dockview.v1)", EXPECTED_AGENT_VERSION));
-        assert!(!version_matches("dockview-agent 0.1.0 (dockview.v1)", EXPECTED_AGENT_VERSION));
+        assert!(version_matches("hako-agent 0.3.0 (hako.v1)", EXPECTED_AGENT_VERSION));
+        assert!(!version_matches("hako-agent 0.1.0 (hako.v1)", EXPECTED_AGENT_VERSION));
 
         if let Ok(path) = resolve_bundled_agent_xz(None, RemoteArch::Amd64) {
             let bytes = std::fs::read(path).expect("read xz");

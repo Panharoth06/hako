@@ -9,8 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/metrics"
 )
 
 type staticHostReader struct{}
@@ -41,9 +42,19 @@ func TestSystemServerHealthCheckAndAgentInfo(t *testing.T) {
 	go func() { _ = httpSrv.Serve(lis) }()
 	t.Cleanup(func() { _ = httpSrv.Close() })
 
-	sys := NewSystemServer(docker.NewClient(sockPath), staticHostReader{})
+	procRoot := t.TempDir()
+	selfDir := filepath.Join(procRoot, "self")
+	if err := os.MkdirAll(selfDir, 0o755); err != nil {
+		t.Fatalf("mkdir self: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(selfDir, "statm"), []byte("10000 2048 512 256 0 1024 0\n"), 0o644); err != nil {
+		t.Fatalf("write statm: %v", err)
+	}
 
-	health, err := sys.HealthCheck(context.Background(), &dockviewv1.HealthCheckRequest{})
+	sys := NewSystemServer(docker.NewClient(sockPath), staticHostReader{}).
+		WithSelfCollector(metrics.NewSelfCollector(procRoot))
+
+	health, err := sys.HealthCheck(context.Background(), &hakov1.HealthCheckRequest{})
 	if err != nil {
 		t.Fatalf("HealthCheck err: %v", err)
 	}
@@ -53,8 +64,15 @@ func TestSystemServerHealthCheckAndAgentInfo(t *testing.T) {
 	if health.GetDockerVersion() != "27.1.0" {
 		t.Fatalf("unexpected docker version %q", health.GetDockerVersion())
 	}
+	expectedRSS := uint64(2048) * uint64(os.Getpagesize())
+	if health.GetAgentMetrics().GetRssBytes() != expectedRSS {
+		t.Fatalf("expected agent RSS %d, got %d", expectedRSS, health.GetAgentMetrics().GetRssBytes())
+	}
+	if health.GetAgentMetrics().GetGoroutines() == 0 {
+		t.Fatalf("expected non-zero goroutines in agent metrics")
+	}
 
-	info, err := sys.GetAgentInfo(context.Background(), &dockviewv1.AgentInfoRequest{})
+	info, err := sys.GetAgentInfo(context.Background(), &hakov1.AgentInfoRequest{})
 	if err != nil {
 		t.Fatalf("GetAgentInfo err: %v", err)
 	}
@@ -64,14 +82,14 @@ func TestSystemServerHealthCheckAndAgentInfo(t *testing.T) {
 
 	// Verify DOCKER_UNAVAILABLE is reported cleanly when socket is down.
 	downSys := NewSystemServer(docker.NewClient(filepath.Join(t.TempDir(), "missing.sock")), staticHostReader{})
-	downHealth, err := downSys.HealthCheck(context.Background(), &dockviewv1.HealthCheckRequest{})
+	downHealth, err := downSys.HealthCheck(context.Background(), &hakov1.HealthCheckRequest{})
 	if err != nil {
 		t.Fatalf("HealthCheck when docker down should not fail RPC: %v", err)
 	}
 	if !downHealth.GetAgentReachable() || downHealth.GetDockerReachable() {
 		t.Fatalf("expected agent=true docker=false, got %+v", downHealth)
 	}
-	if downHealth.GetDockerError().GetCode() != dockviewv1.ErrorCode_DOCKER_UNAVAILABLE {
+	if downHealth.GetDockerError().GetCode() != hakov1.ErrorCode_DOCKER_UNAVAILABLE {
 		t.Fatalf("expected DOCKER_UNAVAILABLE, got %v", downHealth.GetDockerError().GetCode())
 	}
 }

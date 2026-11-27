@@ -4,10 +4,12 @@ import { Check, Copy, KeyRound, Loader2, Plug, Power, Terminal, Trash2 } from 'l
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import ErrorBanner from '@/components/ui/ErrorBanner.vue';
+import InfoDisclosure from '@/components/ui/InfoDisclosure.vue';
 import StatusDot, { type StatusTone } from '@/components/ui/StatusDot.vue';
 import { cn } from '@/lib/utils';
-import { formatUptime } from '@/utils/formatters';
+import { formatBytes, formatCpuPercent, formatUptime } from '@/utils/formatters';
 import { useConnectionStore } from '@/stores/connection';
+import { useServerStore } from '@/stores/server';
 import type { Server, ServerInfo } from '@/types/ipc';
 
 const props = defineProps<{
@@ -24,10 +26,23 @@ const emit = defineEmits<{
 }>();
 
 const connectionStore = useConnectionStore();
+const serverStore = useServerStore();
 
 const meta = computed(() => connectionStore.getDisplayMeta(props.server.id));
 const error = computed(() => connectionStore.getError(props.server.id));
 const isConnected = computed(() => connectionStore.isConnected(props.server.id));
+const agentMetrics = computed(() => {
+  const frame = serverStore.latestHostMetricsByServer[props.server.id];
+  if (frame?.agentRssBytes !== undefined) {
+    return {
+      rssBytes: frame.agentRssBytes,
+      cpuPercent: frame.agentCpuPercent ?? 0,
+      memoryLimitBytes: frame.agentMemoryLimitBytes ?? 36 * 1024 * 1024,
+      goroutines: frame.agentGoroutines ?? 0,
+    };
+  }
+  return connectionStore.healthByServer[props.server.id]?.agentMetrics ?? null;
+});
 const isConnecting = computed(
   () =>
     meta.value.state === 'CONNECTING' ||
@@ -68,7 +83,7 @@ const diagnosticFixCommand = computed(() => {
   }
   if (meta.value.state === 'AGENT_UNAVAILABLE') {
     return props.server.transportMode === 'mtls'
-      ? 'systemctl status dockview-agent'
+      ? 'systemctl status hako-agent'
       : `ssh ${props.server.sshUser ? `${props.server.sshUser}@` : ''}${props.server.host} -p ${props.server.port}`;
   }
   return '';
@@ -183,7 +198,7 @@ onUnmounted(() => {
 
     <div
       v-if="props.info"
-      class="grid grid-cols-2 gap-x-6 gap-y-2 border-t border-border/70 px-4 py-2.5 sm:grid-cols-4"
+      class="grid grid-cols-2 gap-x-6 gap-y-2 border-t border-border/70 px-4 py-2.5 sm:grid-cols-5"
     >
       <div>
         <span class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">OS</span>
@@ -207,6 +222,24 @@ onUnmounted(() => {
         <span class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">Uptime</span>
         <p class="mt-0.5 font-mono text-2xs text-fg">
           {{ formatUptime(props.info.uptimeSeconds) }}
+        </p>
+      </div>
+      <div>
+        <div class="flex items-center gap-1">
+          <span class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
+            Agent Usage
+          </span>
+          <InfoDisclosure
+            label="About agent resource budget"
+            short-text="hako-agent enforces a 36 MiB Go soft memory limit under a 50 MiB RSS ceiling."
+          />
+        </div>
+        <p class="mt-0.5 font-mono text-2xs text-fg tabular-nums">
+          <template v-if="agentMetrics">
+            {{ formatBytes(agentMetrics.rssBytes) }} / 50 MiB ·
+            {{ formatCpuPercent(agentMetrics.cpuPercent) }}
+          </template>
+          <span v-else class="text-fg-subtle">—</span>
         </p>
       </div>
     </div>

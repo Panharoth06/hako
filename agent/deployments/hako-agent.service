@@ -1,16 +1,16 @@
 [Unit]
-Description=Dockview Remote Docker Management Agent
-Documentation=https://github.com/dockview/dockview
+Description=Hako Remote Docker Management Agent
+Documentation=https://github.com/hako/hako
 After=network-online.target docker.service
 Wants=network-online.target docker.service
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/dockview-agent serve --listen :9443 --data-dir /var/lib/dockview-agent
+ExecStart=/usr/local/bin/hako-agent serve --listen :9443 --data-dir /var/lib/hako-agent
 Restart=on-failure
 RestartSec=3s
 
-# Hard memory ceiling per TechincalArchitecture.md & AGENTS.md
+# Hard memory ceiling per AGENTS.md
 Environment=GOMEMLIMIT=36MiB
 Environment=GOGC=50
 MemoryMax=50M
@@ -23,7 +23,7 @@ PrivateTmp=true
 ProtectKernelTunables=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
-ReadWritePaths=/var/lib/dockview-agent
+ReadWritePaths=/var/lib/hako-agent
 
 [Install]
 WantedBy=multi-user.target

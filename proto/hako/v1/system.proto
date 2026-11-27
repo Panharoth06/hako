@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package dockview.v1;
+package hako.v1;
 
-option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+option go_package = "github.com/hako/hako/agent/internal/gen/hako/v1;hakov1";
 
-import "dockview/v1/common.proto";
+import "hako/v1/common.proto";
 
 service SystemService {
   rpc GetAgentInfo(AgentInfoRequest) returns (AgentInfoResponse);
@@ -34,6 +34,13 @@ message HealthCheckRequest {
   RequestMeta meta = 1;
 }
 
+message AgentProcessMetrics {
+  uint64 rss_bytes = 1;
+  double cpu_percent = 2;
+  uint64 memory_limit_bytes = 3;
+  uint32 goroutines = 4;
+}
+
 message HealthCheckResponse {
   bool agent_reachable = 1;
   bool docker_reachable = 2;
@@ -41,6 +48,7 @@ message HealthCheckResponse {
   string docker_version = 4;
   AgentError docker_error = 5;
   int64 checked_at_unix_ms = 6;
+  AgentProcessMetrics agent_metrics = 7;
 }
 
 message HostMetricsRequest {
@@ -62,6 +70,10 @@ message HostMetricsResponse {
   uint64 disk_total_bytes = 11;
   double network_rx_bytes_per_sec = 12;
   double network_tx_bytes_per_sec = 13;
+  uint64 agent_rss_bytes = 14;
+  double agent_cpu_percent = 15;
+  uint64 agent_memory_limit_bytes = 16;
+  uint32 agent_goroutines = 17;
 }
 
 message DockerEventsRequest {

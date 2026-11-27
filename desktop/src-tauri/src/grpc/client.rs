@@ -1,11 +1,11 @@
 use crate::models::{
-    now_utc_rfc3339, unix_ms_to_rfc3339, AppError, ConnectionState, Container, ContainerDetails,
-    ContainerEnvVar, ContainerMount, ContainerNetworkAttachment, ContainerPort, ContainerState,
-    ContainerStatsFrame, DockerEvent, DockerImage, DockerNetwork, DockerNetworkContainer,
-    DockerVolume, DockerVolumeContainerRef, HealthStatus, HostMetricsFrame, ImagePullProgress,
-    ImagePullProgressDetail, ServerInfo,
+    now_utc_rfc3339, unix_ms_to_rfc3339, AgentProcessMetrics, AppError, ConnectionState, Container,
+    ContainerDetails, ContainerEnvVar, ContainerMount, ContainerNetworkAttachment, ContainerPort,
+    ContainerState, ContainerStatsFrame, DockerEvent, DockerImage, DockerNetwork,
+    DockerNetworkContainer, DockerVolume, DockerVolumeContainerRef, HealthStatus, HostMetricsFrame,
+    ImagePullProgress, ImagePullProgressDetail, ServerInfo,
 };
-use crate::proto::dockview::v1::{
+use crate::proto::hako::v1::{
     AgentError as ProtoAgentError, AgentInfoResponse, ContainerDetails as ProtoContainerDetails,
     ContainerPort as ProtoContainerPort, ContainerState as ProtoContainerState,
     ContainerStatsResponse, ContainerSummary, DockerEvent as ProtoDockerEvent, HealthCheckResponse,
@@ -40,6 +40,12 @@ pub fn map_health_response(
     } else {
         ConnectionState::Connected
     };
+    let agent_metrics = resp.agent_metrics.map(|m| AgentProcessMetrics {
+        rss_bytes: m.rss_bytes,
+        cpu_percent: m.cpu_percent,
+        memory_limit_bytes: m.memory_limit_bytes,
+        goroutines: m.goroutines,
+    });
 
     HealthStatus {
         server_id: server_id.to_string(),
@@ -47,6 +53,7 @@ pub fn map_health_response(
         agent_reachable: resp.agent_reachable,
         docker_reachable: resp.docker_reachable,
         latency_ms,
+        agent_metrics,
         error,
         checked_at: if resp.checked_at_unix_ms > 0 {
             unix_ms_to_rfc3339(resp.checked_at_unix_ms)
@@ -160,6 +167,8 @@ pub fn map_container_details(d: ProtoContainerDetails) -> ContainerDetails {
 }
 
 pub fn map_host_metrics(server_id: &str, f: HostMetricsResponse) -> HostMetricsFrame {
+    let has_agent_telemetry =
+        f.agent_rss_bytes > 0 || f.agent_memory_limit_bytes > 0 || f.agent_goroutines > 0;
     HostMetricsFrame {
         server_id: server_id.to_string(),
         timestamp: unix_ms_to_rfc3339(f.timestamp_unix_ms),
@@ -175,6 +184,11 @@ pub fn map_host_metrics(server_id: &str, f: HostMetricsResponse) -> HostMetricsF
         disk_total_bytes: f.disk_total_bytes,
         network_rx_bytes_per_sec: f.network_rx_bytes_per_sec,
         network_tx_bytes_per_sec: f.network_tx_bytes_per_sec,
+        agent_rss_bytes: (f.agent_rss_bytes > 0).then_some(f.agent_rss_bytes),
+        agent_cpu_percent: has_agent_telemetry.then_some(f.agent_cpu_percent),
+        agent_memory_limit_bytes: (f.agent_memory_limit_bytes > 0)
+            .then_some(f.agent_memory_limit_bytes),
+        agent_goroutines: (f.agent_goroutines > 0).then_some(f.agent_goroutines),
     }
 }
 
@@ -294,7 +308,7 @@ pub fn map_docker_event(
 mod tests {
     use super::*;
     use crate::models::AppErrorCode;
-    use crate::proto::dockview::v1::ErrorCode as ProtoErrorCode;
+    use crate::proto::hako::v1::ErrorCode as ProtoErrorCode;
 
     #[test]
     fn maps_health_and_container_summary_accurately() {
@@ -312,12 +326,45 @@ mod tests {
                     details: Default::default(),
                 }),
                 checked_at_unix_ms: 1_700_000_000_000,
+                agent_metrics: Some(crate::proto::hako::v1::AgentProcessMetrics {
+                    rss_bytes: 18 * 1024 * 1024,
+                    cpu_percent: 0.4,
+                    memory_limit_bytes: 36 * 1024 * 1024,
+                    goroutines: 14,
+                }),
             },
             Some(12),
         );
         assert_eq!(down.state, ConnectionState::DockerUnavailable);
         assert!(down.agent_reachable);
         assert!(!down.docker_reachable);
+        assert_eq!(down.agent_metrics.as_ref().map(|m| m.goroutines), Some(14));
+
+        let host_frame = map_host_metrics(
+            "srv-1",
+            HostMetricsResponse {
+                timestamp_unix_ms: 1_700_000_000_000,
+                cpu_percent: 25.0,
+                load_avg_1: 0.5,
+                load_avg_5: 0.4,
+                load_avg_15: 0.3,
+                memory_used_bytes: 1024,
+                memory_total_bytes: 4096,
+                swap_used_bytes: 0,
+                swap_total_bytes: 0,
+                disk_used_bytes: 2048,
+                disk_total_bytes: 8192,
+                network_rx_bytes_per_sec: 100.0,
+                network_tx_bytes_per_sec: 50.0,
+                agent_rss_bytes: 16 * 1024 * 1024,
+                agent_cpu_percent: 0.25,
+                agent_memory_limit_bytes: 36 * 1024 * 1024,
+                agent_goroutines: 12,
+            },
+        );
+        assert_eq!(host_frame.agent_rss_bytes, Some(16 * 1024 * 1024));
+        assert_eq!(host_frame.agent_cpu_percent, Some(0.25));
+        assert_eq!(host_frame.agent_goroutines, Some(12));
         assert_eq!(
             down.error.as_ref().map(|e| e.code),
             Some(AppErrorCode::DockerUnavailable)

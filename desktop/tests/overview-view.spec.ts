@@ -99,4 +99,171 @@ describe('OverviewView', () => {
     expect(router.currentRoute.value.path).toBe('/containers');
     wrapper.unmount();
   });
+
+  it('aggregates live streamed container CPU and memory when containerList returns zeros', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    mock.containerList = async (srvId: string) =>
+      srvId === 'srv-prod-eu-1'
+        ? [
+            {
+              id: 'ctr-ov-1',
+              name: 'api',
+              image: 'nginx:alpine',
+              state: 'running',
+              status: 'Up 1h',
+              cpuPercent: 0,
+              memoryUsedBytes: 0,
+              memoryLimitBytes: 0,
+              ports: [],
+              createdAt: '2026-11-27T00:00:00Z',
+            },
+          ]
+        : [];
+    mock.containerStatsStart = (async (
+      _srvId: string,
+      ids: string[],
+      channel: { emit: (frame: unknown) => void },
+    ) => {
+      if (ids.includes('ctr-ov-1')) {
+        channel.emit({
+          containerId: 'ctr-ov-1',
+          timestamp: '2026-11-27T15:20:00Z',
+          cpuPercent: 12.4,
+          memoryUsedBytes: 512 * 1024 * 1024,
+          memoryLimitBytes: 2048 * 1024 * 1024,
+          networkRxBytesPerSec: 0,
+          networkTxBytesPerSec: 0,
+          blockReadBytesPerSec: 0,
+          blockWriteBytesPerSec: 0,
+        });
+      }
+      return 'ov-stats-1';
+    }) as typeof mock.containerStatsStart;
+    setIpcClient(mock);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('12.4%');
+    expect(wrapper.text()).toContain('512.0 MiB');
+    wrapper.unmount();
+  });
+
+  it('switches between All Servers and Individual Server scope via serverStore (synced with ServerSwitcher)', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    setIpcClient(mock);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    // Overview PageHeader stays clean without a duplicate scope toggle
+    expect(wrapper.find('[aria-label="Overview scope"]').exists()).toBe(false);
+
+    // Default is All Servers (2/3 connected, 4 running containers across 24 host cores)
+    expect(wrapper.text()).toContain('2 / 3');
+    expect(wrapper.text()).toContain('4 running');
+    expect(wrapper.text()).toContain('Across 24 host cores');
+
+    // Switch to Individual Server (defaults to selected srv-prod-eu-1: 8 cores, 3 running containers)
+    const serverStore = useServerStore();
+    serverStore.setOverviewScope('single');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Host Status');
+    expect(wrapper.text()).toContain('Host & Workloads');
+    expect(wrapper.text()).toContain('3 running');
+    expect(wrapper.text()).toContain('Across 8 host cores');
+    expect(wrapper.text()).toContain('Ubuntu 24.04.1 LTS');
+    expect(wrapper.text()).toContain('api-gateway');
+    expect(wrapper.text()).not.toContain('valkey-cache');
+
+    // Selecting core-worker-02 shows only core-worker-02 metrics
+    serverStore.selectServer('srv-core-mtls');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('1 running');
+    expect(wrapper.text()).toContain('Across 16 host cores');
+    expect(wrapper.text()).toContain('valkey-cache');
+    expect(wrapper.text()).not.toContain('api-gateway');
+
+    // Selecting disconnected edge-node-03 renders ServerDisconnectedState with Connect action
+    serverStore.selectServer('srv-edge-03');
+    await flushPromises();
+    expect(wrapper.text()).toContain('edge-node-03 is disconnected');
+
+    // Switching back to All Servers restores fleet aggregates
+    serverStore.setOverviewScope('all');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('2 / 3');
+    expect(wrapper.text()).toContain('4 running');
+    wrapper.unmount();
+  });
+
+  it('hydrates persisted Docker events on mount and deduplicates live duplicates', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const persistedEvt = {
+      id: 'evt-persisted-1',
+      serverId: 'srv-prod-eu-1',
+      serverName: 'prod-eu-1',
+      type: 'container' as const,
+      action: 'restart',
+      actorName: 'persisted-api',
+      actorId: 'c-persisted-1',
+      timestamp: '2026-11-27T08:00:00Z',
+    };
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      dockerEventsHistory: vi.fn(async () => [persistedEvt]),
+      dockerEventsStart: vi.fn(async (serverId, channel) => {
+        if (serverId === 'srv-prod-eu-1') {
+          channel.emit(persistedEvt);
+          channel.emit({
+            id: 'evt-live-1',
+            serverId: 'srv-prod-eu-1',
+            serverName: 'prod-eu-1',
+            type: 'container',
+            action: 'start',
+            actorName: 'live-worker',
+            actorId: 'c-live-1',
+            timestamp: '2026-11-27T08:05:00Z',
+          });
+        }
+        return `events-${serverId}`;
+      }),
+    };
+    setIpcClient(spyClient);
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    expect(spyClient.dockerEventsHistory).toHaveBeenCalledTimes(1);
+    const text = wrapper.text();
+    expect(text).toContain('persisted-api');
+    expect(text).toContain('live-worker');
+    expect(text.match(/persisted-api/g)?.length).toBe(1);
+    wrapper.unmount();
+  });
 });

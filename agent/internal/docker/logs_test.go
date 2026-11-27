@@ -5,7 +5,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 func buildMultiplexedFrame(streamType byte, payload string) []byte {
@@ -20,8 +20,8 @@ func TestReadMultiplexedLogStream(t *testing.T) {
 	buf.Write(buildMultiplexedFrame(1, "2026-01-01T00:00:01Z hello stdout\n"))
 	buf.Write(buildMultiplexedFrame(2, "2026-01-01T00:00:02Z error stderr\n"))
 
-	var got []*dockviewv1.ContainerLogEntry
-	err := readMultiplexedLogStream(&buf, true, func(e *dockviewv1.ContainerLogEntry) error {
+	var got []*hakov1.ContainerLogEntry
+	err := readMultiplexedLogStream(&buf, true, func(e *hakov1.ContainerLogEntry) error {
 		got = append(got, e)
 		return nil
 	})
@@ -31,10 +31,10 @@ func TestReadMultiplexedLogStream(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("expected 2 log entries, got %d", len(got))
 	}
-	if got[0].GetStream() != dockviewv1.LogStreamType_LOG_STREAM_STDOUT || got[0].GetMessage() != "hello stdout" {
+	if got[0].GetStream() != hakov1.LogStreamType_LOG_STREAM_STDOUT || got[0].GetMessage() != "hello stdout" {
 		t.Fatalf("unexpected stdout entry: %+v", got[0])
 	}
-	if got[1].GetStream() != dockviewv1.LogStreamType_LOG_STREAM_STDERR || got[1].GetMessage() != "error stderr" {
+	if got[1].GetStream() != hakov1.LogStreamType_LOG_STREAM_STDERR || got[1].GetMessage() != "error stderr" {
 		t.Fatalf("unexpected stderr entry: %+v", got[1])
 	}
 }

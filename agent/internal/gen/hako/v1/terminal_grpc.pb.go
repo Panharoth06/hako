@@ -2,9 +2,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v7.36.2
-// source: dockview/v1/terminal.proto
+// source: hako/v1/terminal.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	context "context"
@@ -19,7 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TerminalService_OpenTerminal_FullMethodName = "/dockview.v1.TerminalService/OpenTerminal"
+	TerminalService_OpenTerminal_FullMethodName = "/hako.v1.TerminalService/OpenTerminal"
 )
 
 // TerminalServiceClient is the client API for TerminalService service.
@@ -100,7 +100,7 @@ type TerminalService_OpenTerminalServer = grpc.BidiStreamingServer[TerminalClien
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var TerminalService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.TerminalService",
+	ServiceName: "hako.v1.TerminalService",
 	HandlerType: (*TerminalServiceServer)(nil),
 	Methods:     []grpc.MethodDesc{},
 	Streams: []grpc.StreamDesc{
@@ -111,5 +111,5 @@ var TerminalService_ServiceDesc = grpc.ServiceDesc{
 			ClientStreams: true,
 		},
 	},
-	Metadata: "dockview/v1/terminal.proto",
+	Metadata: "hako/v1/terminal.proto",
 }

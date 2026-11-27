@@ -11,6 +11,8 @@ pub struct AppState {
     pub db: Database,
     pub credentials: Arc<dyn CredentialStore>,
     pub resource_dir: Option<PathBuf>,
+    pub db_path: Option<PathBuf>,
+    pub cache_dir: Option<PathBuf>,
     pub supervisors: SupervisorRegistry,
     pub streams: StreamManager,
     pub sessions: SessionManager,
@@ -36,10 +38,18 @@ impl AppState {
             db,
             credentials,
             resource_dir,
+            db_path: None,
+            cache_dir: None,
             supervisors,
             streams,
             sessions,
         }
+    }
+
+    pub fn with_storage_paths(mut self, db_path: PathBuf, cache_dir: Option<PathBuf>) -> Self {
+        self.db_path = Some(db_path);
+        self.cache_dir = cache_dir;
+        self
     }
 
     pub fn with_app_handle(mut self, app_handle: tauri::AppHandle) -> Self {

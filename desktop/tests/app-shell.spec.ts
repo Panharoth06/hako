@@ -1,10 +1,12 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import Tooltip from '@/components/ui/Tooltip.vue';
 import App from '@/App.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { createAppRouter } from '@/router';
+import { setIpcClient } from '@/services/tauri/client';
+import { createMockIpcAdapter } from '@/services/tauri/mockAdapter';
 import { useServers } from '@/composables/useServers';
 import { useConnectionStore } from '@/stores/connection';
 import { useContainerStore } from '@/stores/container';
@@ -96,21 +98,36 @@ describe('App Shell (AppLayout, AppSidebar, AppHeader)', () => {
       initialThemeLabel,
     );
 
-    // Server switcher opens rich popover and switches active server
+    // Server switcher on Overview shows All Servers + registered servers and switches scope/active server
     const serverStore = useServerStore();
     const initialServerId = serverStore.selectedServer?.id;
     const switcherBtn = wrapper.find('button[aria-label="Active server"]');
     expect(switcherBtn.exists()).toBe(true);
+    expect(switcherBtn.text()).toContain('All Servers');
     await switcherBtn.trigger('click');
     await flushPromises();
 
     const options = Array.from(document.body.querySelectorAll('[role="option"]'));
-    expect(options.length).toBe(serverStore.servers.length);
-    const secondOption = options[1] as HTMLButtonElement | undefined;
-    expect(secondOption).toBeDefined();
-    secondOption!.click();
+    expect(options.length).toBe(serverStore.servers.length + 1);
+    expect(options[0]?.textContent).toContain('All Servers');
+    const secondServerOption = options[2] as HTMLButtonElement | undefined;
+    expect(secondServerOption).toBeDefined();
+    secondServerOption!.click();
     await flushPromises();
+    expect(serverStore.overviewScope).toBe('single');
     expect(serverStore.selectedServer?.id).not.toBe(initialServerId);
+
+    // Reopening ServerSwitcher and choosing All Servers switches back to fleet scope
+    await switcherBtn.trigger('click');
+    await flushPromises();
+    const allServersOpt = document.body.querySelector(
+      '[role="option"]',
+    ) as HTMLButtonElement | null;
+    expect(allServersOpt?.textContent).toContain('All Servers');
+    allServersOpt!.click();
+    await flushPromises();
+    expect(serverStore.overviewScope).toBe('all');
+    expect(switcherBtn.text()).toContain('All Servers');
 
     // Header command trigger has aria-keyshortcuts
     const cmdTrigger = wrapper.find('button[aria-label="Open command palette"]');
@@ -297,6 +314,75 @@ describe('App Shell (AppLayout, AppSidebar, AppHeader)', () => {
     await flushPromises();
     expect(prefs.uiFontScale).toBe(100);
 
+    wrapper.unmount();
+  });
+
+  it('keeps MonitoringView alive across route navigation so host telemetry and 1m mode do not reset', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const startSpy = vi.spyOn(mock, 'hostMetricsStart');
+    const stopSpy = vi.spyOn(mock, 'hostMetricsStop');
+    setIpcClient(mock);
+
+    const router = createAppRouter(true);
+    await router.push('/monitoring');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    expect(startSpy).toHaveBeenCalledTimes(1);
+    const radio1m = wrapper.findAll('[role="radio"]').find((r) => r.text() === '1m');
+    expect(radio1m).toBeDefined();
+    expect(wrapper.text()).toContain('1m timeline');
+
+    // Navigate to Containers and back to Monitoring
+    await router.push('/containers');
+    await flushPromises();
+    expect(stopSpy).not.toHaveBeenCalled();
+
+    await router.push('/monitoring');
+    await flushPromises();
+
+    // Stream was neither stopped nor restarted, and 1m mode stayed active
+    expect(startSpy).toHaveBeenCalledTimes(1);
+    expect(stopSpy).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain('1m timeline');
+
+    wrapper.unmount();
+  });
+
+  it('restores lastSelectedServerId and reconnects all lastConnectedServerIds on app launch', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    // Simulate cold start where previously connected servers start DISCONNECTED
+    await mock.serverDisconnect('srv-prod-eu-1');
+    await mock.serverDisconnect('srv-core-mtls');
+    await mock.preferencesSet({
+      reconnectOnStartup: true,
+      lastSelectedServerId: 'srv-core-mtls',
+      lastConnectedServerIds: ['srv-prod-eu-1', 'srv-core-mtls'],
+    });
+    const connectSpy = vi.spyOn(mock, 'serverConnect');
+    setIpcClient(mock);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    expect(connectSpy).toHaveBeenCalledWith('srv-prod-eu-1');
+    expect(connectSpy).toHaveBeenCalledWith('srv-core-mtls');
+    const serverStore = useServerStore();
+    expect(serverStore.selectedServer?.id).toBe('srv-core-mtls');
     wrapper.unmount();
   });
 });

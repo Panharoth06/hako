@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 func startMockDockerServer(t *testing.T, handler http.Handler) *Client {
@@ -204,8 +204,8 @@ func TestImagesOperationsAndPullStreaming(t *testing.T) {
 		t.Fatalf("unexpected inspected image: %+v", inspected)
 	}
 
-	var frames []*dockviewv1.ImagePullProgress
-	if err := client.PullImage(ctx, "redis:7-alpine", func(p *dockviewv1.ImagePullProgress) error {
+	var frames []*hakov1.ImagePullProgress
+	if err := client.PullImage(ctx, "redis:7-alpine", func(p *hakov1.ImagePullProgress) error {
 		frames = append(frames, p)
 		return nil
 	}); err != nil {
@@ -215,14 +215,14 @@ func TestImagesOperationsAndPullStreaming(t *testing.T) {
 		t.Fatalf("unexpected pull frames: %+v", frames)
 	}
 
-	var errFrames []*dockviewv1.ImagePullProgress
-	if err := client.PullImage(ctx, "bad/repo:latest", func(p *dockviewv1.ImagePullProgress) error {
+	var errFrames []*hakov1.ImagePullProgress
+	if err := client.PullImage(ctx, "bad/repo:latest", func(p *hakov1.ImagePullProgress) error {
 		errFrames = append(errFrames, p)
 		return nil
 	}); err != nil {
 		t.Fatalf("PullImage NDJSON error should surface via progress frame, got err: %v", err)
 	}
-	if len(errFrames) != 1 || errFrames[0].GetError().GetCode() != dockviewv1.ErrorCode_RESOURCE_NOT_FOUND {
+	if len(errFrames) != 1 || errFrames[0].GetError().GetCode() != hakov1.ErrorCode_RESOURCE_NOT_FOUND {
 		t.Fatalf("expected RESOURCE_NOT_FOUND error frame, got %+v", errFrames)
 	}
 
@@ -231,7 +231,7 @@ func TestImagesOperationsAndPullStreaming(t *testing.T) {
 		time.Sleep(40 * time.Millisecond)
 		cancel()
 	}()
-	_ = client.PullImage(cancelCtx, "slow/repo:latest", func(_ *dockviewv1.ImagePullProgress) error { return nil })
+	_ = client.PullImage(cancelCtx, "slow/repo:latest", func(_ *hakov1.ImagePullProgress) error { return nil })
 
 	if err := client.TagImage(ctx, "sha256:img1", "acme/api", "v2"); err != nil {
 		t.Fatalf("TagImage err: %v", err)
@@ -432,8 +432,8 @@ func TestVolumesNetworksAndEvents(t *testing.T) {
 		t.Fatalf("RemoveNetwork err: %v", err)
 	}
 
-	var events []*dockviewv1.DockerEvent
-	if err := client.StreamEvents(ctx, func(ev *dockviewv1.DockerEvent) error {
+	var events []*hakov1.DockerEvent
+	if err := client.StreamEvents(ctx, func(ev *hakov1.DockerEvent) error {
 		events = append(events, ev)
 		return nil
 	}); err != nil {

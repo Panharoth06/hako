@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
-	"github.com/dockview/dockview/agent/internal/security"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/security"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -20,11 +20,11 @@ import (
 type fakeImagePullStream struct {
 	grpc.ServerStream
 	ctx    context.Context
-	frames []*dockviewv1.ImagePullProgress
+	frames []*hakov1.ImagePullProgress
 }
 
 func (f *fakeImagePullStream) Context() context.Context { return f.ctx }
-func (f *fakeImagePullStream) Send(p *dockviewv1.ImagePullProgress) error {
+func (f *fakeImagePullStream) Send(p *hakov1.ImagePullProgress) error {
 	f.frames = append(f.frames, p)
 	return nil
 }
@@ -32,11 +32,11 @@ func (f *fakeImagePullStream) Send(p *dockviewv1.ImagePullProgress) error {
 type fakeDockerEventsStream struct {
 	grpc.ServerStream
 	ctx    context.Context
-	events []*dockviewv1.DockerEvent
+	events []*hakov1.DockerEvent
 }
 
 func (f *fakeDockerEventsStream) Context() context.Context { return f.ctx }
-func (f *fakeDockerEventsStream) Send(e *dockviewv1.DockerEvent) error {
+func (f *fakeDockerEventsStream) Send(e *hakov1.DockerEvent) error {
 	f.events = append(f.events, e)
 	return nil
 }
@@ -90,31 +90,31 @@ func TestMilestone2GRPCServersAndRBAC(t *testing.T) {
 	sysSrv := NewSystemServer(client, staticHostReader{})
 
 	ctx := context.Background()
-	imgResp, err := imgSrv.ListImages(ctx, &dockviewv1.ImageListRequest{})
+	imgResp, err := imgSrv.ListImages(ctx, &hakov1.ImageListRequest{})
 	if err != nil || len(imgResp.GetImages()) != 1 {
 		t.Fatalf("ImageServer.ListImages failed: (%+v, %v)", imgResp, err)
 	}
 
 	pullStream := &fakeImagePullStream{ctx: ctx}
-	if err := imgSrv.PullImage(&dockviewv1.ImagePullRequest{Reference: "alpine:3.21"}, pullStream); err != nil {
+	if err := imgSrv.PullImage(&hakov1.ImagePullRequest{Reference: "alpine:3.21"}, pullStream); err != nil {
 		t.Fatalf("ImageServer.PullImage failed: %v", err)
 	}
 	if len(pullStream.frames) < 2 || !pullStream.frames[len(pullStream.frames)-1].GetDone() {
 		t.Fatalf("expected pull completion frame, got %+v", pullStream.frames)
 	}
 
-	volResp, err := volSrv.ListVolumes(ctx, &dockviewv1.VolumeListRequest{})
+	volResp, err := volSrv.ListVolumes(ctx, &hakov1.VolumeListRequest{})
 	if err != nil || len(volResp.GetVolumes()) != 1 {
 		t.Fatalf("VolumeServer.ListVolumes failed: (%+v, %v)", volResp, err)
 	}
 
-	netResp, err := netSrv.ListNetworks(ctx, &dockviewv1.NetworkListRequest{})
+	netResp, err := netSrv.ListNetworks(ctx, &hakov1.NetworkListRequest{})
 	if err != nil || len(netResp.GetNetworks()) != 1 {
 		t.Fatalf("NetworkServer.ListNetworks failed: (%+v, %v)", netResp, err)
 	}
 
 	evtStream := &fakeDockerEventsStream{ctx: ctx}
-	if err := sysSrv.StreamDockerEvents(&dockviewv1.DockerEventsRequest{}, evtStream); err != nil {
+	if err := sysSrv.StreamDockerEvents(&hakov1.DockerEventsRequest{}, evtStream); err != nil {
 		t.Fatalf("SystemServer.StreamDockerEvents failed: %v", err)
 	}
 	if len(evtStream.events) != 1 || evtStream.events[0].GetType() != "volume" {
@@ -123,37 +123,37 @@ func TestMilestone2GRPCServersAndRBAC(t *testing.T) {
 
 	// Nil Docker client returns Unavailable cleanly.
 	nilImg := NewImageServer(nil)
-	if _, err := nilImg.ListImages(ctx, &dockviewv1.ImageListRequest{}); status.Code(err) != codes.Unavailable {
+	if _, err := nilImg.ListImages(ctx, &hakov1.ImageListRequest{}); status.Code(err) != codes.Unavailable {
 		t.Fatalf("expected Unavailable for nil docker client, got %v", err)
 	}
 
 	// Verify HostCommandService remains disabled by default.
-	if _, err := (stubHostCommandServer{}).ExecuteHostCommand(ctx, &dockviewv1.HostCommandRequest{}); status.Code(err) != codes.PermissionDenied {
+	if _, err := (stubHostCommandServer{}).ExecuteHostCommand(ctx, &hakov1.HostCommandRequest{}); status.Code(err) != codes.PermissionDenied {
 		t.Fatalf("expected PermissionDenied for HostCommandService, got %v", err)
 	}
 
 	// Verify RBAC for Milestone 2 methods: Viewer can list/inspect/events, Admin required for mutations.
-	viewer := dockviewv1.ClientRole_CLIENT_ROLE_VIEWER
-	operator := dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR
-	admin := dockviewv1.ClientRole_CLIENT_ROLE_ADMIN
+	viewer := hakov1.ClientRole_CLIENT_ROLE_VIEWER
+	operator := hakov1.ClientRole_CLIENT_ROLE_OPERATOR
+	admin := hakov1.ClientRole_CLIENT_ROLE_ADMIN
 	for _, m := range []string{
-		"/dockview.v1.ImageService/ListImages",
-		"/dockview.v1.ImageService/InspectImage",
-		"/dockview.v1.VolumeService/ListVolumes",
-		"/dockview.v1.NetworkService/ListNetworks",
-		"/dockview.v1.SystemService/StreamDockerEvents",
+		"/hako.v1.ImageService/ListImages",
+		"/hako.v1.ImageService/InspectImage",
+		"/hako.v1.VolumeService/ListVolumes",
+		"/hako.v1.NetworkService/ListNetworks",
+		"/hako.v1.SystemService/StreamDockerEvents",
 	} {
 		if !security.AuthorizeMethod(viewer, m) {
 			t.Fatalf("expected viewer to authorize %s", m)
 		}
 	}
 	for _, m := range []string{
-		"/dockview.v1.ImageService/PullImage",
-		"/dockview.v1.ImageService/RemoveImage",
-		"/dockview.v1.VolumeService/CreateVolume",
-		"/dockview.v1.VolumeService/PruneVolumes",
-		"/dockview.v1.NetworkService/CreateNetwork",
-		"/dockview.v1.NetworkService/ConnectNetwork",
+		"/hako.v1.ImageService/PullImage",
+		"/hako.v1.ImageService/RemoveImage",
+		"/hako.v1.VolumeService/CreateVolume",
+		"/hako.v1.VolumeService/PruneVolumes",
+		"/hako.v1.NetworkService/CreateNetwork",
+		"/hako.v1.NetworkService/ConnectNetwork",
 	} {
 		if security.AuthorizeMethod(operator, m) {
 			t.Fatalf("expected operator to be denied %s", m)

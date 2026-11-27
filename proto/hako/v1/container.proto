@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package dockview.v1;
+package hako.v1;
 
-option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+option go_package = "github.com/hako/hako/agent/internal/gen/hako/v1;hakov1";
 
-import "dockview/v1/common.proto";
+import "hako/v1/common.proto";
 
 service ContainerService {
   rpc ListContainers(ContainerListRequest) returns (ContainerListResponse);

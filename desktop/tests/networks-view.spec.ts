@@ -51,12 +51,12 @@ describe('NetworksView', () => {
       global: { plugins: [router] },
     });
 
-    const netLink = inspectWrapper.find('button[aria-label="Open network dockview-backend"]');
+    const netLink = inspectWrapper.find('button[aria-label="Open network hako-backend"]');
     expect(netLink.exists()).toBe(true);
     await netLink.trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.path).toBe('/networks');
-    expect(router.currentRoute.value.query.q).toBe('dockview-backend');
+    expect(router.currentRoute.value.query.q).toBe('hako-backend');
     inspectWrapper.unmount();
 
     const wrapper = mount(NetworksView, {
@@ -65,9 +65,9 @@ describe('NetworksView', () => {
     });
     await flushPromises();
 
-    // Deep-link ?q= filters down to dockview-backend
+    // Deep-link ?q= filters down to hako-backend
     expect(wrapper.findAll('tbody tr')).toHaveLength(1);
-    expect(wrapper.text()).toContain('dockview-backend');
+    expect(wrapper.text()).toContain('hako-backend');
 
     // Clear search to view all 5 networks (3 system + 2 custom)
     await wrapper.find('input[aria-label="Search networks"]').setValue('');
@@ -170,7 +170,7 @@ describe('NetworksView', () => {
     expect(wrapper.find('tbody').text()).not.toContain('edge-mesh');
 
     // Removing a network with active containers disables confirmation and warns
-    await wrapper.find('button[aria-label="Remove network dockview-backend"]').trigger('click');
+    await wrapper.find('button[aria-label="Remove network hako-backend"]').trigger('click');
     await flushPromises();
     expect(document.body.textContent).toContain('Active endpoints attached');
     expect(document.body.textContent).toContain('traefik-ingress');

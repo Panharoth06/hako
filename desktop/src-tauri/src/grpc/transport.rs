@@ -121,7 +121,7 @@ pub async fn connect_mtls_channel(
 
     let host_owned = host.to_string();
     let server_name = ServerName::try_from(host_owned.clone())
-        .unwrap_or_else(|_| ServerName::try_from("dockview-agent".to_string()).unwrap());
+        .unwrap_or_else(|_| ServerName::try_from("hako-agent".to_string()).unwrap());
 
     let uri = format!("https://{host}:{port}");
     let endpoint = Endpoint::from_shared(uri)
@@ -211,8 +211,8 @@ mod tests {
 
     #[test]
     fn builds_tls13_pinned_verifier_and_rejects_mismatch() {
-        let server_id = generate_client_identity("dockview-agent").expect("server cert");
-        let client_id = generate_client_identity("dockview-desktop").expect("client cert");
+        let server_id = generate_client_identity("hako-agent").expect("server cert");
+        let client_id = generate_client_identity("hako-desktop").expect("client cert");
 
         let stored = StoredClientIdentity {
             cert_pem: client_id.cert_pem,

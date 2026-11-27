@@ -1,6 +1,6 @@
-# AGENTS.md — dockview Engineering Constitution
+# AGENTS.md — Hako Engineering Constitution
 
-`dockview` is a local-first, cross-platform desktop application for monitoring and managing remote Linux Docker servers via an ultra-lightweight Go agent over either **SSH auto-bootstrap (`--stdio`)** or **direct mTLS (`:9443`)**.
+`Hako` (`hako`) is a local-first, cross-platform desktop application for monitoring and managing remote Linux Docker servers via an ultra-lightweight Go agent over either **SSH auto-bootstrap (`--stdio`)** or **direct mTLS (`:9443`)**.
 
 The authoritative architecture specification is [TechincalArchitecture.md](./TechincalArchitecture.md) (v1.2). **Do not modify `TechincalArchitecture.md` unless the user explicitly asks.**
 
@@ -11,8 +11,8 @@ The authoritative architecture specification is [TechincalArchitecture.md](./Tec
 Monorepo layout (proto-first):
 
 ```text
-dockview/
-├── proto/dockview/v1/   # Single source of truth (.proto contracts)
+hako/
+├── proto/hako/v1/       # Single source of truth (.proto contracts)
 ├── agent/               # Standalone Go module (static Linux binary)
 └── desktop/             # Tauri 2 (src-tauri/ Rust) + Vue 3 / TypeScript / Vite
 ```
@@ -86,7 +86,7 @@ Follow **Section 18 (MVP Scope)** of `TechincalArchitecture.md` until Milestone 
   - Derive shortcut hints dynamically (`usePlatformShortcuts()` → `⌘` on macOS, `Ctrl` elsewhere; `aria-keyshortcuts="Meta+K Control+K"` on command/search triggers).
   - Respect `prefers-reduced-motion` and prevent theme flash on first paint.
 - **Brand assets & typography:**
-  - Use `dockview-symbol-hexagon-eye.svg` (rendered via `currentColor` for light/dark theme switching) and `dockview-symbol-hexagon-eye.png` (source for `cargo tauri icon`). Place runtime UI copies in `desktop/src/assets/brand/` when `desktop/` is scaffolded.
+  - Use `hako-symbol-hexagon-eye.svg` (rendered via `currentColor` for light/dark theme switching) and `hako-symbol-hexagon-eye.png` (source for `cargo tauri icon`). Place runtime UI copies in `desktop/src/assets/brand/` when `desktop/` is scaffolded.
   - Font pairing: `Inter` for UI text and `JetBrains Mono` for container IDs, ports, logs, metrics, and `xterm.js` terminal.
 
 ### 3.5 Security Non-Negotiables

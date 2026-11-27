@@ -112,5 +112,14 @@ describe('Tauri IPC Channel bridge', () => {
 
     await client.imagePullCancel(sid);
     expect(invokeSpy).toHaveBeenCalledWith('image_pull_cancel', { sessionId: 'pull-42' });
+
+    await client.hostMetricsHistory('srv-1');
+    expect(invokeSpy).toHaveBeenCalledWith('host_metrics_history', { serverId: 'srv-1' });
+
+    await client.dockerEventsHistory();
+    expect(invokeSpy).toHaveBeenCalledWith('docker_events_history', { serverId: null });
+
+    await client.dockerEventsHistory('srv-1');
+    expect(invokeSpy).toHaveBeenCalledWith('docker_events_history', { serverId: 'srv-1' });
   });
 });

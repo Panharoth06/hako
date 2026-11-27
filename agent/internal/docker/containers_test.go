@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 func TestListInspectAndValidateContainers(t *testing.T) {
@@ -78,7 +78,7 @@ func TestListInspectAndValidateContainers(t *testing.T) {
 	if tty {
 		t.Fatalf("expected tty=false")
 	}
-	if details.GetState() != dockviewv1.ContainerState_CONTAINER_STATE_RUNNING || len(details.GetEnv()) != 2 {
+	if details.GetState() != hakov1.ContainerState_CONTAINER_STATE_RUNNING || len(details.GetEnv()) != 2 {
 		t.Fatalf("unexpected details: %+v", details)
 	}
 	if details.GetEnv()[0].GetSensitive() || !details.GetEnv()[1].GetSensitive() {

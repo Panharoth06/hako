@@ -94,12 +94,20 @@ export interface ServerInfo {
   memoryTotalBytes: number;
 }
 
+export interface AgentProcessMetrics {
+  rssBytes: number;
+  cpuPercent: number;
+  memoryLimitBytes: number;
+  goroutines: number;
+}
+
 export interface HealthStatus {
   serverId: string;
   state: ConnectionState;
   agentReachable: boolean;
   dockerReachable: boolean;
   latencyMs?: number;
+  agentMetrics?: AgentProcessMetrics;
   error?: AppError;
   checkedAt: string;
 }
@@ -293,6 +301,10 @@ export interface HostMetricsFrame {
   diskTotalBytes: number;
   networkRxBytesPerSec: number;
   networkTxBytesPerSec: number;
+  agentRssBytes?: number;
+  agentCpuPercent?: number;
+  agentMemoryLimitBytes?: number;
+  agentGoroutines?: number;
 }
 
 export interface DockerEvent {
@@ -355,7 +367,28 @@ export type DensityPreference = 'compact' | 'default' | 'comfortable';
 export type TerminalThemePreference =
   'auto' | 'tokyo-night' | 'nord' | 'one-dark' | 'solarized-light';
 
-export type MonitoringTimelineMinutes = 5 | 15 | 30 | 60;
+export type MonitoringTimelineMinutes = 1 | 5 | 15 | 30 | 60;
+
+export type RetentionDays = 1 | 3 | 7 | 14 | 30;
+
+export type StorageClearScope = 'events' | 'logs' | 'all';
+
+export interface StorageSummary {
+  dbPath: string;
+  dbBytes: number;
+  cacheBytes: number;
+  totalBytes: number;
+  eventsCount: number;
+  eventsBytes: number;
+  logsCount: number;
+  logsBytes: number;
+  metricsCount: number;
+  metricsBytes: number;
+  statsCount: number;
+  statsBytes: number;
+  historyCount: number;
+  historyBytes: number;
+}
 
 export interface UserPreferences {
   theme: ThemePreference;
@@ -369,6 +402,12 @@ export interface UserPreferences {
   metricsTimelineMinutes: number;
   logTailCap: number;
   terminalFontSize: number;
+  reconnectOnStartup: boolean;
+  backgroundContainerStats?: boolean;
+  lastSelectedServerId?: string | null;
+  lastConnectedServerIds: string[];
+  eventsRetentionDays: number;
+  logsRetentionDays: number;
 }
 
 export interface PinnedCertificate {

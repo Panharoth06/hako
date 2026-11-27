@@ -78,7 +78,7 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="flex min-h-0 flex-1 flex-col gap-5">
     <PageHeader title="Logs" description="Live container output streamed from the active host.">
       <template v-if="!isDisconnected && serverStore.selectedServer" #actions>
         <Select
@@ -108,7 +108,11 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
 
     <template v-else>
       <ErrorBanner v-if="error" :error="error" @retry="syncContainers" />
-      <LogViewer :server-id="serverStore.selectedServer?.id" :container-id="selectedContainerId" />
+      <LogViewer
+        fill-height
+        :server-id="serverStore.selectedServer?.id"
+        :container-id="selectedContainerId"
+      />
     </template>
   </div>
 </template>

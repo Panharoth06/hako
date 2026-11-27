@@ -17,6 +17,7 @@ const props = defineProps<{
   serverId?: string | null;
   containerId?: string | null;
   containerName?: string;
+  fillHeight?: boolean;
 }>();
 
 const preferencesStore = usePreferencesStore();
@@ -195,9 +196,14 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-card border border-border bg-surface">
+  <div
+    :class="[
+      'flex flex-col overflow-hidden rounded-card border border-border bg-surface',
+      props.fillHeight && 'min-h-0 flex-1',
+    ]"
+  >
     <div
-      class="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2"
+      class="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2"
     >
       <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto dv-scroll">
         <div
@@ -299,7 +305,7 @@ onUnmounted(() => {
 
     <div
       v-else
-      class="relative h-115 w-full p-2"
+      :class="['dv-terminal relative w-full p-2', props.fillHeight ? 'min-h-0 flex-1' : 'h-115']"
       :style="{ backgroundColor: terminalPalette.background }"
     >
       <div

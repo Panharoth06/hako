@@ -10,17 +10,17 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/metadata"
 )
 
 type fakeLogsStream struct {
 	ctx     context.Context
-	batches []*dockviewv1.ContainerLogBatch
+	batches []*hakov1.ContainerLogBatch
 }
 
-func (f *fakeLogsStream) Send(b *dockviewv1.ContainerLogBatch) error {
+func (f *fakeLogsStream) Send(b *hakov1.ContainerLogBatch) error {
 	f.batches = append(f.batches, b)
 	return nil
 }
@@ -68,7 +68,7 @@ func TestStreamContainerLogs(t *testing.T) {
 	cs := NewContainerServer(docker.NewClient(sockPath), 10, nil)
 	stream := &fakeLogsStream{ctx: context.Background()}
 
-	if err := cs.StreamContainerLogs(&dockviewv1.ContainerLogsRequest{
+	if err := cs.StreamContainerLogs(&hakov1.ContainerLogsRequest{
 		ContainerId: "c1",
 		Tail:        50,
 		Timestamps:  true,

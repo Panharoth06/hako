@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, onUnmounted, ref, watch } from 'vue';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
 import {
@@ -56,6 +56,7 @@ const props = withDefaults(
     streamState?: 'connecting' | 'warming' | 'live' | 'error';
     intervalSeconds?: number;
     timelineMinutes?: number;
+    timelineLabel?: string;
     timeWindow?: { minMs: number; maxMs: number };
     gapThresholdMs?: number;
     thresholds?: { warn: number; danger: number };
@@ -309,10 +310,10 @@ function buildOption(): echarts.EChartsCoreOption {
     animationEasingUpdate: 'cubicOut',
     grid: {
       containLabel: true,
-      top: 12,
+      top: 14,
       right: 16,
-      bottom: 6,
-      left: 6,
+      bottom: 8,
+      left: 8,
     },
     tooltip: {
       trigger: 'axis',
@@ -597,12 +598,22 @@ onMounted(() => {
     renderChart();
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
-        chartInstance?.resize();
+        if (el.clientWidth > 0 && el.clientHeight > 0) {
+          chartInstance?.resize();
+        }
       });
       resizeObserver.observe(el);
     }
   } catch {
     chartInstance = null;
+  }
+});
+
+onActivated(() => {
+  const el = chartContainerRef.value;
+  if (el && el.clientWidth > 0 && el.clientHeight > 0) {
+    chartInstance?.resize();
+    renderChart();
   }
 });
 
@@ -712,9 +723,9 @@ onUnmounted(() => {
               </span>
             </span>
           </StatusDot>
-          <template v-if="props.timelineMinutes !== undefined">
+          <template v-if="props.timelineLabel || props.timelineMinutes !== undefined">
             <span aria-hidden="true">·</span>
-            <span>{{ formatTimelineLabel(props.timelineMinutes) }}</span>
+            <span>{{ props.timelineLabel ?? formatTimelineLabel(props.timelineMinutes!) }}</span>
           </template>
           <span aria-hidden="true">·</span>
           <span>{{ props.intervalSeconds }}s</span>

@@ -9,14 +9,14 @@ import (
 	"sort"
 	"strings"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 // ValidateNetworkID rejects empty or path-unsafe network IDs or names.
 func ValidateNetworkID(id string) error {
 	if id == "" || len(id) > 128 {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "network_id must be 1..128 characters",
 		}
 	}
@@ -28,14 +28,14 @@ func ValidateNetworkID(id string) error {
 			c == '_' || c == '-' || c == '.'
 		if !valid {
 			return &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "network_id contains invalid characters",
 			}
 		}
 	}
 	if strings.Contains(id, "..") {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "network_id must not contain '..'",
 		}
 	}
@@ -46,14 +46,14 @@ func ValidateNetworkID(id string) error {
 func ValidateNetworkName(name string) error {
 	if name == "" || len(name) > 128 {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "network name must be 1..128 characters",
 		}
 	}
 	first := name[0]
 	if !((first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z') || (first >= '0' && first <= '9')) {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "network name must start with an alphanumeric character",
 		}
 	}
@@ -112,12 +112,12 @@ type dockerNetworkDisconnectReqJSON struct {
 }
 
 // ListNetworks fetches all Docker networks with IPAM and connected containers.
-func (c *Client) ListNetworks(ctx context.Context) ([]*dockviewv1.NetworkSummary, error) {
+func (c *Client) ListNetworks(ctx context.Context) ([]*hakov1.NetworkSummary, error) {
 	var raw []dockerNetworkJSON
 	if err := c.DoJSON(ctx, http.MethodGet, "/networks", nil, &raw); err != nil {
 		return nil, err
 	}
-	out := make([]*dockviewv1.NetworkSummary, 0, len(raw))
+	out := make([]*hakov1.NetworkSummary, 0, len(raw))
 	for _, n := range raw {
 		out = append(out, mapNetworkSummary(n))
 	}
@@ -125,7 +125,7 @@ func (c *Client) ListNetworks(ctx context.Context) ([]*dockviewv1.NetworkSummary
 }
 
 // InspectNetwork fetches details for a single Docker network.
-func (c *Client) InspectNetwork(ctx context.Context, networkID string) (*dockviewv1.NetworkSummary, error) {
+func (c *Client) InspectNetwork(ctx context.Context, networkID string) (*hakov1.NetworkSummary, error) {
 	if err := ValidateNetworkID(networkID); err != nil {
 		return nil, err
 	}
@@ -138,7 +138,7 @@ func (c *Client) InspectNetwork(ctx context.Context, networkID string) (*dockvie
 }
 
 // CreateNetwork creates a user-defined Docker network with optional IPAM config.
-func (c *Client) CreateNetwork(ctx context.Context, name, driver, subnet, gateway string, internal bool) (*dockviewv1.NetworkSummary, error) {
+func (c *Client) CreateNetwork(ctx context.Context, name, driver, subnet, gateway string, internal bool) (*hakov1.NetworkSummary, error) {
 	if err := ValidateNetworkName(name); err != nil {
 		return nil, err
 	}
@@ -150,7 +150,7 @@ func (c *Client) CreateNetwork(ctx context.Context, name, driver, subnet, gatewa
 	case "bridge", "overlay", "macvlan":
 	default:
 		return nil, &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "network driver must be bridge, overlay, or macvlan",
 		}
 	}
@@ -159,7 +159,7 @@ func (c *Client) CreateNetwork(ctx context.Context, name, driver, subnet, gatewa
 	if cleanSubnet != "" {
 		if _, _, err := net.ParseCIDR(cleanSubnet); err != nil {
 			return nil, &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "invalid subnet CIDR: " + err.Error(),
 			}
 		}
@@ -168,13 +168,13 @@ func (c *Client) CreateNetwork(ctx context.Context, name, driver, subnet, gatewa
 	if cleanGateway != "" {
 		if cleanSubnet == "" {
 			return nil, &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "subnet is required when gateway is specified",
 			}
 		}
 		if net.ParseIP(cleanGateway) == nil {
 			return nil, &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "invalid gateway IP address",
 			}
 		}
@@ -209,7 +209,7 @@ func (c *Client) CreateNetwork(ctx context.Context, name, driver, subnet, gatewa
 			return inspected, nil
 		}
 	}
-	return &dockviewv1.NetworkSummary{
+	return &hakov1.NetworkSummary{
 		Id:        resp.ID,
 		Name:      name,
 		Driver:    cleanDriver,
@@ -228,7 +228,7 @@ func (c *Client) RemoveNetwork(ctx context.Context, networkID string) error {
 	}
 	if isBuiltInNetworkName(networkID) {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: fmt.Sprintf("built-in network %q cannot be removed", networkID),
 		}
 	}
@@ -238,7 +238,7 @@ func (c *Client) RemoveNetwork(ctx context.Context, networkID string) error {
 	}
 	if inspected.IsBuiltIn {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: fmt.Sprintf("built-in network %q cannot be removed", inspected.Name),
 		}
 	}
@@ -277,7 +277,7 @@ func isBuiltInNetworkName(name string) bool {
 	return name == "bridge" || name == "host" || name == "none"
 }
 
-func mapNetworkSummary(n dockerNetworkJSON) *dockviewv1.NetworkSummary {
+func mapNetworkSummary(n dockerNetworkJSON) *hakov1.NetworkSummary {
 	var subnet, gateway string
 	if len(n.IPAM.Config) > 0 {
 		chosen := n.IPAM.Config[0]
@@ -291,10 +291,10 @@ func mapNetworkSummary(n dockerNetworkJSON) *dockviewv1.NetworkSummary {
 		gateway = chosen.Gateway
 	}
 
-	containers := make([]*dockviewv1.NetworkContainer, 0, len(n.Containers))
+	containers := make([]*hakov1.NetworkContainer, 0, len(n.Containers))
 	for cid, ctr := range n.Containers {
 		ip, _, _ := strings.Cut(ctr.IPv4Address, "/")
-		containers = append(containers, &dockviewv1.NetworkContainer{
+		containers = append(containers, &hakov1.NetworkContainer{
 			ContainerId:   cid,
 			ContainerName: strings.TrimPrefix(ctr.Name, "/"),
 			Ipv4Address:   ip,
@@ -308,7 +308,7 @@ func mapNetworkSummary(n dockerNetworkJSON) *dockviewv1.NetworkSummary {
 		return containers[i].ContainerId < containers[j].ContainerId
 	})
 
-	return &dockviewv1.NetworkSummary{
+	return &hakov1.NetworkSummary{
 		Id:              n.ID,
 		Name:            n.Name,
 		Driver:          n.Driver,

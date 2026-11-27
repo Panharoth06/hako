@@ -1,19 +1,29 @@
 import { computed, ref } from 'vue';
-import { getIpcClient, toAppError } from '@/services/tauri/client';
-import type { AppError, DockerVolume, VolumeCreateConfig, VolumePruneResult } from '@/types/ipc';
+import { useSwrResource } from '@/composables/useSwrResource';
+import { getIpcClient } from '@/services/tauri/client';
+import { useContainerStore } from '@/stores/container';
+import type { DockerVolume, VolumeCreateConfig, VolumePruneResult } from '@/types/ipc';
 import { formatBytes } from '@/utils/formatters';
 
 export type VolumeAttachmentFilter = 'all' | 'attached' | 'unused';
 
 export function useVolumes(serverIdGetter: () => string | null | undefined) {
-  const volumes = ref<DockerVolume[]>([]);
-  const loading = ref(false);
-  const error = ref<AppError | null>(null);
+  const containerStore = useContainerStore();
+  const {
+    items: volumes,
+    loading,
+    refreshing,
+    error,
+    refresh: refreshVolumes,
+  } = useSwrResource<DockerVolume>({
+    serverIdGetter,
+    readCache: (sid) => containerStore.volumesByServer[sid],
+    writeCache: (sid, list) => containerStore.setVolumesForServer(sid, list),
+    fetchList: (sid) => getIpcClient().volumeList(sid),
+  });
   const announcement = ref('');
   const searchQuery = ref('');
   const attachmentFilter = ref<VolumeAttachmentFilter>('all');
-
-  let refreshGen = 0;
 
   const attachedVolumes = computed(() => volumes.value.filter((v) => v.inUseBy.length > 0));
   const unusedVolumes = computed(() => volumes.value.filter((v) => v.inUseBy.length === 0));
@@ -38,32 +48,6 @@ export function useVolumes(serverIdGetter: () => string | null | undefined) {
       );
     });
   });
-
-  async function refreshVolumes(): Promise<void> {
-    const serverId = serverIdGetter();
-    const gen = ++refreshGen;
-    if (!serverId) {
-      volumes.value = [];
-      error.value = null;
-      loading.value = false;
-      return;
-    }
-    loading.value = true;
-    error.value = null;
-    try {
-      const list = await getIpcClient().volumeList(serverId);
-      if (gen !== refreshGen) return;
-      volumes.value = list;
-    } catch (err) {
-      if (gen !== refreshGen) return;
-      error.value = toAppError(err, serverId);
-      volumes.value = [];
-    } finally {
-      if (gen === refreshGen) {
-        loading.value = false;
-      }
-    }
-  }
 
   async function createVolume(config: VolumeCreateConfig): Promise<DockerVolume> {
     const serverId = serverIdGetter();
@@ -104,6 +88,7 @@ export function useVolumes(serverIdGetter: () => string | null | undefined) {
     unusedCount,
     unusedReclaimableBytes,
     loading,
+    refreshing,
     error,
     announcement,
     searchQuery,

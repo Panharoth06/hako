@@ -10,9 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/config"
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/config"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/metrics"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -96,16 +97,17 @@ func (r procHostSnapshotReader) MemoryTotalBytes() uint64 {
 
 // SystemServer implements SystemService RPCs.
 type SystemServer struct {
-	dockviewv1.UnimplementedSystemServiceServer
-	docker  *docker.Client
-	host    HostSnapshotReader
-	hostHub HostMetricsProvider
+	hakov1.UnimplementedSystemServiceServer
+	docker      *docker.Client
+	host        HostSnapshotReader
+	hostHub     HostMetricsProvider
+	selfMetrics *metrics.SelfCollector
 }
 
 // HostMetricsProvider supplies host metrics snapshots and subscriptions.
 type HostMetricsProvider interface {
-	Latest(ctx context.Context) (*dockviewv1.HostMetricsResponse, error)
-	Subscribe(interval time.Duration) (<-chan *dockviewv1.HostMetricsResponse, func())
+	Latest(ctx context.Context) (*hakov1.HostMetricsResponse, error)
+	Subscribe(interval time.Duration) (<-chan *hakov1.HostMetricsResponse, func())
 }
 
 // NewSystemServer constructs a SystemService implementation.
@@ -114,12 +116,19 @@ func NewSystemServer(dockerClient *docker.Client, host HostSnapshotReader) *Syst
 		host = NewProcHostSnapshotReader()
 	}
 	return &SystemServer{
-		docker: dockerClient,
-		host:   host,
+		docker:      dockerClient,
+		host:        host,
+		selfMetrics: metrics.NewSelfCollector("/proc"),
 	}
 }
 
-func (s *SystemServer) GetAgentInfo(ctx context.Context, _ *dockviewv1.AgentInfoRequest) (*dockviewv1.AgentInfoResponse, error) {
+// WithSelfCollector overrides the process self-telemetry reader (used in tests).
+func (s *SystemServer) WithSelfCollector(collector *metrics.SelfCollector) *SystemServer {
+	s.selfMetrics = collector
+	return s
+}
+
+func (s *SystemServer) GetAgentInfo(ctx context.Context, _ *hakov1.AgentInfoRequest) (*hakov1.AgentInfoResponse, error) {
 	hostname, _ := os.Hostname()
 	var dockerVersion string
 	if s.docker != nil {
@@ -131,7 +140,7 @@ func (s *SystemServer) GetAgentInfo(ctx context.Context, _ *dockviewv1.AgentInfo
 		}
 	}
 
-	return &dockviewv1.AgentInfoResponse{
+	return &hakov1.AgentInfoResponse{
 		Hostname:         hostname,
 		OsName:           s.host.OSName(),
 		Architecture:     runtime.GOARCH,
@@ -144,17 +153,26 @@ func (s *SystemServer) GetAgentInfo(ctx context.Context, _ *dockviewv1.AgentInfo
 	}, nil
 }
 
-func (s *SystemServer) HealthCheck(ctx context.Context, _ *dockviewv1.HealthCheckRequest) (*dockviewv1.HealthCheckResponse, error) {
-	resp := &dockviewv1.HealthCheckResponse{
+func (s *SystemServer) HealthCheck(ctx context.Context, _ *hakov1.HealthCheckRequest) (*hakov1.HealthCheckResponse, error) {
+	resp := &hakov1.HealthCheckResponse{
 		AgentReachable:  true,
 		DockerReachable: false,
 		AgentVersion:    config.AgentVersion,
 		CheckedAtUnixMs: time.Now().UTC().UnixMilli(),
 	}
+	if s.selfMetrics != nil {
+		sample := s.selfMetrics.Sample()
+		resp.AgentMetrics = &hakov1.AgentProcessMetrics{
+			RssBytes:         sample.RSSBytes,
+			CpuPercent:       sample.CPUPercent,
+			MemoryLimitBytes: sample.MemoryLimitBytes,
+			Goroutines:       sample.Goroutines,
+		}
+	}
 
 	if s.docker == nil {
-		resp.DockerError = &dockviewv1.AgentError{
-			Code:      dockviewv1.ErrorCode_DOCKER_UNAVAILABLE,
+		resp.DockerError = &hakov1.AgentError{
+			Code:      hakov1.ErrorCode_DOCKER_UNAVAILABLE,
 			Message:   "Docker client is not configured",
 			Retryable: true,
 		}
@@ -166,7 +184,7 @@ func (s *SystemServer) HealthCheck(ctx context.Context, _ *dockviewv1.HealthChec
 
 	if err := s.docker.Ping(probeCtx); err != nil {
 		classified := docker.ClassifyError(err)
-		resp.DockerError = &dockviewv1.AgentError{
+		resp.DockerError = &hakov1.AgentError{
 			Code:      classified.Code,
 			Message:   classified.Message,
 			Retryable: classified.Retryable,
@@ -181,12 +199,12 @@ func (s *SystemServer) HealthCheck(ctx context.Context, _ *dockviewv1.HealthChec
 	return resp, nil
 }
 
-func (s *SystemServer) StreamDockerEvents(_ *dockviewv1.DockerEventsRequest, stream dockviewv1.SystemService_StreamDockerEventsServer) error {
+func (s *SystemServer) StreamDockerEvents(_ *hakov1.DockerEventsRequest, stream hakov1.SystemService_StreamDockerEventsServer) error {
 	if s.docker == nil {
 		return status.Error(codes.Unavailable, "docker client not configured")
 	}
 	ctx := stream.Context()
-	err := s.docker.StreamEvents(ctx, func(ev *dockviewv1.DockerEvent) error {
+	err := s.docker.StreamEvents(ctx, func(ev *hakov1.DockerEvent) error {
 		return stream.Send(ev)
 	})
 	if err != nil {

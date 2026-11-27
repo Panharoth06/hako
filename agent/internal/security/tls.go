@@ -86,8 +86,8 @@ func EnsureServerCertificate(dataDir string) (tls.Certificate, string, error) {
 	tmpl := &x509.Certificate{
 		SerialNumber: serial,
 		Subject: pkix.Name{
-			CommonName:   "dockview-agent",
-			Organization: []string{"dockview"},
+			CommonName:   "hako-agent",
+			Organization: []string{"hako"},
 		},
 		NotBefore:             now.Add(-5 * time.Minute),
 		NotAfter:              now.Add(10 * 365 * 24 * time.Hour),

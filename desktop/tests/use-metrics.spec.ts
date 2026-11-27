@@ -23,14 +23,19 @@ vi.mock('echarts/core', async (importOriginal) => {
 });
 
 import ResourceLineChart from '@/components/charts/ResourceLineChart.vue';
+import { useContainerStatsMonitor } from '@/composables/useContainerStatsMonitor';
 import {
   MIN_CHART_DISPLAY_SPAN_MS,
   appendBoundedSample,
+  clearHostMetricsHistory,
+  getCachedContainerStats,
+  isServerBackgroundStatsActive,
   useContainerStats,
   useHostMetrics,
 } from '@/composables/useMetrics';
 import { setIpcClient } from '@/services/tauri/client';
 import { createMockIpcAdapter } from '@/services/tauri/mockAdapter';
+import { useConnectionStore } from '@/stores/connection';
 import { usePreferencesStore } from '@/stores/preferences';
 import { useServerStore } from '@/stores/server';
 import { formatBytesPerSec } from '@/utils/formatters';
@@ -365,6 +370,11 @@ describe('useMetrics & ResourceLineChart', () => {
       maxMs: baseMs + 20 * 60_000,
     });
     expect(wrapper.vm.host.displayTimeWindow.value).toEqual(wrapper.vm.host.timeWindow.value);
+    // fitTimeWindow spans the full collected sample history without clipping to timelineMinutes
+    expect(wrapper.vm.host.fitTimeWindow.value).toEqual({
+      minMs: baseMs,
+      maxMs: baseMs + 20 * 60_000,
+    });
 
     // Expanding to 30m reveals t+0m without restarting the stream
     timelineMinutes.value = 30;
@@ -514,5 +524,192 @@ describe('useMetrics & ResourceLineChart', () => {
       echartsMockState.customInit = null;
       HTMLCanvasElement.prototype.getContext = origGetContext;
     }
+  });
+
+  it('hydrates up to 1 hour of persisted host metrics on fresh mount and merges with live stream', async () => {
+    clearHostMetricsHistory();
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const baseMs = Date.parse('2026-11-27T14:00:00.000Z');
+    mock.hostMetricsHistory = vi.fn(async () => [
+      {
+        serverId: 'srv-persist-1',
+        timestamp: new Date(baseMs).toISOString(),
+        cpuPercent: 11.2,
+        loadAvg1: 0.4,
+        loadAvg5: 0.3,
+        loadAvg15: 0.2,
+        memoryUsedBytes: 1024,
+        memoryTotalBytes: 4096,
+        swapUsedBytes: 0,
+        swapTotalBytes: 0,
+        diskUsedBytes: 2048,
+        diskTotalBytes: 8192,
+        networkRxBytesPerSec: 100,
+        networkTxBytesPerSec: 50,
+      },
+      {
+        serverId: 'srv-persist-1',
+        timestamp: new Date(baseMs + 30_000).toISOString(),
+        cpuPercent: 18.4,
+        loadAvg1: 0.5,
+        loadAvg5: 0.4,
+        loadAvg15: 0.3,
+        memoryUsedBytes: 1536,
+        memoryTotalBytes: 4096,
+        swapUsedBytes: 0,
+        swapTotalBytes: 0,
+        diskUsedBytes: 2048,
+        diskTotalBytes: 8192,
+        networkRxBytesPerSec: 200,
+        networkTxBytesPerSec: 80,
+      },
+    ]);
+    mock.hostMetricsStart = vi.fn(async (_serverId, _interval, channel) => {
+      channel.emit({
+        serverId: 'srv-persist-1',
+        timestamp: new Date(baseMs + 60_000).toISOString(),
+        cpuPercent: 22.9,
+        loadAvg1: 0.6,
+        loadAvg5: 0.4,
+        loadAvg15: 0.3,
+        memoryUsedBytes: 2048,
+        memoryTotalBytes: 4096,
+        swapUsedBytes: 0,
+        swapTotalBytes: 0,
+        diskUsedBytes: 2048,
+        diskTotalBytes: 8192,
+        networkRxBytesPerSec: 300,
+        networkTxBytesPerSec: 120,
+      });
+      return 'persist-stream-1';
+    });
+    setIpcClient(mock);
+
+    const serverStore = useServerStore();
+    const Harness = defineComponent({
+      setup() {
+        const host = useHostMetrics();
+        void host.start('srv-persist-1', 2);
+        return { host };
+      },
+      template: '<div />',
+    });
+
+    const wrapper = mount(Harness);
+    await flushPromises();
+
+    expect(mock.hostMetricsHistory).toHaveBeenCalledWith('srv-persist-1');
+    expect(wrapper.vm.host.samples.value.map((f) => f.cpuPercent)).toEqual([11.2, 18.4, 22.9]);
+    expect(serverStore.latestHostMetricsByServer['srv-persist-1']?.cpuPercent).toBe(22.9);
+
+    wrapper.unmount();
+    clearHostMetricsHistory('srv-persist-1');
+  });
+
+  it('retains container stats history across remounts without skipping prior hydrated samples', async () => {
+    clearHostMetricsHistory();
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const baseMs = Date.parse('2026-11-27T16:00:00.000Z');
+    mock.containerStatsHistory = vi.fn(async () => [
+      {
+        containerId: 'ctr-revisit-1',
+        timestamp: new Date(baseMs).toISOString(),
+        cpuPercent: 5.5,
+        memoryUsedBytes: 100 * 1024 * 1024,
+        memoryLimitBytes: 512 * 1024 * 1024,
+        networkRxBytesPerSec: 1024,
+        networkTxBytesPerSec: 512,
+        blockReadBytesPerSec: 0,
+        blockWriteBytesPerSec: 0,
+      },
+    ]);
+    mock.containerStatsStart = vi.fn(async (_srvId, _ids, channel) => {
+      channel.emit({
+        containerId: 'ctr-revisit-1',
+        timestamp: new Date(baseMs + 2000).toISOString(),
+        cpuPercent: 7.2,
+        memoryUsedBytes: 104 * 1024 * 1024,
+        memoryLimitBytes: 512 * 1024 * 1024,
+        networkRxBytesPerSec: 2048,
+        networkTxBytesPerSec: 1024,
+        blockReadBytesPerSec: 0,
+        blockWriteBytesPerSec: 0,
+      });
+      return 'ctr-revisit-stream-1';
+    });
+    setIpcClient(mock);
+
+    const Harness = defineComponent({
+      setup() {
+        const stats = useContainerStats({ timelineMinutes: 1 });
+        void stats.start('srv-prod-eu-1', ['ctr-revisit-1']);
+        return { stats };
+      },
+      template: '<div />',
+    });
+
+    const first = mount(Harness);
+    await flushPromises();
+    expect(first.vm.stats.samplesByContainer.value['ctr-revisit-1']?.map((f) => f.cpuPercent)).toEqual(
+      [5.5, 7.2],
+    );
+    first.unmount();
+    await flushPromises();
+
+    // Reopening the stats view restores both the prior SQLite + live samples immediately
+    const second = mount(Harness);
+    await flushPromises();
+    expect(mock.containerStatsHistory).toHaveBeenCalledTimes(1);
+    expect(
+      second.vm.stats.samplesByContainer.value['ctr-revisit-1']?.map((f) => f.cpuPercent),
+    ).toEqual([5.5, 7.2]);
+    second.unmount();
+    clearHostMetricsHistory();
+  });
+
+  it('monitors all running containers across connected servers in background and stops when preference disabled', async () => {
+    clearHostMetricsHistory();
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const statsStartSpy = vi.spyOn(mock, 'containerStatsStart');
+    const statsStopSpy = vi.spyOn(mock, 'containerStatsStop');
+    setIpcClient(mock);
+
+    const prefs = usePreferencesStore();
+    await prefs.initPreferences();
+    expect(prefs.backgroundContainerStats).toBe(true);
+
+    const connectionStore = useConnectionStore();
+    connectionStore.setStatus('srv-prod-eu-1', 'CONNECTED');
+
+    const Harness = defineComponent({
+      setup() {
+        useContainerStatsMonitor();
+        return {};
+      },
+      template: '<div />',
+    });
+
+    const wrapper = mount(Harness);
+    await flushPromises();
+
+    expect(isServerBackgroundStatsActive('srv-prod-eu-1')).toBe(true);
+    expect(statsStartSpy).toHaveBeenCalledTimes(1);
+    const cached = getCachedContainerStats(
+      'srv-prod-eu-1',
+      'a1f92c84d110e8a2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6',
+    );
+    expect(cached.length).toBeGreaterThan(0);
+
+    // Disabling backgroundContainerStats cleanly tears down active background streams
+    await prefs.updatePreferences({ backgroundContainerStats: false });
+    await flushPromises();
+    expect(isServerBackgroundStatsActive('srv-prod-eu-1')).toBe(false);
+    expect(statsStopSpy).toHaveBeenCalled();
+
+    wrapper.unmount();
+    clearHostMetricsHistory();
   });
 });

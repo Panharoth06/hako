@@ -13,26 +13,26 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 type fakeTerminalStream struct {
 	ctx    context.Context
-	inCh   chan *dockviewv1.TerminalClientMessage
+	inCh   chan *hakov1.TerminalClientMessage
 	outMu  sync.Mutex
-	outMsg []*dockviewv1.TerminalServerMessage
+	outMsg []*hakov1.TerminalServerMessage
 }
 
 func (f *fakeTerminalStream) Context() context.Context { return f.ctx }
-func (f *fakeTerminalStream) Recv() (*dockviewv1.TerminalClientMessage, error) {
+func (f *fakeTerminalStream) Recv() (*hakov1.TerminalClientMessage, error) {
 	msg, ok := <-f.inCh
 	if !ok {
 		return nil, io.EOF
 	}
 	return msg, nil
 }
-func (f *fakeTerminalStream) Send(msg *dockviewv1.TerminalServerMessage) error {
+func (f *fakeTerminalStream) Send(msg *hakov1.TerminalServerMessage) error {
 	f.outMu.Lock()
 	defer f.outMu.Unlock()
 	f.outMsg = append(f.outMsg, msg)
@@ -94,21 +94,21 @@ func TestInteractiveExecSession(t *testing.T) {
 
 	stream := &fakeTerminalStream{
 		ctx:  context.Background(),
-		inCh: make(chan *dockviewv1.TerminalClientMessage, 4),
+		inCh: make(chan *hakov1.TerminalClientMessage, 4),
 	}
-	stream.inCh <- &dockviewv1.TerminalClientMessage{
-		Payload: &dockviewv1.TerminalClientMessage_Open{
-			Open: &dockviewv1.TerminalOpenRequest{ContainerId: "c1", Cols: 80, Rows: 24},
+	stream.inCh <- &hakov1.TerminalClientMessage{
+		Payload: &hakov1.TerminalClientMessage_Open{
+			Open: &hakov1.TerminalOpenRequest{ContainerId: "c1", Cols: 80, Rows: 24},
 		},
 	}
-	stream.inCh <- &dockviewv1.TerminalClientMessage{
-		Payload: &dockviewv1.TerminalClientMessage_Resize{
-			Resize: &dockviewv1.TerminalResize{Cols: 120, Rows: 40},
+	stream.inCh <- &hakov1.TerminalClientMessage{
+		Payload: &hakov1.TerminalClientMessage_Resize{
+			Resize: &hakov1.TerminalResize{Cols: 120, Rows: 40},
 		},
 	}
-	stream.inCh <- &dockviewv1.TerminalClientMessage{
-		Payload: &dockviewv1.TerminalClientMessage_Input{
-			Input: &dockviewv1.TerminalInput{Data: []byte("ls\n")},
+	stream.inCh <- &hakov1.TerminalClientMessage{
+		Payload: &hakov1.TerminalClientMessage_Input{
+			Input: &hakov1.TerminalInput{Data: []byte("ls\n")},
 		},
 	}
 
@@ -129,15 +129,15 @@ func TestInteractiveExecSession(t *testing.T) {
 	var sawOutput, sawExit, sawClosed bool
 	for _, m := range stream.outMsg {
 		switch p := m.Payload.(type) {
-		case *dockviewv1.TerminalServerMessage_Output:
+		case *hakov1.TerminalServerMessage_Output:
 			if string(p.Output) == "echo:ls\n" {
 				sawOutput = true
 			}
-		case *dockviewv1.TerminalServerMessage_Exit:
+		case *hakov1.TerminalServerMessage_Exit:
 			if p.Exit.GetExitCode() == 42 {
 				sawExit = true
 			}
-		case *dockviewv1.TerminalServerMessage_Closed:
+		case *hakov1.TerminalServerMessage_Closed:
 			sawClosed = true
 		}
 	}

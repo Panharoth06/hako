@@ -3,15 +3,15 @@ package server
 import (
 	"context"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 // VolumeServer implements VolumeService RPCs.
 type VolumeServer struct {
-	dockviewv1.UnimplementedVolumeServiceServer
+	hakov1.UnimplementedVolumeServiceServer
 	docker *docker.Client
 }
 
@@ -20,7 +20,7 @@ func NewVolumeServer(dockerClient *docker.Client) *VolumeServer {
 	return &VolumeServer{docker: dockerClient}
 }
 
-func (s *VolumeServer) ListVolumes(ctx context.Context, _ *dockviewv1.VolumeListRequest) (*dockviewv1.VolumeListResponse, error) {
+func (s *VolumeServer) ListVolumes(ctx context.Context, _ *hakov1.VolumeListRequest) (*hakov1.VolumeListResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -28,10 +28,10 @@ func (s *VolumeServer) ListVolumes(ctx context.Context, _ *dockviewv1.VolumeList
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.VolumeListResponse{Volumes: volumes}, nil
+	return &hakov1.VolumeListResponse{Volumes: volumes}, nil
 }
 
-func (s *VolumeServer) InspectVolume(ctx context.Context, req *dockviewv1.VolumeInspectRequest) (*dockviewv1.VolumeInspectResponse, error) {
+func (s *VolumeServer) InspectVolume(ctx context.Context, req *hakov1.VolumeInspectRequest) (*hakov1.VolumeInspectResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -39,10 +39,10 @@ func (s *VolumeServer) InspectVolume(ctx context.Context, req *dockviewv1.Volume
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.VolumeInspectResponse{Volume: vol}, nil
+	return &hakov1.VolumeInspectResponse{Volume: vol}, nil
 }
 
-func (s *VolumeServer) CreateVolume(ctx context.Context, req *dockviewv1.VolumeCreateRequest) (*dockviewv1.VolumeCreateResponse, error) {
+func (s *VolumeServer) CreateVolume(ctx context.Context, req *hakov1.VolumeCreateRequest) (*hakov1.VolumeCreateResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -50,20 +50,20 @@ func (s *VolumeServer) CreateVolume(ctx context.Context, req *dockviewv1.VolumeC
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.VolumeCreateResponse{Volume: vol}, nil
+	return &hakov1.VolumeCreateResponse{Volume: vol}, nil
 }
 
-func (s *VolumeServer) RemoveVolume(ctx context.Context, req *dockviewv1.VolumeRemoveRequest) (*dockviewv1.VolumeRemoveResponse, error) {
+func (s *VolumeServer) RemoveVolume(ctx context.Context, req *hakov1.VolumeRemoveRequest) (*hakov1.VolumeRemoveResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
 	if err := s.docker.RemoveVolume(ctx, req.GetName(), req.GetForce()); err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.VolumeRemoveResponse{}, nil
+	return &hakov1.VolumeRemoveResponse{}, nil
 }
 
-func (s *VolumeServer) PruneVolumes(ctx context.Context, _ *dockviewv1.VolumePruneRequest) (*dockviewv1.VolumePruneResponse, error) {
+func (s *VolumeServer) PruneVolumes(ctx context.Context, _ *hakov1.VolumePruneRequest) (*hakov1.VolumePruneResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -71,7 +71,7 @@ func (s *VolumeServer) PruneVolumes(ctx context.Context, _ *dockviewv1.VolumePru
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.VolumePruneResponse{
+	return &hakov1.VolumePruneResponse{
 		DeletedNames:   deletedNames,
 		ReclaimedBytes: reclaimed,
 	}, nil

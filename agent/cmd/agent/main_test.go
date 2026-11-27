@@ -13,7 +13,7 @@ func TestRunVersion(t *testing.T) {
 		t.Fatalf("expected exit code 0, got %d (stderr=%q)", code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "dockview-agent") || !strings.Contains(out, "dockview.v1") {
+	if !strings.Contains(out, "hako-agent") || !strings.Contains(out, "hako.v1") {
 		t.Fatalf("unexpected version output: %q", out)
 	}
 }

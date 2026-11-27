@@ -19,17 +19,20 @@ import TabsList from '@/components/ui/TabsList.vue';
 import TabsTrigger from '@/components/ui/TabsTrigger.vue';
 import ThemePreview from '@/components/ui/ThemePreview.vue';
 import CertificatesTab from '@/features/settings/CertificatesTab.vue';
+import StorageTab from '@/features/settings/StorageTab.vue';
 import { getXtermThemePalette } from '@/lib/themeTokens';
 import {
   ACCENT_OPTIONS,
   DEFAULT_TERMINAL_FONT_SIZE,
   DENSITY_OPTIONS,
   MONITORING_TIMELINE_OPTIONS,
+  RETENTION_DAY_OPTIONS,
   TERMINAL_FONT_SIZE_MAX,
   TERMINAL_FONT_SIZE_MIN,
   TERMINAL_THEME_OPTIONS,
   normalizeAccent,
   normalizeDensity,
+  normalizeRetentionDays,
   normalizeTerminalFontSize,
   normalizeTerminalTheme,
   normalizeTimelineMinutes,
@@ -39,7 +42,7 @@ import {
 import type { ThemePreference } from '@/types/ipc';
 
 const preferencesStore = usePreferencesStore();
-const activeTab = ref<'general' | 'appearance' | 'security' | 'about'>('general');
+const activeTab = ref<'general' | 'appearance' | 'storage' | 'security' | 'about'>('general');
 
 const intervalOptions: SelectOption[] = [
   { value: '1', label: '1 second' },
@@ -50,7 +53,12 @@ const intervalOptions: SelectOption[] = [
 
 const timelineOptions: SelectOption[] = MONITORING_TIMELINE_OPTIONS.map((minutes) => ({
   value: String(minutes),
-  label: minutes >= 60 ? `${minutes / 60} hour` : `${minutes} minutes`,
+  label: minutes >= 60 ? `${minutes / 60} hour` : minutes === 1 ? '1 minute' : `${minutes} minutes`,
+}));
+
+const retentionOptions: SelectOption[] = RETENTION_DAY_OPTIONS.map((days) => ({
+  value: String(days),
+  label: days === 1 ? '1 day' : days === 7 ? '1 week' : days === 14 ? '2 weeks' : `${days} days`,
 }));
 
 const logTailOptions: SelectOption[] = [
@@ -113,6 +121,38 @@ const logTailValue = computed({
   get: () => String(preferencesStore.logTailCap),
   set: (val: string) => {
     void preferencesStore.updatePreferences({ logTailCap: Number(val) });
+  },
+});
+
+const reconnectOnStartupValue = computed({
+  get: () => preferencesStore.reconnectOnStartup,
+  set: (val: boolean) => {
+    void preferencesStore.updatePreferences({ reconnectOnStartup: val });
+  },
+});
+
+const backgroundContainerStatsValue = computed({
+  get: () => preferencesStore.backgroundContainerStats,
+  set: (val: boolean) => {
+    void preferencesStore.updatePreferences({ backgroundContainerStats: val });
+  },
+});
+
+const eventsRetentionValue = computed({
+  get: () => String(preferencesStore.eventsRetentionDays),
+  set: (val: string) => {
+    void preferencesStore.updatePreferences({
+      eventsRetentionDays: normalizeRetentionDays(Number(val)),
+    });
+  },
+});
+
+const logsRetentionValue = computed({
+  get: () => String(preferencesStore.logsRetentionDays),
+  set: (val: string) => {
+    void preferencesStore.updatePreferences({
+      logsRetentionDays: normalizeRetentionDays(Number(val)),
+    });
   },
 });
 
@@ -194,7 +234,8 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
       <TabsList aria-label="Settings sections">
         <TabsTrigger value="general">General</TabsTrigger>
         <TabsTrigger value="appearance">Appearance</TabsTrigger>
-        <TabsTrigger value="security">Security & Certificates</TabsTrigger>
+        <TabsTrigger value="storage">Storage &amp; Cache</TabsTrigger>
+        <TabsTrigger value="security">Security &amp; Certificates</TabsTrigger>
         <TabsTrigger value="about">About</TabsTrigger>
       </TabsList>
 
@@ -258,6 +299,86 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
               v-model="logTailValue"
               :options="logTailOptions"
               aria-label="Log Tail Buffer Cap"
+              class="w-44"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <label for="pref-reconnect" :class="labelClass">Reconnect on Launch</label>
+                <InfoDisclosure
+                  label="About reconnect on launch"
+                  short-text="Restores your active server selection and reconnects all previously connected hosts when Hako opens."
+                />
+              </div>
+              <p :class="descriptionClass">Reconnect last active hosts automatically at startup.</p>
+            </div>
+            <Switch
+              id="pref-reconnect"
+              v-model="reconnectOnStartupValue"
+              aria-label="Reconnect on launch"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <label for="pref-bg-stats" :class="labelClass">Background Container Stats</label>
+                <InfoDisclosure
+                  label="About background container stats"
+                  short-text="Continuously collects CPU, memory, network, and block I/O across connected servers so container charts show live history immediately."
+                />
+              </div>
+              <p :class="descriptionClass">
+                Keep container statistics warm while browsing other pages.
+              </p>
+            </div>
+            <Switch
+              id="pref-bg-stats"
+              v-model="backgroundContainerStatsValue"
+              aria-label="Background container stats"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <label for="pref-events-retention" :class="labelClass"
+                  >Auto-Delete Events After</label
+                >
+                <InfoDisclosure
+                  label="About event auto-delete retention"
+                  short-text="Automatically deletes locally stored Docker events, connection records, and audit entries older than this window."
+                />
+              </div>
+              <p :class="descriptionClass">Local retention period for Docker &amp; audit events.</p>
+            </div>
+            <Select
+              id="pref-events-retention"
+              v-model="eventsRetentionValue"
+              :options="retentionOptions"
+              aria-label="Auto-delete events after"
+              class="w-44"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <label for="pref-logs-retention" :class="labelClass">Auto-Delete Logs After</label>
+                <InfoDisclosure
+                  label="About log auto-delete retention"
+                  short-text="Automatically deletes locally persisted container log lines older than this window."
+                />
+              </div>
+              <p :class="descriptionClass">Local retention period for container logs.</p>
+            </div>
+            <Select
+              id="pref-logs-retention"
+              v-model="logsRetentionValue"
+              :options="retentionOptions"
+              aria-label="Auto-delete logs after"
               class="w-44"
             />
           </div>
@@ -472,6 +593,10 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
         </div>
       </TabsContent>
 
+      <TabsContent value="storage">
+        <StorageTab />
+      </TabsContent>
+
       <TabsContent value="security">
         <CertificatesTab />
       </TabsContent>
@@ -482,11 +607,11 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
             <div
               class="flex h-11 w-11 items-center justify-center rounded-control bg-surface-muted"
             >
-              <BrandMark :size="28" label="dockview mark" />
+              <BrandMark :size="28" label="Hako mark" />
             </div>
             <div>
-              <h2 class="text-section font-semibold text-fg">dockview Desktop</h2>
-              <p class="mt-0.5 font-mono text-2xs text-fg-muted">v0.1.0 · protocol dockview.v1</p>
+              <h2 class="text-section font-semibold text-fg">Hako Desktop</h2>
+              <p class="mt-0.5 font-mono text-2xs text-fg-muted">v0.1.0 · protocol hako.v1</p>
             </div>
           </div>
 

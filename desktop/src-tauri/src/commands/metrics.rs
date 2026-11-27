@@ -1,13 +1,27 @@
 use crate::core::state::AppState;
+use crate::database::repositories::HOST_METRICS_RETENTION_MS;
 use crate::grpc::client::{map_container_stats, map_host_metrics};
 use crate::models::error::new_request_meta;
 use crate::models::{AppError, AppResult, ContainerStatsFrame, HostMetricsFrame};
-use crate::proto::dockview::v1::container_service_client::ContainerServiceClient;
-use crate::proto::dockview::v1::system_service_client::SystemServiceClient;
-use crate::proto::dockview::v1::{ContainerStatsRequest, HostMetricsRequest};
+use crate::proto::hako::v1::container_service_client::ContainerServiceClient;
+use crate::proto::hako::v1::system_service_client::SystemServiceClient;
+use crate::proto::hako::v1::{ContainerStatsRequest, HostMetricsRequest};
 use tauri::ipc::Channel;
 use tauri::State;
 use tokio_util::sync::CancellationToken;
+
+#[tauri::command]
+pub async fn host_metrics_history(
+    state: State<'_, AppState>,
+    server_id: String,
+) -> AppResult<Vec<HostMetricsFrame>> {
+    if server_id.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let cutoff_ms = chrono::Utc::now().timestamp_millis() - HOST_METRICS_RETENTION_MS;
+    let frames = state.db.list_host_metrics_history(&server_id, cutoff_ms).await?;
+    Ok(frames)
+}
 
 #[tauri::command]
 pub async fn host_metrics_start(
@@ -31,6 +45,7 @@ pub async fn host_metrics_start(
     let cancel = CancellationToken::new();
     let cancel_child = cancel.clone();
     let sid = server_id.clone();
+    let db = state.db.clone();
 
     let handle = tokio::spawn(async move {
         loop {
@@ -39,9 +54,25 @@ pub async fn host_metrics_start(
                 msg = stream.message() => {
                     match msg {
                         Ok(Some(frame)) => {
-                            if channel.send(map_host_metrics(&sid, frame)).is_err() {
+                            let ts_ms = if frame.timestamp_unix_ms > 0 {
+                                frame.timestamp_unix_ms
+                            } else {
+                                chrono::Utc::now().timestamp_millis()
+                            };
+                            let mapped = map_host_metrics(&sid, frame);
+                            if channel.send(mapped.clone()).is_err() {
                                 break;
                             }
+                            let recorded_at_ms = chrono::Utc::now().timestamp_millis();
+                            let cutoff_ms = recorded_at_ms.saturating_sub(HOST_METRICS_RETENTION_MS);
+                            let _ = db
+                                .insert_host_metric_and_prune(
+                                    &mapped,
+                                    ts_ms,
+                                    recorded_at_ms,
+                                    cutoff_ms,
+                                )
+                                .await;
                         }
                         Ok(None) | Err(_) => break,
                     }
@@ -57,6 +88,23 @@ pub async fn host_metrics_start(
 pub async fn host_metrics_stop(state: State<'_, AppState>, session_id: String) -> AppResult<()> {
     state.streams.stop(&session_id);
     Ok(())
+}
+
+#[tauri::command]
+pub async fn container_stats_history(
+    state: State<'_, AppState>,
+    server_id: String,
+    container_id: String,
+) -> AppResult<Vec<ContainerStatsFrame>> {
+    if server_id.trim().is_empty() || container_id.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let cutoff_ms = chrono::Utc::now().timestamp_millis() - HOST_METRICS_RETENTION_MS;
+    let frames = state
+        .db
+        .list_container_stats_history(&server_id, &container_id, cutoff_ms)
+        .await?;
+    Ok(frames)
 }
 
 #[tauri::command]
@@ -81,6 +129,8 @@ pub async fn container_stats_start(
 
     let cancel = CancellationToken::new();
     let cancel_child = cancel.clone();
+    let sid = server_id.clone();
+    let db = state.db.clone();
 
     let handle = tokio::spawn(async move {
         loop {
@@ -89,9 +139,26 @@ pub async fn container_stats_start(
                 msg = stream.message() => {
                     match msg {
                         Ok(Some(frame)) => {
-                            if channel.send(map_container_stats(frame)).is_err() {
+                            let ts_ms = if frame.timestamp_unix_ms > 0 {
+                                frame.timestamp_unix_ms
+                            } else {
+                                chrono::Utc::now().timestamp_millis()
+                            };
+                            let mapped = map_container_stats(frame);
+                            if channel.send(mapped.clone()).is_err() {
                                 break;
                             }
+                            let recorded_at_ms = chrono::Utc::now().timestamp_millis();
+                            let cutoff_ms = recorded_at_ms.saturating_sub(HOST_METRICS_RETENTION_MS);
+                            let _ = db
+                                .insert_container_stat_and_prune(
+                                    &sid,
+                                    &mapped,
+                                    ts_ms,
+                                    recorded_at_ms,
+                                    cutoff_ms,
+                                )
+                                .await;
                         }
                         Ok(None) | Err(_) => break,
                     }

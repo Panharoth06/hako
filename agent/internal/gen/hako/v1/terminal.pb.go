@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.36.2
-// source: dockview/v1/terminal.proto
+// source: hako/v1/terminal.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -35,7 +35,7 @@ type TerminalOpenRequest struct {
 
 func (x *TerminalOpenRequest) Reset() {
 	*x = TerminalOpenRequest{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[0]
+	mi := &file_hako_v1_terminal_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -47,7 +47,7 @@ func (x *TerminalOpenRequest) String() string {
 func (*TerminalOpenRequest) ProtoMessage() {}
 
 func (x *TerminalOpenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[0]
+	mi := &file_hako_v1_terminal_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60,7 +60,7 @@ func (x *TerminalOpenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalOpenRequest.ProtoReflect.Descriptor instead.
 func (*TerminalOpenRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *TerminalOpenRequest) GetMeta() *RequestMeta {
@@ -114,7 +114,7 @@ type TerminalInput struct {
 
 func (x *TerminalInput) Reset() {
 	*x = TerminalInput{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[1]
+	mi := &file_hako_v1_terminal_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -126,7 +126,7 @@ func (x *TerminalInput) String() string {
 func (*TerminalInput) ProtoMessage() {}
 
 func (x *TerminalInput) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[1]
+	mi := &file_hako_v1_terminal_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -139,7 +139,7 @@ func (x *TerminalInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalInput.ProtoReflect.Descriptor instead.
 func (*TerminalInput) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *TerminalInput) GetData() []byte {
@@ -159,7 +159,7 @@ type TerminalResize struct {
 
 func (x *TerminalResize) Reset() {
 	*x = TerminalResize{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[2]
+	mi := &file_hako_v1_terminal_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -171,7 +171,7 @@ func (x *TerminalResize) String() string {
 func (*TerminalResize) ProtoMessage() {}
 
 func (x *TerminalResize) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[2]
+	mi := &file_hako_v1_terminal_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -184,7 +184,7 @@ func (x *TerminalResize) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalResize.ProtoReflect.Descriptor instead.
 func (*TerminalResize) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{2}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *TerminalResize) GetCols() uint32 {
@@ -209,7 +209,7 @@ type TerminalClose struct {
 
 func (x *TerminalClose) Reset() {
 	*x = TerminalClose{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[3]
+	mi := &file_hako_v1_terminal_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -221,7 +221,7 @@ func (x *TerminalClose) String() string {
 func (*TerminalClose) ProtoMessage() {}
 
 func (x *TerminalClose) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[3]
+	mi := &file_hako_v1_terminal_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -234,7 +234,7 @@ func (x *TerminalClose) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalClose.ProtoReflect.Descriptor instead.
 func (*TerminalClose) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{3}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{3}
 }
 
 type TerminalExit struct {
@@ -246,7 +246,7 @@ type TerminalExit struct {
 
 func (x *TerminalExit) Reset() {
 	*x = TerminalExit{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[4]
+	mi := &file_hako_v1_terminal_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -258,7 +258,7 @@ func (x *TerminalExit) String() string {
 func (*TerminalExit) ProtoMessage() {}
 
 func (x *TerminalExit) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[4]
+	mi := &file_hako_v1_terminal_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -271,7 +271,7 @@ func (x *TerminalExit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalExit.ProtoReflect.Descriptor instead.
 func (*TerminalExit) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{4}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *TerminalExit) GetExitCode() int32 {
@@ -283,7 +283,7 @@ func (x *TerminalExit) GetExitCode() int32 {
 
 type TerminalError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          ErrorCode              `protobuf:"varint,1,opt,name=code,proto3,enum=dockview.v1.ErrorCode" json:"code,omitempty"`
+	Code          ErrorCode              `protobuf:"varint,1,opt,name=code,proto3,enum=hako.v1.ErrorCode" json:"code,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -291,7 +291,7 @@ type TerminalError struct {
 
 func (x *TerminalError) Reset() {
 	*x = TerminalError{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[5]
+	mi := &file_hako_v1_terminal_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -303,7 +303,7 @@ func (x *TerminalError) String() string {
 func (*TerminalError) ProtoMessage() {}
 
 func (x *TerminalError) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[5]
+	mi := &file_hako_v1_terminal_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -316,7 +316,7 @@ func (x *TerminalError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalError.ProtoReflect.Descriptor instead.
 func (*TerminalError) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{5}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *TerminalError) GetCode() ErrorCode {
@@ -348,7 +348,7 @@ type TerminalClientMessage struct {
 
 func (x *TerminalClientMessage) Reset() {
 	*x = TerminalClientMessage{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[6]
+	mi := &file_hako_v1_terminal_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -360,7 +360,7 @@ func (x *TerminalClientMessage) String() string {
 func (*TerminalClientMessage) ProtoMessage() {}
 
 func (x *TerminalClientMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[6]
+	mi := &file_hako_v1_terminal_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -373,7 +373,7 @@ func (x *TerminalClientMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalClientMessage.ProtoReflect.Descriptor instead.
 func (*TerminalClientMessage) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{6}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *TerminalClientMessage) GetPayload() isTerminalClientMessage_Payload {
@@ -462,7 +462,7 @@ type TerminalServerMessage struct {
 
 func (x *TerminalServerMessage) Reset() {
 	*x = TerminalServerMessage{}
-	mi := &file_dockview_v1_terminal_proto_msgTypes[7]
+	mi := &file_hako_v1_terminal_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -474,7 +474,7 @@ func (x *TerminalServerMessage) String() string {
 func (*TerminalServerMessage) ProtoMessage() {}
 
 func (x *TerminalServerMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_terminal_proto_msgTypes[7]
+	mi := &file_hako_v1_terminal_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -487,7 +487,7 @@ func (x *TerminalServerMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TerminalServerMessage.ProtoReflect.Descriptor instead.
 func (*TerminalServerMessage) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_terminal_proto_rawDescGZIP(), []int{7}
+	return file_hako_v1_terminal_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *TerminalServerMessage) GetPayload() isTerminalServerMessage_Payload {
@@ -561,13 +561,13 @@ func (*TerminalServerMessage_Error) isTerminalServerMessage_Payload() {}
 
 func (*TerminalServerMessage_Closed) isTerminalServerMessage_Payload() {}
 
-var File_dockview_v1_terminal_proto protoreflect.FileDescriptor
+var File_hako_v1_terminal_proto protoreflect.FileDescriptor
 
-const file_dockview_v1_terminal_proto_rawDesc = "" +
+const file_hako_v1_terminal_proto_rawDesc = "" +
 	"\n" +
-	"\x1adockview/v1/terminal.proto\x12\vdockview.v1\x1a\x18dockview/v1/common.proto\"\xbc\x01\n" +
-	"\x13TerminalOpenRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12!\n" +
+	"\x16hako/v1/terminal.proto\x12\ahako.v1\x1a\x14hako/v1/common.proto\"\xb8\x01\n" +
+	"\x13TerminalOpenRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12!\n" +
 	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12\x18\n" +
 	"\acommand\x18\x03 \x03(\tR\acommand\x12\x12\n" +
 	"\x04user\x18\x04 \x01(\tR\x04user\x12\x12\n" +
@@ -580,62 +580,62 @@ const file_dockview_v1_terminal_proto_rawDesc = "" +
 	"\x04rows\x18\x02 \x01(\rR\x04rows\"\x0f\n" +
 	"\rTerminalClose\"+\n" +
 	"\fTerminalExit\x12\x1b\n" +
-	"\texit_code\x18\x01 \x01(\x05R\bexitCode\"U\n" +
-	"\rTerminalError\x12*\n" +
-	"\x04code\x18\x01 \x01(\x0e2\x16.dockview.v1.ErrorCodeR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\xf9\x01\n" +
-	"\x15TerminalClientMessage\x126\n" +
-	"\x04open\x18\x01 \x01(\v2 .dockview.v1.TerminalOpenRequestH\x00R\x04open\x122\n" +
-	"\x05input\x18\x02 \x01(\v2\x1a.dockview.v1.TerminalInputH\x00R\x05input\x125\n" +
-	"\x06resize\x18\x03 \x01(\v2\x1b.dockview.v1.TerminalResizeH\x00R\x06resize\x122\n" +
-	"\x05close\x18\x04 \x01(\v2\x1a.dockview.v1.TerminalCloseH\x00R\x05closeB\t\n" +
-	"\apayload\"\xd7\x01\n" +
+	"\texit_code\x18\x01 \x01(\x05R\bexitCode\"Q\n" +
+	"\rTerminalError\x12&\n" +
+	"\x04code\x18\x01 \x01(\x0e2\x12.hako.v1.ErrorCodeR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xe9\x01\n" +
+	"\x15TerminalClientMessage\x122\n" +
+	"\x04open\x18\x01 \x01(\v2\x1c.hako.v1.TerminalOpenRequestH\x00R\x04open\x12.\n" +
+	"\x05input\x18\x02 \x01(\v2\x16.hako.v1.TerminalInputH\x00R\x05input\x121\n" +
+	"\x06resize\x18\x03 \x01(\v2\x17.hako.v1.TerminalResizeH\x00R\x06resize\x12.\n" +
+	"\x05close\x18\x04 \x01(\v2\x16.hako.v1.TerminalCloseH\x00R\x05closeB\t\n" +
+	"\apayload\"\xcb\x01\n" +
 	"\x15TerminalServerMessage\x12\x18\n" +
-	"\x06output\x18\x01 \x01(\fH\x00R\x06output\x12/\n" +
-	"\x04exit\x18\x02 \x01(\v2\x19.dockview.v1.TerminalExitH\x00R\x04exit\x122\n" +
-	"\x05error\x18\x03 \x01(\v2\x1a.dockview.v1.TerminalErrorH\x00R\x05error\x124\n" +
-	"\x06closed\x18\x04 \x01(\v2\x1a.dockview.v1.TerminalCloseH\x00R\x06closedB\t\n" +
-	"\apayload2m\n" +
-	"\x0fTerminalService\x12Z\n" +
-	"\fOpenTerminal\x12\".dockview.v1.TerminalClientMessage\x1a\".dockview.v1.TerminalServerMessage(\x010\x01BHZFgithub.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1b\x06proto3"
+	"\x06output\x18\x01 \x01(\fH\x00R\x06output\x12+\n" +
+	"\x04exit\x18\x02 \x01(\v2\x15.hako.v1.TerminalExitH\x00R\x04exit\x12.\n" +
+	"\x05error\x18\x03 \x01(\v2\x16.hako.v1.TerminalErrorH\x00R\x05error\x120\n" +
+	"\x06closed\x18\x04 \x01(\v2\x16.hako.v1.TerminalCloseH\x00R\x06closedB\t\n" +
+	"\apayload2e\n" +
+	"\x0fTerminalService\x12R\n" +
+	"\fOpenTerminal\x12\x1e.hako.v1.TerminalClientMessage\x1a\x1e.hako.v1.TerminalServerMessage(\x010\x01B8Z6github.com/hako/hako/agent/internal/gen/hako/v1;hakov1b\x06proto3"
 
 var (
-	file_dockview_v1_terminal_proto_rawDescOnce sync.Once
-	file_dockview_v1_terminal_proto_rawDescData []byte
+	file_hako_v1_terminal_proto_rawDescOnce sync.Once
+	file_hako_v1_terminal_proto_rawDescData []byte
 )
 
-func file_dockview_v1_terminal_proto_rawDescGZIP() []byte {
-	file_dockview_v1_terminal_proto_rawDescOnce.Do(func() {
-		file_dockview_v1_terminal_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dockview_v1_terminal_proto_rawDesc), len(file_dockview_v1_terminal_proto_rawDesc)))
+func file_hako_v1_terminal_proto_rawDescGZIP() []byte {
+	file_hako_v1_terminal_proto_rawDescOnce.Do(func() {
+		file_hako_v1_terminal_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_hako_v1_terminal_proto_rawDesc), len(file_hako_v1_terminal_proto_rawDesc)))
 	})
-	return file_dockview_v1_terminal_proto_rawDescData
+	return file_hako_v1_terminal_proto_rawDescData
 }
 
-var file_dockview_v1_terminal_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
-var file_dockview_v1_terminal_proto_goTypes = []any{
-	(*TerminalOpenRequest)(nil),   // 0: dockview.v1.TerminalOpenRequest
-	(*TerminalInput)(nil),         // 1: dockview.v1.TerminalInput
-	(*TerminalResize)(nil),        // 2: dockview.v1.TerminalResize
-	(*TerminalClose)(nil),         // 3: dockview.v1.TerminalClose
-	(*TerminalExit)(nil),          // 4: dockview.v1.TerminalExit
-	(*TerminalError)(nil),         // 5: dockview.v1.TerminalError
-	(*TerminalClientMessage)(nil), // 6: dockview.v1.TerminalClientMessage
-	(*TerminalServerMessage)(nil), // 7: dockview.v1.TerminalServerMessage
-	(*RequestMeta)(nil),           // 8: dockview.v1.RequestMeta
-	(ErrorCode)(0),                // 9: dockview.v1.ErrorCode
+var file_hako_v1_terminal_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_hako_v1_terminal_proto_goTypes = []any{
+	(*TerminalOpenRequest)(nil),   // 0: hako.v1.TerminalOpenRequest
+	(*TerminalInput)(nil),         // 1: hako.v1.TerminalInput
+	(*TerminalResize)(nil),        // 2: hako.v1.TerminalResize
+	(*TerminalClose)(nil),         // 3: hako.v1.TerminalClose
+	(*TerminalExit)(nil),          // 4: hako.v1.TerminalExit
+	(*TerminalError)(nil),         // 5: hako.v1.TerminalError
+	(*TerminalClientMessage)(nil), // 6: hako.v1.TerminalClientMessage
+	(*TerminalServerMessage)(nil), // 7: hako.v1.TerminalServerMessage
+	(*RequestMeta)(nil),           // 8: hako.v1.RequestMeta
+	(ErrorCode)(0),                // 9: hako.v1.ErrorCode
 }
-var file_dockview_v1_terminal_proto_depIdxs = []int32{
-	8,  // 0: dockview.v1.TerminalOpenRequest.meta:type_name -> dockview.v1.RequestMeta
-	9,  // 1: dockview.v1.TerminalError.code:type_name -> dockview.v1.ErrorCode
-	0,  // 2: dockview.v1.TerminalClientMessage.open:type_name -> dockview.v1.TerminalOpenRequest
-	1,  // 3: dockview.v1.TerminalClientMessage.input:type_name -> dockview.v1.TerminalInput
-	2,  // 4: dockview.v1.TerminalClientMessage.resize:type_name -> dockview.v1.TerminalResize
-	3,  // 5: dockview.v1.TerminalClientMessage.close:type_name -> dockview.v1.TerminalClose
-	4,  // 6: dockview.v1.TerminalServerMessage.exit:type_name -> dockview.v1.TerminalExit
-	5,  // 7: dockview.v1.TerminalServerMessage.error:type_name -> dockview.v1.TerminalError
-	3,  // 8: dockview.v1.TerminalServerMessage.closed:type_name -> dockview.v1.TerminalClose
-	6,  // 9: dockview.v1.TerminalService.OpenTerminal:input_type -> dockview.v1.TerminalClientMessage
-	7,  // 10: dockview.v1.TerminalService.OpenTerminal:output_type -> dockview.v1.TerminalServerMessage
+var file_hako_v1_terminal_proto_depIdxs = []int32{
+	8,  // 0: hako.v1.TerminalOpenRequest.meta:type_name -> hako.v1.RequestMeta
+	9,  // 1: hako.v1.TerminalError.code:type_name -> hako.v1.ErrorCode
+	0,  // 2: hako.v1.TerminalClientMessage.open:type_name -> hako.v1.TerminalOpenRequest
+	1,  // 3: hako.v1.TerminalClientMessage.input:type_name -> hako.v1.TerminalInput
+	2,  // 4: hako.v1.TerminalClientMessage.resize:type_name -> hako.v1.TerminalResize
+	3,  // 5: hako.v1.TerminalClientMessage.close:type_name -> hako.v1.TerminalClose
+	4,  // 6: hako.v1.TerminalServerMessage.exit:type_name -> hako.v1.TerminalExit
+	5,  // 7: hako.v1.TerminalServerMessage.error:type_name -> hako.v1.TerminalError
+	3,  // 8: hako.v1.TerminalServerMessage.closed:type_name -> hako.v1.TerminalClose
+	6,  // 9: hako.v1.TerminalService.OpenTerminal:input_type -> hako.v1.TerminalClientMessage
+	7,  // 10: hako.v1.TerminalService.OpenTerminal:output_type -> hako.v1.TerminalServerMessage
 	10, // [10:11] is the sub-list for method output_type
 	9,  // [9:10] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
@@ -643,19 +643,19 @@ var file_dockview_v1_terminal_proto_depIdxs = []int32{
 	0,  // [0:9] is the sub-list for field type_name
 }
 
-func init() { file_dockview_v1_terminal_proto_init() }
-func file_dockview_v1_terminal_proto_init() {
-	if File_dockview_v1_terminal_proto != nil {
+func init() { file_hako_v1_terminal_proto_init() }
+func file_hako_v1_terminal_proto_init() {
+	if File_hako_v1_terminal_proto != nil {
 		return
 	}
-	file_dockview_v1_common_proto_init()
-	file_dockview_v1_terminal_proto_msgTypes[6].OneofWrappers = []any{
+	file_hako_v1_common_proto_init()
+	file_hako_v1_terminal_proto_msgTypes[6].OneofWrappers = []any{
 		(*TerminalClientMessage_Open)(nil),
 		(*TerminalClientMessage_Input)(nil),
 		(*TerminalClientMessage_Resize)(nil),
 		(*TerminalClientMessage_Close)(nil),
 	}
-	file_dockview_v1_terminal_proto_msgTypes[7].OneofWrappers = []any{
+	file_hako_v1_terminal_proto_msgTypes[7].OneofWrappers = []any{
 		(*TerminalServerMessage_Output)(nil),
 		(*TerminalServerMessage_Exit)(nil),
 		(*TerminalServerMessage_Error)(nil),
@@ -665,17 +665,17 @@ func file_dockview_v1_terminal_proto_init() {
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dockview_v1_terminal_proto_rawDesc), len(file_dockview_v1_terminal_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hako_v1_terminal_proto_rawDesc), len(file_hako_v1_terminal_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_dockview_v1_terminal_proto_goTypes,
-		DependencyIndexes: file_dockview_v1_terminal_proto_depIdxs,
-		MessageInfos:      file_dockview_v1_terminal_proto_msgTypes,
+		GoTypes:           file_hako_v1_terminal_proto_goTypes,
+		DependencyIndexes: file_hako_v1_terminal_proto_depIdxs,
+		MessageInfos:      file_hako_v1_terminal_proto_msgTypes,
 	}.Build()
-	File_dockview_v1_terminal_proto = out.File
-	file_dockview_v1_terminal_proto_goTypes = nil
-	file_dockview_v1_terminal_proto_depIdxs = nil
+	File_hako_v1_terminal_proto = out.File
+	file_hako_v1_terminal_proto_goTypes = nil
+	file_hako_v1_terminal_proto_depIdxs = nil
 }

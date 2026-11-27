@@ -179,4 +179,95 @@ describe('useLogs & LogViewer', () => {
     await flushPromises();
     expect(stopSpy).toHaveBeenCalledWith('logs-inflight-1');
   });
+
+  it('allows horizontal scrolling without truncating long lines when Wrap is off and supports fillHeight', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const longLine = `{"msg":"${'x'.repeat(240)}","tail":"END_MARKER"}`;
+    mock.logsStart = vi.fn(async (_req, ch) => {
+      ch.emit({
+        sessionId: 'logs-long-1',
+        entries: [{ timestamp: '2026-11-27T09:00:00Z', stream: 'stdout', message: longLine }],
+        droppedCount: 0,
+      });
+      return 'logs-long-1';
+    });
+    setIpcClient(mock);
+
+    const wrapper = mount(LogViewer, {
+      props: {
+        serverId: 'srv-prod-eu-1',
+        containerId: 'a1f92c84d110',
+        fillHeight: true,
+      },
+    });
+    await flushPromises();
+
+    const logViewport = wrapper.find('[role="log"]');
+    expect(logViewport.classes()).toContain('overflow-auto');
+    expect(logViewport.classes()).toContain('flex-1');
+    expect(logViewport.classes()).not.toContain('h-115');
+
+    const row = wrapper.find('[data-index="0"]');
+    expect(row.attributes('style')).toContain('width: max-content');
+    const messageSpan = row.findAll('span').at(-1)!;
+    expect(messageSpan.classes()).toContain('whitespace-pre');
+    expect(messageSpan.classes()).not.toContain('truncate');
+    expect(messageSpan.text()).toContain('END_MARKER');
+
+    // Enabling Wrap switches row back to 100% wrapped mode
+    const wrapBtn = wrapper.findAll('button').find((b) => b.text().trim() === 'Wrap');
+    expect(wrapBtn).toBeDefined();
+    await wrapBtn!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[role="log"]').classes()).toContain('overflow-x-hidden');
+    expect(wrapper.find('[data-index="0"]').attributes('style')).toContain('width: 100%');
+    expect(wrapper.find('[data-index="0"]').findAll('span').at(-1)!.classes()).toContain(
+      'whitespace-pre-wrap',
+    );
+
+    wrapper.unmount();
+  });
+
+  it('hydrates persisted logs on start and deduplicates initial tail entries', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    const sharedEntry = {
+      timestamp: '2026-11-27T09:00:00.000Z',
+      stream: 'stdout' as const,
+      message: 'persisted line once',
+    };
+    mock.logsHistory = vi.fn(async () => [sharedEntry]);
+    mock.logsStart = vi.fn(async (_req, ch) => {
+      ch.emit({
+        sessionId: 'logs-hydrate-1',
+        entries: [
+          sharedEntry,
+          {
+            timestamp: '2026-11-27T09:00:01.000Z',
+            stream: 'stderr',
+            message: 'fresh live error',
+          },
+        ],
+        droppedCount: 0,
+      });
+      return 'logs-hydrate-1';
+    });
+    setIpcClient(mock);
+
+    const wrapper = mount(LogViewer, {
+      props: {
+        serverId: 'srv-prod-eu-1',
+        containerId: 'a1f92c84d110',
+      },
+    });
+    await flushPromises();
+
+    expect(mock.logsHistory).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain('persisted line once');
+    expect(wrapper.text()).toContain('fresh live error');
+    expect(wrapper.text().match(/persisted line once/g)?.length).toBe(1);
+    wrapper.unmount();
+  });
 });

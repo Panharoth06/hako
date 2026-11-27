@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.36.2
-// source: dockview/v1/resources.proto
+// source: hako/v1/resources.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -40,7 +40,7 @@ type ImageSummary struct {
 
 func (x *ImageSummary) Reset() {
 	*x = ImageSummary{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[0]
+	mi := &file_hako_v1_resources_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -52,7 +52,7 @@ func (x *ImageSummary) String() string {
 func (*ImageSummary) ProtoMessage() {}
 
 func (x *ImageSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[0]
+	mi := &file_hako_v1_resources_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65,7 +65,7 @@ func (x *ImageSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageSummary.ProtoReflect.Descriptor instead.
 func (*ImageSummary) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *ImageSummary) GetId() string {
@@ -154,7 +154,7 @@ type ImageListRequest struct {
 
 func (x *ImageListRequest) Reset() {
 	*x = ImageListRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[1]
+	mi := &file_hako_v1_resources_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -166,7 +166,7 @@ func (x *ImageListRequest) String() string {
 func (*ImageListRequest) ProtoMessage() {}
 
 func (x *ImageListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[1]
+	mi := &file_hako_v1_resources_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -179,7 +179,7 @@ func (x *ImageListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageListRequest.ProtoReflect.Descriptor instead.
 func (*ImageListRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ImageListRequest) GetMeta() *RequestMeta {
@@ -198,7 +198,7 @@ type ImageListResponse struct {
 
 func (x *ImageListResponse) Reset() {
 	*x = ImageListResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[2]
+	mi := &file_hako_v1_resources_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -210,7 +210,7 @@ func (x *ImageListResponse) String() string {
 func (*ImageListResponse) ProtoMessage() {}
 
 func (x *ImageListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[2]
+	mi := &file_hako_v1_resources_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -223,7 +223,7 @@ func (x *ImageListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageListResponse.ProtoReflect.Descriptor instead.
 func (*ImageListResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{2}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ImageListResponse) GetImages() []*ImageSummary {
@@ -243,7 +243,7 @@ type ImageInspectRequest struct {
 
 func (x *ImageInspectRequest) Reset() {
 	*x = ImageInspectRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[3]
+	mi := &file_hako_v1_resources_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -255,7 +255,7 @@ func (x *ImageInspectRequest) String() string {
 func (*ImageInspectRequest) ProtoMessage() {}
 
 func (x *ImageInspectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[3]
+	mi := &file_hako_v1_resources_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -268,7 +268,7 @@ func (x *ImageInspectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageInspectRequest.ProtoReflect.Descriptor instead.
 func (*ImageInspectRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{3}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ImageInspectRequest) GetMeta() *RequestMeta {
@@ -294,7 +294,7 @@ type ImageInspectResponse struct {
 
 func (x *ImageInspectResponse) Reset() {
 	*x = ImageInspectResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[4]
+	mi := &file_hako_v1_resources_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -306,7 +306,7 @@ func (x *ImageInspectResponse) String() string {
 func (*ImageInspectResponse) ProtoMessage() {}
 
 func (x *ImageInspectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[4]
+	mi := &file_hako_v1_resources_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -319,7 +319,7 @@ func (x *ImageInspectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageInspectResponse.ProtoReflect.Descriptor instead.
 func (*ImageInspectResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{4}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ImageInspectResponse) GetImage() *ImageSummary {
@@ -339,7 +339,7 @@ type ImagePullRequest struct {
 
 func (x *ImagePullRequest) Reset() {
 	*x = ImagePullRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[5]
+	mi := &file_hako_v1_resources_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -351,7 +351,7 @@ func (x *ImagePullRequest) String() string {
 func (*ImagePullRequest) ProtoMessage() {}
 
 func (x *ImagePullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[5]
+	mi := &file_hako_v1_resources_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -364,7 +364,7 @@ func (x *ImagePullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePullRequest.ProtoReflect.Descriptor instead.
 func (*ImagePullRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{5}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ImagePullRequest) GetMeta() *RequestMeta {
@@ -395,7 +395,7 @@ type ImagePullProgress struct {
 
 func (x *ImagePullProgress) Reset() {
 	*x = ImagePullProgress{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[6]
+	mi := &file_hako_v1_resources_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -407,7 +407,7 @@ func (x *ImagePullProgress) String() string {
 func (*ImagePullProgress) ProtoMessage() {}
 
 func (x *ImagePullProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[6]
+	mi := &file_hako_v1_resources_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -420,7 +420,7 @@ func (x *ImagePullProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePullProgress.ProtoReflect.Descriptor instead.
 func (*ImagePullProgress) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{6}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ImagePullProgress) GetStatus() string {
@@ -477,7 +477,7 @@ type ImageTagRequest struct {
 
 func (x *ImageTagRequest) Reset() {
 	*x = ImageTagRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[7]
+	mi := &file_hako_v1_resources_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -489,7 +489,7 @@ func (x *ImageTagRequest) String() string {
 func (*ImageTagRequest) ProtoMessage() {}
 
 func (x *ImageTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[7]
+	mi := &file_hako_v1_resources_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -502,7 +502,7 @@ func (x *ImageTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageTagRequest.ProtoReflect.Descriptor instead.
 func (*ImageTagRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{7}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ImageTagRequest) GetMeta() *RequestMeta {
@@ -541,7 +541,7 @@ type ImageTagResponse struct {
 
 func (x *ImageTagResponse) Reset() {
 	*x = ImageTagResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[8]
+	mi := &file_hako_v1_resources_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -553,7 +553,7 @@ func (x *ImageTagResponse) String() string {
 func (*ImageTagResponse) ProtoMessage() {}
 
 func (x *ImageTagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[8]
+	mi := &file_hako_v1_resources_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -566,7 +566,7 @@ func (x *ImageTagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageTagResponse.ProtoReflect.Descriptor instead.
 func (*ImageTagResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{8}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{8}
 }
 
 type ImageRemoveRequest struct {
@@ -580,7 +580,7 @@ type ImageRemoveRequest struct {
 
 func (x *ImageRemoveRequest) Reset() {
 	*x = ImageRemoveRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[9]
+	mi := &file_hako_v1_resources_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -592,7 +592,7 @@ func (x *ImageRemoveRequest) String() string {
 func (*ImageRemoveRequest) ProtoMessage() {}
 
 func (x *ImageRemoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[9]
+	mi := &file_hako_v1_resources_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -605,7 +605,7 @@ func (x *ImageRemoveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageRemoveRequest.ProtoReflect.Descriptor instead.
 func (*ImageRemoveRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{9}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ImageRemoveRequest) GetMeta() *RequestMeta {
@@ -637,7 +637,7 @@ type ImageRemoveResponse struct {
 
 func (x *ImageRemoveResponse) Reset() {
 	*x = ImageRemoveResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[10]
+	mi := &file_hako_v1_resources_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -649,7 +649,7 @@ func (x *ImageRemoveResponse) String() string {
 func (*ImageRemoveResponse) ProtoMessage() {}
 
 func (x *ImageRemoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[10]
+	mi := &file_hako_v1_resources_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -662,7 +662,7 @@ func (x *ImageRemoveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageRemoveResponse.ProtoReflect.Descriptor instead.
 func (*ImageRemoveResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{10}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{10}
 }
 
 type ImagePruneRequest struct {
@@ -675,7 +675,7 @@ type ImagePruneRequest struct {
 
 func (x *ImagePruneRequest) Reset() {
 	*x = ImagePruneRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[11]
+	mi := &file_hako_v1_resources_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -687,7 +687,7 @@ func (x *ImagePruneRequest) String() string {
 func (*ImagePruneRequest) ProtoMessage() {}
 
 func (x *ImagePruneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[11]
+	mi := &file_hako_v1_resources_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -700,7 +700,7 @@ func (x *ImagePruneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePruneRequest.ProtoReflect.Descriptor instead.
 func (*ImagePruneRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{11}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ImagePruneRequest) GetMeta() *RequestMeta {
@@ -727,7 +727,7 @@ type ImagePruneResponse struct {
 
 func (x *ImagePruneResponse) Reset() {
 	*x = ImagePruneResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[12]
+	mi := &file_hako_v1_resources_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -739,7 +739,7 @@ func (x *ImagePruneResponse) String() string {
 func (*ImagePruneResponse) ProtoMessage() {}
 
 func (x *ImagePruneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[12]
+	mi := &file_hako_v1_resources_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -752,7 +752,7 @@ func (x *ImagePruneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePruneResponse.ProtoReflect.Descriptor instead.
 func (*ImagePruneResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{12}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ImagePruneResponse) GetDeletedIds() []string {
@@ -781,7 +781,7 @@ type VolumeContainerRef struct {
 
 func (x *VolumeContainerRef) Reset() {
 	*x = VolumeContainerRef{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[13]
+	mi := &file_hako_v1_resources_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -793,7 +793,7 @@ func (x *VolumeContainerRef) String() string {
 func (*VolumeContainerRef) ProtoMessage() {}
 
 func (x *VolumeContainerRef) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[13]
+	mi := &file_hako_v1_resources_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -806,7 +806,7 @@ func (x *VolumeContainerRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeContainerRef.ProtoReflect.Descriptor instead.
 func (*VolumeContainerRef) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{13}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *VolumeContainerRef) GetId() string {
@@ -853,7 +853,7 @@ type VolumeSummary struct {
 
 func (x *VolumeSummary) Reset() {
 	*x = VolumeSummary{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[14]
+	mi := &file_hako_v1_resources_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -865,7 +865,7 @@ func (x *VolumeSummary) String() string {
 func (*VolumeSummary) ProtoMessage() {}
 
 func (x *VolumeSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[14]
+	mi := &file_hako_v1_resources_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -878,7 +878,7 @@ func (x *VolumeSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeSummary.ProtoReflect.Descriptor instead.
 func (*VolumeSummary) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{14}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *VolumeSummary) GetName() string {
@@ -946,7 +946,7 @@ type VolumeListRequest struct {
 
 func (x *VolumeListRequest) Reset() {
 	*x = VolumeListRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[15]
+	mi := &file_hako_v1_resources_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -958,7 +958,7 @@ func (x *VolumeListRequest) String() string {
 func (*VolumeListRequest) ProtoMessage() {}
 
 func (x *VolumeListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[15]
+	mi := &file_hako_v1_resources_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -971,7 +971,7 @@ func (x *VolumeListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeListRequest.ProtoReflect.Descriptor instead.
 func (*VolumeListRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{15}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *VolumeListRequest) GetMeta() *RequestMeta {
@@ -990,7 +990,7 @@ type VolumeListResponse struct {
 
 func (x *VolumeListResponse) Reset() {
 	*x = VolumeListResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[16]
+	mi := &file_hako_v1_resources_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1002,7 +1002,7 @@ func (x *VolumeListResponse) String() string {
 func (*VolumeListResponse) ProtoMessage() {}
 
 func (x *VolumeListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[16]
+	mi := &file_hako_v1_resources_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1015,7 +1015,7 @@ func (x *VolumeListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeListResponse.ProtoReflect.Descriptor instead.
 func (*VolumeListResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{16}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VolumeListResponse) GetVolumes() []*VolumeSummary {
@@ -1035,7 +1035,7 @@ type VolumeInspectRequest struct {
 
 func (x *VolumeInspectRequest) Reset() {
 	*x = VolumeInspectRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[17]
+	mi := &file_hako_v1_resources_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1047,7 +1047,7 @@ func (x *VolumeInspectRequest) String() string {
 func (*VolumeInspectRequest) ProtoMessage() {}
 
 func (x *VolumeInspectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[17]
+	mi := &file_hako_v1_resources_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1060,7 +1060,7 @@ func (x *VolumeInspectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeInspectRequest.ProtoReflect.Descriptor instead.
 func (*VolumeInspectRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{17}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *VolumeInspectRequest) GetMeta() *RequestMeta {
@@ -1086,7 +1086,7 @@ type VolumeInspectResponse struct {
 
 func (x *VolumeInspectResponse) Reset() {
 	*x = VolumeInspectResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[18]
+	mi := &file_hako_v1_resources_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1098,7 +1098,7 @@ func (x *VolumeInspectResponse) String() string {
 func (*VolumeInspectResponse) ProtoMessage() {}
 
 func (x *VolumeInspectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[18]
+	mi := &file_hako_v1_resources_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1111,7 +1111,7 @@ func (x *VolumeInspectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeInspectResponse.ProtoReflect.Descriptor instead.
 func (*VolumeInspectResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{18}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *VolumeInspectResponse) GetVolume() *VolumeSummary {
@@ -1133,7 +1133,7 @@ type VolumeCreateRequest struct {
 
 func (x *VolumeCreateRequest) Reset() {
 	*x = VolumeCreateRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[19]
+	mi := &file_hako_v1_resources_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1145,7 +1145,7 @@ func (x *VolumeCreateRequest) String() string {
 func (*VolumeCreateRequest) ProtoMessage() {}
 
 func (x *VolumeCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[19]
+	mi := &file_hako_v1_resources_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1158,7 +1158,7 @@ func (x *VolumeCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeCreateRequest.ProtoReflect.Descriptor instead.
 func (*VolumeCreateRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{19}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *VolumeCreateRequest) GetMeta() *RequestMeta {
@@ -1198,7 +1198,7 @@ type VolumeCreateResponse struct {
 
 func (x *VolumeCreateResponse) Reset() {
 	*x = VolumeCreateResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[20]
+	mi := &file_hako_v1_resources_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1210,7 +1210,7 @@ func (x *VolumeCreateResponse) String() string {
 func (*VolumeCreateResponse) ProtoMessage() {}
 
 func (x *VolumeCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[20]
+	mi := &file_hako_v1_resources_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1223,7 +1223,7 @@ func (x *VolumeCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeCreateResponse.ProtoReflect.Descriptor instead.
 func (*VolumeCreateResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{20}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *VolumeCreateResponse) GetVolume() *VolumeSummary {
@@ -1244,7 +1244,7 @@ type VolumeRemoveRequest struct {
 
 func (x *VolumeRemoveRequest) Reset() {
 	*x = VolumeRemoveRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[21]
+	mi := &file_hako_v1_resources_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1256,7 +1256,7 @@ func (x *VolumeRemoveRequest) String() string {
 func (*VolumeRemoveRequest) ProtoMessage() {}
 
 func (x *VolumeRemoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[21]
+	mi := &file_hako_v1_resources_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1269,7 +1269,7 @@ func (x *VolumeRemoveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeRemoveRequest.ProtoReflect.Descriptor instead.
 func (*VolumeRemoveRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{21}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *VolumeRemoveRequest) GetMeta() *RequestMeta {
@@ -1301,7 +1301,7 @@ type VolumeRemoveResponse struct {
 
 func (x *VolumeRemoveResponse) Reset() {
 	*x = VolumeRemoveResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[22]
+	mi := &file_hako_v1_resources_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1313,7 +1313,7 @@ func (x *VolumeRemoveResponse) String() string {
 func (*VolumeRemoveResponse) ProtoMessage() {}
 
 func (x *VolumeRemoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[22]
+	mi := &file_hako_v1_resources_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1326,7 +1326,7 @@ func (x *VolumeRemoveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeRemoveResponse.ProtoReflect.Descriptor instead.
 func (*VolumeRemoveResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{22}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{22}
 }
 
 type VolumePruneRequest struct {
@@ -1338,7 +1338,7 @@ type VolumePruneRequest struct {
 
 func (x *VolumePruneRequest) Reset() {
 	*x = VolumePruneRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[23]
+	mi := &file_hako_v1_resources_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1350,7 +1350,7 @@ func (x *VolumePruneRequest) String() string {
 func (*VolumePruneRequest) ProtoMessage() {}
 
 func (x *VolumePruneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[23]
+	mi := &file_hako_v1_resources_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1363,7 +1363,7 @@ func (x *VolumePruneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumePruneRequest.ProtoReflect.Descriptor instead.
 func (*VolumePruneRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{23}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *VolumePruneRequest) GetMeta() *RequestMeta {
@@ -1383,7 +1383,7 @@ type VolumePruneResponse struct {
 
 func (x *VolumePruneResponse) Reset() {
 	*x = VolumePruneResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[24]
+	mi := &file_hako_v1_resources_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1395,7 +1395,7 @@ func (x *VolumePruneResponse) String() string {
 func (*VolumePruneResponse) ProtoMessage() {}
 
 func (x *VolumePruneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[24]
+	mi := &file_hako_v1_resources_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1408,7 +1408,7 @@ func (x *VolumePruneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumePruneResponse.ProtoReflect.Descriptor instead.
 func (*VolumePruneResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{24}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *VolumePruneResponse) GetDeletedNames() []string {
@@ -1437,7 +1437,7 @@ type NetworkContainer struct {
 
 func (x *NetworkContainer) Reset() {
 	*x = NetworkContainer{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[25]
+	mi := &file_hako_v1_resources_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1449,7 +1449,7 @@ func (x *NetworkContainer) String() string {
 func (*NetworkContainer) ProtoMessage() {}
 
 func (x *NetworkContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[25]
+	mi := &file_hako_v1_resources_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1462,7 +1462,7 @@ func (x *NetworkContainer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkContainer.ProtoReflect.Descriptor instead.
 func (*NetworkContainer) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{25}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *NetworkContainer) GetContainerId() string {
@@ -1512,7 +1512,7 @@ type NetworkSummary struct {
 
 func (x *NetworkSummary) Reset() {
 	*x = NetworkSummary{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[26]
+	mi := &file_hako_v1_resources_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1524,7 +1524,7 @@ func (x *NetworkSummary) String() string {
 func (*NetworkSummary) ProtoMessage() {}
 
 func (x *NetworkSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[26]
+	mi := &file_hako_v1_resources_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1537,7 +1537,7 @@ func (x *NetworkSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkSummary.ProtoReflect.Descriptor instead.
 func (*NetworkSummary) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{26}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *NetworkSummary) GetId() string {
@@ -1626,7 +1626,7 @@ type NetworkListRequest struct {
 
 func (x *NetworkListRequest) Reset() {
 	*x = NetworkListRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[27]
+	mi := &file_hako_v1_resources_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1638,7 +1638,7 @@ func (x *NetworkListRequest) String() string {
 func (*NetworkListRequest) ProtoMessage() {}
 
 func (x *NetworkListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[27]
+	mi := &file_hako_v1_resources_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1651,7 +1651,7 @@ func (x *NetworkListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkListRequest.ProtoReflect.Descriptor instead.
 func (*NetworkListRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{27}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *NetworkListRequest) GetMeta() *RequestMeta {
@@ -1670,7 +1670,7 @@ type NetworkListResponse struct {
 
 func (x *NetworkListResponse) Reset() {
 	*x = NetworkListResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[28]
+	mi := &file_hako_v1_resources_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1682,7 @@ func (x *NetworkListResponse) String() string {
 func (*NetworkListResponse) ProtoMessage() {}
 
 func (x *NetworkListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[28]
+	mi := &file_hako_v1_resources_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +1695,7 @@ func (x *NetworkListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkListResponse.ProtoReflect.Descriptor instead.
 func (*NetworkListResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{28}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *NetworkListResponse) GetNetworks() []*NetworkSummary {
@@ -1715,7 +1715,7 @@ type NetworkInspectRequest struct {
 
 func (x *NetworkInspectRequest) Reset() {
 	*x = NetworkInspectRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[29]
+	mi := &file_hako_v1_resources_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1727,7 +1727,7 @@ func (x *NetworkInspectRequest) String() string {
 func (*NetworkInspectRequest) ProtoMessage() {}
 
 func (x *NetworkInspectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[29]
+	mi := &file_hako_v1_resources_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1740,7 +1740,7 @@ func (x *NetworkInspectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkInspectRequest.ProtoReflect.Descriptor instead.
 func (*NetworkInspectRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{29}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *NetworkInspectRequest) GetMeta() *RequestMeta {
@@ -1766,7 +1766,7 @@ type NetworkInspectResponse struct {
 
 func (x *NetworkInspectResponse) Reset() {
 	*x = NetworkInspectResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[30]
+	mi := &file_hako_v1_resources_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1778,7 +1778,7 @@ func (x *NetworkInspectResponse) String() string {
 func (*NetworkInspectResponse) ProtoMessage() {}
 
 func (x *NetworkInspectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[30]
+	mi := &file_hako_v1_resources_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1791,7 +1791,7 @@ func (x *NetworkInspectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkInspectResponse.ProtoReflect.Descriptor instead.
 func (*NetworkInspectResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{30}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *NetworkInspectResponse) GetNetwork() *NetworkSummary {
@@ -1815,7 +1815,7 @@ type NetworkCreateRequest struct {
 
 func (x *NetworkCreateRequest) Reset() {
 	*x = NetworkCreateRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[31]
+	mi := &file_hako_v1_resources_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1827,7 +1827,7 @@ func (x *NetworkCreateRequest) String() string {
 func (*NetworkCreateRequest) ProtoMessage() {}
 
 func (x *NetworkCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[31]
+	mi := &file_hako_v1_resources_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1840,7 +1840,7 @@ func (x *NetworkCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkCreateRequest.ProtoReflect.Descriptor instead.
 func (*NetworkCreateRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{31}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *NetworkCreateRequest) GetMeta() *RequestMeta {
@@ -1894,7 +1894,7 @@ type NetworkCreateResponse struct {
 
 func (x *NetworkCreateResponse) Reset() {
 	*x = NetworkCreateResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[32]
+	mi := &file_hako_v1_resources_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1906,7 +1906,7 @@ func (x *NetworkCreateResponse) String() string {
 func (*NetworkCreateResponse) ProtoMessage() {}
 
 func (x *NetworkCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[32]
+	mi := &file_hako_v1_resources_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1919,7 +1919,7 @@ func (x *NetworkCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkCreateResponse.ProtoReflect.Descriptor instead.
 func (*NetworkCreateResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{32}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *NetworkCreateResponse) GetNetwork() *NetworkSummary {
@@ -1939,7 +1939,7 @@ type NetworkRemoveRequest struct {
 
 func (x *NetworkRemoveRequest) Reset() {
 	*x = NetworkRemoveRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[33]
+	mi := &file_hako_v1_resources_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1951,7 +1951,7 @@ func (x *NetworkRemoveRequest) String() string {
 func (*NetworkRemoveRequest) ProtoMessage() {}
 
 func (x *NetworkRemoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[33]
+	mi := &file_hako_v1_resources_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1964,7 +1964,7 @@ func (x *NetworkRemoveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkRemoveRequest.ProtoReflect.Descriptor instead.
 func (*NetworkRemoveRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{33}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *NetworkRemoveRequest) GetMeta() *RequestMeta {
@@ -1989,7 +1989,7 @@ type NetworkRemoveResponse struct {
 
 func (x *NetworkRemoveResponse) Reset() {
 	*x = NetworkRemoveResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[34]
+	mi := &file_hako_v1_resources_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2001,7 +2001,7 @@ func (x *NetworkRemoveResponse) String() string {
 func (*NetworkRemoveResponse) ProtoMessage() {}
 
 func (x *NetworkRemoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[34]
+	mi := &file_hako_v1_resources_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2014,7 +2014,7 @@ func (x *NetworkRemoveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkRemoveResponse.ProtoReflect.Descriptor instead.
 func (*NetworkRemoveResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{34}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{34}
 }
 
 type NetworkConnectRequest struct {
@@ -2028,7 +2028,7 @@ type NetworkConnectRequest struct {
 
 func (x *NetworkConnectRequest) Reset() {
 	*x = NetworkConnectRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[35]
+	mi := &file_hako_v1_resources_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2040,7 +2040,7 @@ func (x *NetworkConnectRequest) String() string {
 func (*NetworkConnectRequest) ProtoMessage() {}
 
 func (x *NetworkConnectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[35]
+	mi := &file_hako_v1_resources_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2053,7 +2053,7 @@ func (x *NetworkConnectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkConnectRequest.ProtoReflect.Descriptor instead.
 func (*NetworkConnectRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{35}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *NetworkConnectRequest) GetMeta() *RequestMeta {
@@ -2085,7 +2085,7 @@ type NetworkConnectResponse struct {
 
 func (x *NetworkConnectResponse) Reset() {
 	*x = NetworkConnectResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[36]
+	mi := &file_hako_v1_resources_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2097,7 +2097,7 @@ func (x *NetworkConnectResponse) String() string {
 func (*NetworkConnectResponse) ProtoMessage() {}
 
 func (x *NetworkConnectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[36]
+	mi := &file_hako_v1_resources_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2110,7 +2110,7 @@ func (x *NetworkConnectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkConnectResponse.ProtoReflect.Descriptor instead.
 func (*NetworkConnectResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{36}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{36}
 }
 
 type NetworkDisconnectRequest struct {
@@ -2124,7 +2124,7 @@ type NetworkDisconnectRequest struct {
 
 func (x *NetworkDisconnectRequest) Reset() {
 	*x = NetworkDisconnectRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[37]
+	mi := &file_hako_v1_resources_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2136,7 +2136,7 @@ func (x *NetworkDisconnectRequest) String() string {
 func (*NetworkDisconnectRequest) ProtoMessage() {}
 
 func (x *NetworkDisconnectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[37]
+	mi := &file_hako_v1_resources_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2149,7 +2149,7 @@ func (x *NetworkDisconnectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkDisconnectRequest.ProtoReflect.Descriptor instead.
 func (*NetworkDisconnectRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{37}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *NetworkDisconnectRequest) GetMeta() *RequestMeta {
@@ -2181,7 +2181,7 @@ type NetworkDisconnectResponse struct {
 
 func (x *NetworkDisconnectResponse) Reset() {
 	*x = NetworkDisconnectResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[38]
+	mi := &file_hako_v1_resources_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2193,7 +2193,7 @@ func (x *NetworkDisconnectResponse) String() string {
 func (*NetworkDisconnectResponse) ProtoMessage() {}
 
 func (x *NetworkDisconnectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[38]
+	mi := &file_hako_v1_resources_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2206,7 +2206,7 @@ func (x *NetworkDisconnectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkDisconnectResponse.ProtoReflect.Descriptor instead.
 func (*NetworkDisconnectResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{38}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{38}
 }
 
 type HostCommandRequest struct {
@@ -2221,7 +2221,7 @@ type HostCommandRequest struct {
 
 func (x *HostCommandRequest) Reset() {
 	*x = HostCommandRequest{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[39]
+	mi := &file_hako_v1_resources_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2233,7 +2233,7 @@ func (x *HostCommandRequest) String() string {
 func (*HostCommandRequest) ProtoMessage() {}
 
 func (x *HostCommandRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[39]
+	mi := &file_hako_v1_resources_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2246,7 +2246,7 @@ func (x *HostCommandRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostCommandRequest.ProtoReflect.Descriptor instead.
 func (*HostCommandRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{39}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *HostCommandRequest) GetMeta() *RequestMeta {
@@ -2288,7 +2288,7 @@ type HostCommandResponse struct {
 
 func (x *HostCommandResponse) Reset() {
 	*x = HostCommandResponse{}
-	mi := &file_dockview_v1_resources_proto_msgTypes[40]
+	mi := &file_hako_v1_resources_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2300,7 +2300,7 @@ func (x *HostCommandResponse) String() string {
 func (*HostCommandResponse) ProtoMessage() {}
 
 func (x *HostCommandResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_resources_proto_msgTypes[40]
+	mi := &file_hako_v1_resources_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2313,7 +2313,7 @@ func (x *HostCommandResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostCommandResponse.ProtoReflect.Descriptor instead.
 func (*HostCommandResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_resources_proto_rawDescGZIP(), []int{40}
+	return file_hako_v1_resources_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *HostCommandResponse) GetExitCode() int32 {
@@ -2337,11 +2337,11 @@ func (x *HostCommandResponse) GetStderr() string {
 	return ""
 }
 
-var File_dockview_v1_resources_proto protoreflect.FileDescriptor
+var File_hako_v1_resources_proto protoreflect.FileDescriptor
 
-const file_dockview_v1_resources_proto_rawDesc = "" +
+const file_hako_v1_resources_proto_rawDesc = "" +
 	"\n" +
-	"\x1bdockview/v1/resources.proto\x12\vdockview.v1\x1a\x18dockview/v1/common.proto\"\xc8\x03\n" +
+	"\x17hako/v1/resources.proto\x12\ahako.v1\x1a\x14hako/v1/common.proto\"\xc4\x03\n" +
 	"\fImageSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\trepo_tags\x18\x02 \x03(\tR\brepoTags\x12!\n" +
@@ -2354,43 +2354,43 @@ const file_dockview_v1_resources_proto_rawDesc = "" +
 	"\bdangling\x18\b \x01(\bR\bdangling\x12\"\n" +
 	"\farchitecture\x18\t \x01(\tR\farchitecture\x12\x0e\n" +
 	"\x02os\x18\n" +
-	" \x01(\tR\x02os\x12=\n" +
-	"\x06labels\x18\v \x03(\v2%.dockview.v1.ImageSummary.LabelsEntryR\x06labels\x1a9\n" +
+	" \x01(\tR\x02os\x129\n" +
+	"\x06labels\x18\v \x03(\v2!.hako.v1.ImageSummary.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"@\n" +
-	"\x10ImageListRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"F\n" +
-	"\x11ImageListResponse\x121\n" +
-	"\x06images\x18\x01 \x03(\v2\x19.dockview.v1.ImageSummaryR\x06images\"^\n" +
-	"\x13ImageInspectRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x19\n" +
-	"\bimage_id\x18\x02 \x01(\tR\aimageId\"G\n" +
-	"\x14ImageInspectResponse\x12/\n" +
-	"\x05image\x18\x01 \x01(\v2\x19.dockview.v1.ImageSummaryR\x05image\"^\n" +
-	"\x10ImagePullRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1c\n" +
-	"\treference\x18\x02 \x01(\tR\treference\"\xae\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"<\n" +
+	"\x10ImageListRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"B\n" +
+	"\x11ImageListResponse\x12-\n" +
+	"\x06images\x18\x01 \x03(\v2\x15.hako.v1.ImageSummaryR\x06images\"Z\n" +
+	"\x13ImageInspectRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x19\n" +
+	"\bimage_id\x18\x02 \x01(\tR\aimageId\"C\n" +
+	"\x14ImageInspectResponse\x12+\n" +
+	"\x05image\x18\x01 \x01(\v2\x15.hako.v1.ImageSummaryR\x05image\"Z\n" +
+	"\x10ImagePullRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1c\n" +
+	"\treference\x18\x02 \x01(\tR\treference\"\xaa\x01\n" +
 	"\x11ImagePullProgress\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x18\n" +
 	"\acurrent\x18\x03 \x01(\x04R\acurrent\x12\x14\n" +
 	"\x05total\x18\x04 \x01(\x04R\x05total\x12\x12\n" +
-	"\x04done\x18\x05 \x01(\bR\x04done\x12-\n" +
-	"\x05error\x18\x06 \x01(\v2\x17.dockview.v1.AgentErrorR\x05error\"\x80\x01\n" +
-	"\x0fImageTagRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x19\n" +
+	"\x04done\x18\x05 \x01(\bR\x04done\x12)\n" +
+	"\x05error\x18\x06 \x01(\v2\x13.hako.v1.AgentErrorR\x05error\"|\n" +
+	"\x0fImageTagRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x19\n" +
 	"\bimage_id\x18\x02 \x01(\tR\aimageId\x12\x12\n" +
 	"\x04repo\x18\x03 \x01(\tR\x04repo\x12\x10\n" +
 	"\x03tag\x18\x04 \x01(\tR\x03tag\"\x12\n" +
-	"\x10ImageTagResponse\"s\n" +
-	"\x12ImageRemoveRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x19\n" +
+	"\x10ImageTagResponse\"o\n" +
+	"\x12ImageRemoveRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x19\n" +
 	"\bimage_id\x18\x02 \x01(\tR\aimageId\x12\x14\n" +
 	"\x05force\x18\x03 \x01(\bR\x05force\"\x15\n" +
-	"\x13ImageRemoveResponse\"`\n" +
-	"\x11ImagePruneRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1d\n" +
+	"\x13ImageRemoveResponse\"\\\n" +
+	"\x11ImagePruneRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1d\n" +
 	"\n" +
 	"all_unused\x18\x02 \x01(\bR\tallUnused\"^\n" +
 	"\x12ImagePruneResponse\x12\x1f\n" +
@@ -2401,7 +2401,7 @@ const file_dockview_v1_resources_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdestination\x18\x03 \x01(\tR\vdestination\x12\x0e\n" +
-	"\x02rw\x18\x04 \x01(\bR\x02rw\"\xf5\x02\n" +
+	"\x02rw\x18\x04 \x01(\bR\x02rw\"\xed\x02\n" +
 	"\rVolumeSummary\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06driver\x18\x02 \x01(\tR\x06driver\x12\x1e\n" +
@@ -2409,40 +2409,40 @@ const file_dockview_v1_resources_proto_rawDesc = "" +
 	"mountpoint\x18\x03 \x01(\tR\n" +
 	"mountpoint\x12\x14\n" +
 	"\x05scope\x18\x04 \x01(\tR\x05scope\x12+\n" +
-	"\x12created_at_unix_ms\x18\x05 \x01(\x03R\x0fcreatedAtUnixMs\x12;\n" +
-	"\tin_use_by\x18\x06 \x03(\v2\x1f.dockview.v1.VolumeContainerRefR\ainUseBy\x12\x1d\n" +
+	"\x12created_at_unix_ms\x18\x05 \x01(\x03R\x0fcreatedAtUnixMs\x127\n" +
+	"\tin_use_by\x18\x06 \x03(\v2\x1b.hako.v1.VolumeContainerRefR\ainUseBy\x12\x1d\n" +
 	"\n" +
-	"size_bytes\x18\a \x01(\x04R\tsizeBytes\x12>\n" +
-	"\x06labels\x18\b \x03(\v2&.dockview.v1.VolumeSummary.LabelsEntryR\x06labels\x1a9\n" +
+	"size_bytes\x18\a \x01(\x04R\tsizeBytes\x12:\n" +
+	"\x06labels\x18\b \x03(\v2\".hako.v1.VolumeSummary.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"A\n" +
-	"\x11VolumeListRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"J\n" +
-	"\x12VolumeListResponse\x124\n" +
-	"\avolumes\x18\x01 \x03(\v2\x1a.dockview.v1.VolumeSummaryR\avolumes\"X\n" +
-	"\x14VolumeInspectRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"K\n" +
-	"\x15VolumeInspectResponse\x122\n" +
-	"\x06volume\x18\x01 \x01(\v2\x1a.dockview.v1.VolumeSummaryR\x06volume\"\xf0\x01\n" +
-	"\x13VolumeCreateRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x12\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"=\n" +
+	"\x11VolumeListRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"F\n" +
+	"\x12VolumeListResponse\x120\n" +
+	"\avolumes\x18\x01 \x03(\v2\x16.hako.v1.VolumeSummaryR\avolumes\"T\n" +
+	"\x14VolumeInspectRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"G\n" +
+	"\x15VolumeInspectResponse\x12.\n" +
+	"\x06volume\x18\x01 \x01(\v2\x16.hako.v1.VolumeSummaryR\x06volume\"\xe8\x01\n" +
+	"\x13VolumeCreateRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
-	"\x06driver\x18\x03 \x01(\tR\x06driver\x12D\n" +
-	"\x06labels\x18\x04 \x03(\v2,.dockview.v1.VolumeCreateRequest.LabelsEntryR\x06labels\x1a9\n" +
+	"\x06driver\x18\x03 \x01(\tR\x06driver\x12@\n" +
+	"\x06labels\x18\x04 \x03(\v2(.hako.v1.VolumeCreateRequest.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
-	"\x14VolumeCreateResponse\x122\n" +
-	"\x06volume\x18\x01 \x01(\v2\x1a.dockview.v1.VolumeSummaryR\x06volume\"m\n" +
-	"\x13VolumeRemoveRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x12\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"F\n" +
+	"\x14VolumeCreateResponse\x12.\n" +
+	"\x06volume\x18\x01 \x01(\v2\x16.hako.v1.VolumeSummaryR\x06volume\"i\n" +
+	"\x13VolumeRemoveRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05force\x18\x03 \x01(\bR\x05force\"\x16\n" +
-	"\x14VolumeRemoveResponse\"B\n" +
-	"\x12VolumePruneRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"c\n" +
+	"\x14VolumeRemoveResponse\">\n" +
+	"\x12VolumePruneRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"c\n" +
 	"\x13VolumePruneResponse\x12#\n" +
 	"\rdeleted_names\x18\x01 \x03(\tR\fdeletedNames\x12'\n" +
 	"\x0freclaimed_bytes\x18\x02 \x01(\x04R\x0ereclaimedBytes\"\xa0\x01\n" +
@@ -2451,7 +2451,7 @@ const file_dockview_v1_resources_proto_rawDesc = "" +
 	"\x0econtainer_name\x18\x02 \x01(\tR\rcontainerName\x12!\n" +
 	"\fipv4_address\x18\x03 \x01(\tR\vipv4Address\x12\x1f\n" +
 	"\vmac_address\x18\x04 \x01(\tR\n" +
-	"macAddress\"\xb8\x03\n" +
+	"macAddress\"\xb0\x03\n" +
 	"\x0eNetworkSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
@@ -2461,53 +2461,53 @@ const file_dockview_v1_resources_proto_rawDesc = "" +
 	"\vis_built_in\x18\x06 \x01(\bR\tisBuiltIn\x12\x16\n" +
 	"\x06subnet\x18\a \x01(\tR\x06subnet\x12\x18\n" +
 	"\agateway\x18\b \x01(\tR\agateway\x12+\n" +
-	"\x12created_at_unix_ms\x18\t \x01(\x03R\x0fcreatedAtUnixMs\x12=\n" +
+	"\x12created_at_unix_ms\x18\t \x01(\x03R\x0fcreatedAtUnixMs\x129\n" +
 	"\n" +
 	"containers\x18\n" +
-	" \x03(\v2\x1d.dockview.v1.NetworkContainerR\n" +
-	"containers\x12?\n" +
-	"\x06labels\x18\v \x03(\v2'.dockview.v1.NetworkSummary.LabelsEntryR\x06labels\x1a9\n" +
+	" \x03(\v2\x19.hako.v1.NetworkContainerR\n" +
+	"containers\x12;\n" +
+	"\x06labels\x18\v \x03(\v2#.hako.v1.NetworkSummary.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"B\n" +
-	"\x12NetworkListRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\"N\n" +
-	"\x13NetworkListResponse\x127\n" +
-	"\bnetworks\x18\x01 \x03(\v2\x1b.dockview.v1.NetworkSummaryR\bnetworks\"d\n" +
-	"\x15NetworkInspectRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1d\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\">\n" +
+	"\x12NetworkListRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\"J\n" +
+	"\x13NetworkListResponse\x123\n" +
+	"\bnetworks\x18\x01 \x03(\v2\x17.hako.v1.NetworkSummaryR\bnetworks\"`\n" +
+	"\x15NetworkInspectRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1d\n" +
 	"\n" +
-	"network_id\x18\x02 \x01(\tR\tnetworkId\"O\n" +
-	"\x16NetworkInspectResponse\x125\n" +
-	"\anetwork\x18\x01 \x01(\v2\x1b.dockview.v1.NetworkSummaryR\anetwork\"\xbe\x01\n" +
-	"\x14NetworkCreateRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x12\n" +
+	"network_id\x18\x02 \x01(\tR\tnetworkId\"K\n" +
+	"\x16NetworkInspectResponse\x121\n" +
+	"\anetwork\x18\x01 \x01(\v2\x17.hako.v1.NetworkSummaryR\anetwork\"\xba\x01\n" +
+	"\x14NetworkCreateRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06driver\x18\x03 \x01(\tR\x06driver\x12\x16\n" +
 	"\x06subnet\x18\x04 \x01(\tR\x06subnet\x12\x18\n" +
 	"\agateway\x18\x05 \x01(\tR\agateway\x12\x1a\n" +
-	"\binternal\x18\x06 \x01(\bR\binternal\"N\n" +
-	"\x15NetworkCreateResponse\x125\n" +
-	"\anetwork\x18\x01 \x01(\v2\x1b.dockview.v1.NetworkSummaryR\anetwork\"c\n" +
-	"\x14NetworkRemoveRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1d\n" +
+	"\binternal\x18\x06 \x01(\bR\binternal\"J\n" +
+	"\x15NetworkCreateResponse\x121\n" +
+	"\anetwork\x18\x01 \x01(\v2\x17.hako.v1.NetworkSummaryR\anetwork\"_\n" +
+	"\x14NetworkRemoveRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1d\n" +
 	"\n" +
 	"network_id\x18\x02 \x01(\tR\tnetworkId\"\x17\n" +
-	"\x15NetworkRemoveResponse\"\x87\x01\n" +
-	"\x15NetworkConnectRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1d\n" +
+	"\x15NetworkRemoveResponse\"\x83\x01\n" +
+	"\x15NetworkConnectRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1d\n" +
 	"\n" +
 	"network_id\x18\x02 \x01(\tR\tnetworkId\x12!\n" +
 	"\fcontainer_id\x18\x03 \x01(\tR\vcontainerId\"\x18\n" +
-	"\x16NetworkConnectResponse\"\x8a\x01\n" +
-	"\x18NetworkDisconnectRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1d\n" +
+	"\x16NetworkConnectResponse\"\x86\x01\n" +
+	"\x18NetworkDisconnectRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1d\n" +
 	"\n" +
 	"network_id\x18\x02 \x01(\tR\tnetworkId\x12!\n" +
 	"\fcontainer_id\x18\x03 \x01(\tR\vcontainerId\"\x1b\n" +
-	"\x19NetworkDisconnectResponse\"\x9f\x01\n" +
-	"\x12HostCommandRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12\x1e\n" +
+	"\x19NetworkDisconnectResponse\"\x9b\x01\n" +
+	"\x12HostCommandRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12\x1e\n" +
 	"\n" +
 	"executable\x18\x02 \x01(\tR\n" +
 	"executable\x12\x12\n" +
@@ -2516,163 +2516,163 @@ const file_dockview_v1_resources_proto_rawDesc = "" +
 	"\x13HostCommandResponse\x12\x1b\n" +
 	"\texit_code\x18\x01 \x01(\x05R\bexitCode\x12\x16\n" +
 	"\x06stdout\x18\x02 \x01(\tR\x06stdout\x12\x16\n" +
-	"\x06stderr\x18\x03 \x01(\tR\x06stderr2\xe9\x03\n" +
-	"\fImageService\x12K\n" +
+	"\x06stderr\x18\x03 \x01(\tR\x06stderr2\xb9\x03\n" +
+	"\fImageService\x12C\n" +
 	"\n" +
-	"ListImages\x12\x1d.dockview.v1.ImageListRequest\x1a\x1e.dockview.v1.ImageListResponse\x12S\n" +
-	"\fInspectImage\x12 .dockview.v1.ImageInspectRequest\x1a!.dockview.v1.ImageInspectResponse\x12L\n" +
-	"\tPullImage\x12\x1d.dockview.v1.ImagePullRequest\x1a\x1e.dockview.v1.ImagePullProgress0\x01\x12G\n" +
-	"\bTagImage\x12\x1c.dockview.v1.ImageTagRequest\x1a\x1d.dockview.v1.ImageTagResponse\x12P\n" +
-	"\vRemoveImage\x12\x1f.dockview.v1.ImageRemoveRequest\x1a .dockview.v1.ImageRemoveResponse\x12N\n" +
-	"\vPruneImages\x12\x1e.dockview.v1.ImagePruneRequest\x1a\x1f.dockview.v1.ImagePruneResponse2\xb4\x03\n" +
-	"\rVolumeService\x12N\n" +
-	"\vListVolumes\x12\x1e.dockview.v1.VolumeListRequest\x1a\x1f.dockview.v1.VolumeListResponse\x12V\n" +
-	"\rInspectVolume\x12!.dockview.v1.VolumeInspectRequest\x1a\".dockview.v1.VolumeInspectResponse\x12S\n" +
-	"\fCreateVolume\x12 .dockview.v1.VolumeCreateRequest\x1a!.dockview.v1.VolumeCreateResponse\x12S\n" +
-	"\fRemoveVolume\x12 .dockview.v1.VolumeRemoveRequest\x1a!.dockview.v1.VolumeRemoveResponse\x12Q\n" +
-	"\fPruneVolumes\x12\x1f.dockview.v1.VolumePruneRequest\x1a .dockview.v1.VolumePruneResponse2\xad\x04\n" +
-	"\x0eNetworkService\x12Q\n" +
-	"\fListNetworks\x12\x1f.dockview.v1.NetworkListRequest\x1a .dockview.v1.NetworkListResponse\x12Y\n" +
-	"\x0eInspectNetwork\x12\".dockview.v1.NetworkInspectRequest\x1a#.dockview.v1.NetworkInspectResponse\x12V\n" +
-	"\rCreateNetwork\x12!.dockview.v1.NetworkCreateRequest\x1a\".dockview.v1.NetworkCreateResponse\x12V\n" +
-	"\rRemoveNetwork\x12!.dockview.v1.NetworkRemoveRequest\x1a\".dockview.v1.NetworkRemoveResponse\x12Y\n" +
-	"\x0eConnectNetwork\x12\".dockview.v1.NetworkConnectRequest\x1a#.dockview.v1.NetworkConnectResponse\x12b\n" +
-	"\x11DisconnectNetwork\x12%.dockview.v1.NetworkDisconnectRequest\x1a&.dockview.v1.NetworkDisconnectResponse2m\n" +
-	"\x12HostCommandService\x12W\n" +
-	"\x12ExecuteHostCommand\x12\x1f.dockview.v1.HostCommandRequest\x1a .dockview.v1.HostCommandResponseBHZFgithub.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1b\x06proto3"
+	"ListImages\x12\x19.hako.v1.ImageListRequest\x1a\x1a.hako.v1.ImageListResponse\x12K\n" +
+	"\fInspectImage\x12\x1c.hako.v1.ImageInspectRequest\x1a\x1d.hako.v1.ImageInspectResponse\x12D\n" +
+	"\tPullImage\x12\x19.hako.v1.ImagePullRequest\x1a\x1a.hako.v1.ImagePullProgress0\x01\x12?\n" +
+	"\bTagImage\x12\x18.hako.v1.ImageTagRequest\x1a\x19.hako.v1.ImageTagResponse\x12H\n" +
+	"\vRemoveImage\x12\x1b.hako.v1.ImageRemoveRequest\x1a\x1c.hako.v1.ImageRemoveResponse\x12F\n" +
+	"\vPruneImages\x12\x1a.hako.v1.ImagePruneRequest\x1a\x1b.hako.v1.ImagePruneResponse2\x8c\x03\n" +
+	"\rVolumeService\x12F\n" +
+	"\vListVolumes\x12\x1a.hako.v1.VolumeListRequest\x1a\x1b.hako.v1.VolumeListResponse\x12N\n" +
+	"\rInspectVolume\x12\x1d.hako.v1.VolumeInspectRequest\x1a\x1e.hako.v1.VolumeInspectResponse\x12K\n" +
+	"\fCreateVolume\x12\x1c.hako.v1.VolumeCreateRequest\x1a\x1d.hako.v1.VolumeCreateResponse\x12K\n" +
+	"\fRemoveVolume\x12\x1c.hako.v1.VolumeRemoveRequest\x1a\x1d.hako.v1.VolumeRemoveResponse\x12I\n" +
+	"\fPruneVolumes\x12\x1b.hako.v1.VolumePruneRequest\x1a\x1c.hako.v1.VolumePruneResponse2\xfd\x03\n" +
+	"\x0eNetworkService\x12I\n" +
+	"\fListNetworks\x12\x1b.hako.v1.NetworkListRequest\x1a\x1c.hako.v1.NetworkListResponse\x12Q\n" +
+	"\x0eInspectNetwork\x12\x1e.hako.v1.NetworkInspectRequest\x1a\x1f.hako.v1.NetworkInspectResponse\x12N\n" +
+	"\rCreateNetwork\x12\x1d.hako.v1.NetworkCreateRequest\x1a\x1e.hako.v1.NetworkCreateResponse\x12N\n" +
+	"\rRemoveNetwork\x12\x1d.hako.v1.NetworkRemoveRequest\x1a\x1e.hako.v1.NetworkRemoveResponse\x12Q\n" +
+	"\x0eConnectNetwork\x12\x1e.hako.v1.NetworkConnectRequest\x1a\x1f.hako.v1.NetworkConnectResponse\x12Z\n" +
+	"\x11DisconnectNetwork\x12!.hako.v1.NetworkDisconnectRequest\x1a\".hako.v1.NetworkDisconnectResponse2e\n" +
+	"\x12HostCommandService\x12O\n" +
+	"\x12ExecuteHostCommand\x12\x1b.hako.v1.HostCommandRequest\x1a\x1c.hako.v1.HostCommandResponseB8Z6github.com/hako/hako/agent/internal/gen/hako/v1;hakov1b\x06proto3"
 
 var (
-	file_dockview_v1_resources_proto_rawDescOnce sync.Once
-	file_dockview_v1_resources_proto_rawDescData []byte
+	file_hako_v1_resources_proto_rawDescOnce sync.Once
+	file_hako_v1_resources_proto_rawDescData []byte
 )
 
-func file_dockview_v1_resources_proto_rawDescGZIP() []byte {
-	file_dockview_v1_resources_proto_rawDescOnce.Do(func() {
-		file_dockview_v1_resources_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dockview_v1_resources_proto_rawDesc), len(file_dockview_v1_resources_proto_rawDesc)))
+func file_hako_v1_resources_proto_rawDescGZIP() []byte {
+	file_hako_v1_resources_proto_rawDescOnce.Do(func() {
+		file_hako_v1_resources_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_hako_v1_resources_proto_rawDesc), len(file_hako_v1_resources_proto_rawDesc)))
 	})
-	return file_dockview_v1_resources_proto_rawDescData
+	return file_hako_v1_resources_proto_rawDescData
 }
 
-var file_dockview_v1_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
-var file_dockview_v1_resources_proto_goTypes = []any{
-	(*ImageSummary)(nil),              // 0: dockview.v1.ImageSummary
-	(*ImageListRequest)(nil),          // 1: dockview.v1.ImageListRequest
-	(*ImageListResponse)(nil),         // 2: dockview.v1.ImageListResponse
-	(*ImageInspectRequest)(nil),       // 3: dockview.v1.ImageInspectRequest
-	(*ImageInspectResponse)(nil),      // 4: dockview.v1.ImageInspectResponse
-	(*ImagePullRequest)(nil),          // 5: dockview.v1.ImagePullRequest
-	(*ImagePullProgress)(nil),         // 6: dockview.v1.ImagePullProgress
-	(*ImageTagRequest)(nil),           // 7: dockview.v1.ImageTagRequest
-	(*ImageTagResponse)(nil),          // 8: dockview.v1.ImageTagResponse
-	(*ImageRemoveRequest)(nil),        // 9: dockview.v1.ImageRemoveRequest
-	(*ImageRemoveResponse)(nil),       // 10: dockview.v1.ImageRemoveResponse
-	(*ImagePruneRequest)(nil),         // 11: dockview.v1.ImagePruneRequest
-	(*ImagePruneResponse)(nil),        // 12: dockview.v1.ImagePruneResponse
-	(*VolumeContainerRef)(nil),        // 13: dockview.v1.VolumeContainerRef
-	(*VolumeSummary)(nil),             // 14: dockview.v1.VolumeSummary
-	(*VolumeListRequest)(nil),         // 15: dockview.v1.VolumeListRequest
-	(*VolumeListResponse)(nil),        // 16: dockview.v1.VolumeListResponse
-	(*VolumeInspectRequest)(nil),      // 17: dockview.v1.VolumeInspectRequest
-	(*VolumeInspectResponse)(nil),     // 18: dockview.v1.VolumeInspectResponse
-	(*VolumeCreateRequest)(nil),       // 19: dockview.v1.VolumeCreateRequest
-	(*VolumeCreateResponse)(nil),      // 20: dockview.v1.VolumeCreateResponse
-	(*VolumeRemoveRequest)(nil),       // 21: dockview.v1.VolumeRemoveRequest
-	(*VolumeRemoveResponse)(nil),      // 22: dockview.v1.VolumeRemoveResponse
-	(*VolumePruneRequest)(nil),        // 23: dockview.v1.VolumePruneRequest
-	(*VolumePruneResponse)(nil),       // 24: dockview.v1.VolumePruneResponse
-	(*NetworkContainer)(nil),          // 25: dockview.v1.NetworkContainer
-	(*NetworkSummary)(nil),            // 26: dockview.v1.NetworkSummary
-	(*NetworkListRequest)(nil),        // 27: dockview.v1.NetworkListRequest
-	(*NetworkListResponse)(nil),       // 28: dockview.v1.NetworkListResponse
-	(*NetworkInspectRequest)(nil),     // 29: dockview.v1.NetworkInspectRequest
-	(*NetworkInspectResponse)(nil),    // 30: dockview.v1.NetworkInspectResponse
-	(*NetworkCreateRequest)(nil),      // 31: dockview.v1.NetworkCreateRequest
-	(*NetworkCreateResponse)(nil),     // 32: dockview.v1.NetworkCreateResponse
-	(*NetworkRemoveRequest)(nil),      // 33: dockview.v1.NetworkRemoveRequest
-	(*NetworkRemoveResponse)(nil),     // 34: dockview.v1.NetworkRemoveResponse
-	(*NetworkConnectRequest)(nil),     // 35: dockview.v1.NetworkConnectRequest
-	(*NetworkConnectResponse)(nil),    // 36: dockview.v1.NetworkConnectResponse
-	(*NetworkDisconnectRequest)(nil),  // 37: dockview.v1.NetworkDisconnectRequest
-	(*NetworkDisconnectResponse)(nil), // 38: dockview.v1.NetworkDisconnectResponse
-	(*HostCommandRequest)(nil),        // 39: dockview.v1.HostCommandRequest
-	(*HostCommandResponse)(nil),       // 40: dockview.v1.HostCommandResponse
-	nil,                               // 41: dockview.v1.ImageSummary.LabelsEntry
-	nil,                               // 42: dockview.v1.VolumeSummary.LabelsEntry
-	nil,                               // 43: dockview.v1.VolumeCreateRequest.LabelsEntry
-	nil,                               // 44: dockview.v1.NetworkSummary.LabelsEntry
-	(*RequestMeta)(nil),               // 45: dockview.v1.RequestMeta
-	(*AgentError)(nil),                // 46: dockview.v1.AgentError
+var file_hako_v1_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
+var file_hako_v1_resources_proto_goTypes = []any{
+	(*ImageSummary)(nil),              // 0: hako.v1.ImageSummary
+	(*ImageListRequest)(nil),          // 1: hako.v1.ImageListRequest
+	(*ImageListResponse)(nil),         // 2: hako.v1.ImageListResponse
+	(*ImageInspectRequest)(nil),       // 3: hako.v1.ImageInspectRequest
+	(*ImageInspectResponse)(nil),      // 4: hako.v1.ImageInspectResponse
+	(*ImagePullRequest)(nil),          // 5: hako.v1.ImagePullRequest
+	(*ImagePullProgress)(nil),         // 6: hako.v1.ImagePullProgress
+	(*ImageTagRequest)(nil),           // 7: hako.v1.ImageTagRequest
+	(*ImageTagResponse)(nil),          // 8: hako.v1.ImageTagResponse
+	(*ImageRemoveRequest)(nil),        // 9: hako.v1.ImageRemoveRequest
+	(*ImageRemoveResponse)(nil),       // 10: hako.v1.ImageRemoveResponse
+	(*ImagePruneRequest)(nil),         // 11: hako.v1.ImagePruneRequest
+	(*ImagePruneResponse)(nil),        // 12: hako.v1.ImagePruneResponse
+	(*VolumeContainerRef)(nil),        // 13: hako.v1.VolumeContainerRef
+	(*VolumeSummary)(nil),             // 14: hako.v1.VolumeSummary
+	(*VolumeListRequest)(nil),         // 15: hako.v1.VolumeListRequest
+	(*VolumeListResponse)(nil),        // 16: hako.v1.VolumeListResponse
+	(*VolumeInspectRequest)(nil),      // 17: hako.v1.VolumeInspectRequest
+	(*VolumeInspectResponse)(nil),     // 18: hako.v1.VolumeInspectResponse
+	(*VolumeCreateRequest)(nil),       // 19: hako.v1.VolumeCreateRequest
+	(*VolumeCreateResponse)(nil),      // 20: hako.v1.VolumeCreateResponse
+	(*VolumeRemoveRequest)(nil),       // 21: hako.v1.VolumeRemoveRequest
+	(*VolumeRemoveResponse)(nil),      // 22: hako.v1.VolumeRemoveResponse
+	(*VolumePruneRequest)(nil),        // 23: hako.v1.VolumePruneRequest
+	(*VolumePruneResponse)(nil),       // 24: hako.v1.VolumePruneResponse
+	(*NetworkContainer)(nil),          // 25: hako.v1.NetworkContainer
+	(*NetworkSummary)(nil),            // 26: hako.v1.NetworkSummary
+	(*NetworkListRequest)(nil),        // 27: hako.v1.NetworkListRequest
+	(*NetworkListResponse)(nil),       // 28: hako.v1.NetworkListResponse
+	(*NetworkInspectRequest)(nil),     // 29: hako.v1.NetworkInspectRequest
+	(*NetworkInspectResponse)(nil),    // 30: hako.v1.NetworkInspectResponse
+	(*NetworkCreateRequest)(nil),      // 31: hako.v1.NetworkCreateRequest
+	(*NetworkCreateResponse)(nil),     // 32: hako.v1.NetworkCreateResponse
+	(*NetworkRemoveRequest)(nil),      // 33: hako.v1.NetworkRemoveRequest
+	(*NetworkRemoveResponse)(nil),     // 34: hako.v1.NetworkRemoveResponse
+	(*NetworkConnectRequest)(nil),     // 35: hako.v1.NetworkConnectRequest
+	(*NetworkConnectResponse)(nil),    // 36: hako.v1.NetworkConnectResponse
+	(*NetworkDisconnectRequest)(nil),  // 37: hako.v1.NetworkDisconnectRequest
+	(*NetworkDisconnectResponse)(nil), // 38: hako.v1.NetworkDisconnectResponse
+	(*HostCommandRequest)(nil),        // 39: hako.v1.HostCommandRequest
+	(*HostCommandResponse)(nil),       // 40: hako.v1.HostCommandResponse
+	nil,                               // 41: hako.v1.ImageSummary.LabelsEntry
+	nil,                               // 42: hako.v1.VolumeSummary.LabelsEntry
+	nil,                               // 43: hako.v1.VolumeCreateRequest.LabelsEntry
+	nil,                               // 44: hako.v1.NetworkSummary.LabelsEntry
+	(*RequestMeta)(nil),               // 45: hako.v1.RequestMeta
+	(*AgentError)(nil),                // 46: hako.v1.AgentError
 }
-var file_dockview_v1_resources_proto_depIdxs = []int32{
-	41, // 0: dockview.v1.ImageSummary.labels:type_name -> dockview.v1.ImageSummary.LabelsEntry
-	45, // 1: dockview.v1.ImageListRequest.meta:type_name -> dockview.v1.RequestMeta
-	0,  // 2: dockview.v1.ImageListResponse.images:type_name -> dockview.v1.ImageSummary
-	45, // 3: dockview.v1.ImageInspectRequest.meta:type_name -> dockview.v1.RequestMeta
-	0,  // 4: dockview.v1.ImageInspectResponse.image:type_name -> dockview.v1.ImageSummary
-	45, // 5: dockview.v1.ImagePullRequest.meta:type_name -> dockview.v1.RequestMeta
-	46, // 6: dockview.v1.ImagePullProgress.error:type_name -> dockview.v1.AgentError
-	45, // 7: dockview.v1.ImageTagRequest.meta:type_name -> dockview.v1.RequestMeta
-	45, // 8: dockview.v1.ImageRemoveRequest.meta:type_name -> dockview.v1.RequestMeta
-	45, // 9: dockview.v1.ImagePruneRequest.meta:type_name -> dockview.v1.RequestMeta
-	13, // 10: dockview.v1.VolumeSummary.in_use_by:type_name -> dockview.v1.VolumeContainerRef
-	42, // 11: dockview.v1.VolumeSummary.labels:type_name -> dockview.v1.VolumeSummary.LabelsEntry
-	45, // 12: dockview.v1.VolumeListRequest.meta:type_name -> dockview.v1.RequestMeta
-	14, // 13: dockview.v1.VolumeListResponse.volumes:type_name -> dockview.v1.VolumeSummary
-	45, // 14: dockview.v1.VolumeInspectRequest.meta:type_name -> dockview.v1.RequestMeta
-	14, // 15: dockview.v1.VolumeInspectResponse.volume:type_name -> dockview.v1.VolumeSummary
-	45, // 16: dockview.v1.VolumeCreateRequest.meta:type_name -> dockview.v1.RequestMeta
-	43, // 17: dockview.v1.VolumeCreateRequest.labels:type_name -> dockview.v1.VolumeCreateRequest.LabelsEntry
-	14, // 18: dockview.v1.VolumeCreateResponse.volume:type_name -> dockview.v1.VolumeSummary
-	45, // 19: dockview.v1.VolumeRemoveRequest.meta:type_name -> dockview.v1.RequestMeta
-	45, // 20: dockview.v1.VolumePruneRequest.meta:type_name -> dockview.v1.RequestMeta
-	25, // 21: dockview.v1.NetworkSummary.containers:type_name -> dockview.v1.NetworkContainer
-	44, // 22: dockview.v1.NetworkSummary.labels:type_name -> dockview.v1.NetworkSummary.LabelsEntry
-	45, // 23: dockview.v1.NetworkListRequest.meta:type_name -> dockview.v1.RequestMeta
-	26, // 24: dockview.v1.NetworkListResponse.networks:type_name -> dockview.v1.NetworkSummary
-	45, // 25: dockview.v1.NetworkInspectRequest.meta:type_name -> dockview.v1.RequestMeta
-	26, // 26: dockview.v1.NetworkInspectResponse.network:type_name -> dockview.v1.NetworkSummary
-	45, // 27: dockview.v1.NetworkCreateRequest.meta:type_name -> dockview.v1.RequestMeta
-	26, // 28: dockview.v1.NetworkCreateResponse.network:type_name -> dockview.v1.NetworkSummary
-	45, // 29: dockview.v1.NetworkRemoveRequest.meta:type_name -> dockview.v1.RequestMeta
-	45, // 30: dockview.v1.NetworkConnectRequest.meta:type_name -> dockview.v1.RequestMeta
-	45, // 31: dockview.v1.NetworkDisconnectRequest.meta:type_name -> dockview.v1.RequestMeta
-	45, // 32: dockview.v1.HostCommandRequest.meta:type_name -> dockview.v1.RequestMeta
-	1,  // 33: dockview.v1.ImageService.ListImages:input_type -> dockview.v1.ImageListRequest
-	3,  // 34: dockview.v1.ImageService.InspectImage:input_type -> dockview.v1.ImageInspectRequest
-	5,  // 35: dockview.v1.ImageService.PullImage:input_type -> dockview.v1.ImagePullRequest
-	7,  // 36: dockview.v1.ImageService.TagImage:input_type -> dockview.v1.ImageTagRequest
-	9,  // 37: dockview.v1.ImageService.RemoveImage:input_type -> dockview.v1.ImageRemoveRequest
-	11, // 38: dockview.v1.ImageService.PruneImages:input_type -> dockview.v1.ImagePruneRequest
-	15, // 39: dockview.v1.VolumeService.ListVolumes:input_type -> dockview.v1.VolumeListRequest
-	17, // 40: dockview.v1.VolumeService.InspectVolume:input_type -> dockview.v1.VolumeInspectRequest
-	19, // 41: dockview.v1.VolumeService.CreateVolume:input_type -> dockview.v1.VolumeCreateRequest
-	21, // 42: dockview.v1.VolumeService.RemoveVolume:input_type -> dockview.v1.VolumeRemoveRequest
-	23, // 43: dockview.v1.VolumeService.PruneVolumes:input_type -> dockview.v1.VolumePruneRequest
-	27, // 44: dockview.v1.NetworkService.ListNetworks:input_type -> dockview.v1.NetworkListRequest
-	29, // 45: dockview.v1.NetworkService.InspectNetwork:input_type -> dockview.v1.NetworkInspectRequest
-	31, // 46: dockview.v1.NetworkService.CreateNetwork:input_type -> dockview.v1.NetworkCreateRequest
-	33, // 47: dockview.v1.NetworkService.RemoveNetwork:input_type -> dockview.v1.NetworkRemoveRequest
-	35, // 48: dockview.v1.NetworkService.ConnectNetwork:input_type -> dockview.v1.NetworkConnectRequest
-	37, // 49: dockview.v1.NetworkService.DisconnectNetwork:input_type -> dockview.v1.NetworkDisconnectRequest
-	39, // 50: dockview.v1.HostCommandService.ExecuteHostCommand:input_type -> dockview.v1.HostCommandRequest
-	2,  // 51: dockview.v1.ImageService.ListImages:output_type -> dockview.v1.ImageListResponse
-	4,  // 52: dockview.v1.ImageService.InspectImage:output_type -> dockview.v1.ImageInspectResponse
-	6,  // 53: dockview.v1.ImageService.PullImage:output_type -> dockview.v1.ImagePullProgress
-	8,  // 54: dockview.v1.ImageService.TagImage:output_type -> dockview.v1.ImageTagResponse
-	10, // 55: dockview.v1.ImageService.RemoveImage:output_type -> dockview.v1.ImageRemoveResponse
-	12, // 56: dockview.v1.ImageService.PruneImages:output_type -> dockview.v1.ImagePruneResponse
-	16, // 57: dockview.v1.VolumeService.ListVolumes:output_type -> dockview.v1.VolumeListResponse
-	18, // 58: dockview.v1.VolumeService.InspectVolume:output_type -> dockview.v1.VolumeInspectResponse
-	20, // 59: dockview.v1.VolumeService.CreateVolume:output_type -> dockview.v1.VolumeCreateResponse
-	22, // 60: dockview.v1.VolumeService.RemoveVolume:output_type -> dockview.v1.VolumeRemoveResponse
-	24, // 61: dockview.v1.VolumeService.PruneVolumes:output_type -> dockview.v1.VolumePruneResponse
-	28, // 62: dockview.v1.NetworkService.ListNetworks:output_type -> dockview.v1.NetworkListResponse
-	30, // 63: dockview.v1.NetworkService.InspectNetwork:output_type -> dockview.v1.NetworkInspectResponse
-	32, // 64: dockview.v1.NetworkService.CreateNetwork:output_type -> dockview.v1.NetworkCreateResponse
-	34, // 65: dockview.v1.NetworkService.RemoveNetwork:output_type -> dockview.v1.NetworkRemoveResponse
-	36, // 66: dockview.v1.NetworkService.ConnectNetwork:output_type -> dockview.v1.NetworkConnectResponse
-	38, // 67: dockview.v1.NetworkService.DisconnectNetwork:output_type -> dockview.v1.NetworkDisconnectResponse
-	40, // 68: dockview.v1.HostCommandService.ExecuteHostCommand:output_type -> dockview.v1.HostCommandResponse
+var file_hako_v1_resources_proto_depIdxs = []int32{
+	41, // 0: hako.v1.ImageSummary.labels:type_name -> hako.v1.ImageSummary.LabelsEntry
+	45, // 1: hako.v1.ImageListRequest.meta:type_name -> hako.v1.RequestMeta
+	0,  // 2: hako.v1.ImageListResponse.images:type_name -> hako.v1.ImageSummary
+	45, // 3: hako.v1.ImageInspectRequest.meta:type_name -> hako.v1.RequestMeta
+	0,  // 4: hako.v1.ImageInspectResponse.image:type_name -> hako.v1.ImageSummary
+	45, // 5: hako.v1.ImagePullRequest.meta:type_name -> hako.v1.RequestMeta
+	46, // 6: hako.v1.ImagePullProgress.error:type_name -> hako.v1.AgentError
+	45, // 7: hako.v1.ImageTagRequest.meta:type_name -> hako.v1.RequestMeta
+	45, // 8: hako.v1.ImageRemoveRequest.meta:type_name -> hako.v1.RequestMeta
+	45, // 9: hako.v1.ImagePruneRequest.meta:type_name -> hako.v1.RequestMeta
+	13, // 10: hako.v1.VolumeSummary.in_use_by:type_name -> hako.v1.VolumeContainerRef
+	42, // 11: hako.v1.VolumeSummary.labels:type_name -> hako.v1.VolumeSummary.LabelsEntry
+	45, // 12: hako.v1.VolumeListRequest.meta:type_name -> hako.v1.RequestMeta
+	14, // 13: hako.v1.VolumeListResponse.volumes:type_name -> hako.v1.VolumeSummary
+	45, // 14: hako.v1.VolumeInspectRequest.meta:type_name -> hako.v1.RequestMeta
+	14, // 15: hako.v1.VolumeInspectResponse.volume:type_name -> hako.v1.VolumeSummary
+	45, // 16: hako.v1.VolumeCreateRequest.meta:type_name -> hako.v1.RequestMeta
+	43, // 17: hako.v1.VolumeCreateRequest.labels:type_name -> hako.v1.VolumeCreateRequest.LabelsEntry
+	14, // 18: hako.v1.VolumeCreateResponse.volume:type_name -> hako.v1.VolumeSummary
+	45, // 19: hako.v1.VolumeRemoveRequest.meta:type_name -> hako.v1.RequestMeta
+	45, // 20: hako.v1.VolumePruneRequest.meta:type_name -> hako.v1.RequestMeta
+	25, // 21: hako.v1.NetworkSummary.containers:type_name -> hako.v1.NetworkContainer
+	44, // 22: hako.v1.NetworkSummary.labels:type_name -> hako.v1.NetworkSummary.LabelsEntry
+	45, // 23: hako.v1.NetworkListRequest.meta:type_name -> hako.v1.RequestMeta
+	26, // 24: hako.v1.NetworkListResponse.networks:type_name -> hako.v1.NetworkSummary
+	45, // 25: hako.v1.NetworkInspectRequest.meta:type_name -> hako.v1.RequestMeta
+	26, // 26: hako.v1.NetworkInspectResponse.network:type_name -> hako.v1.NetworkSummary
+	45, // 27: hako.v1.NetworkCreateRequest.meta:type_name -> hako.v1.RequestMeta
+	26, // 28: hako.v1.NetworkCreateResponse.network:type_name -> hako.v1.NetworkSummary
+	45, // 29: hako.v1.NetworkRemoveRequest.meta:type_name -> hako.v1.RequestMeta
+	45, // 30: hako.v1.NetworkConnectRequest.meta:type_name -> hako.v1.RequestMeta
+	45, // 31: hako.v1.NetworkDisconnectRequest.meta:type_name -> hako.v1.RequestMeta
+	45, // 32: hako.v1.HostCommandRequest.meta:type_name -> hako.v1.RequestMeta
+	1,  // 33: hako.v1.ImageService.ListImages:input_type -> hako.v1.ImageListRequest
+	3,  // 34: hako.v1.ImageService.InspectImage:input_type -> hako.v1.ImageInspectRequest
+	5,  // 35: hako.v1.ImageService.PullImage:input_type -> hako.v1.ImagePullRequest
+	7,  // 36: hako.v1.ImageService.TagImage:input_type -> hako.v1.ImageTagRequest
+	9,  // 37: hako.v1.ImageService.RemoveImage:input_type -> hako.v1.ImageRemoveRequest
+	11, // 38: hako.v1.ImageService.PruneImages:input_type -> hako.v1.ImagePruneRequest
+	15, // 39: hako.v1.VolumeService.ListVolumes:input_type -> hako.v1.VolumeListRequest
+	17, // 40: hako.v1.VolumeService.InspectVolume:input_type -> hako.v1.VolumeInspectRequest
+	19, // 41: hako.v1.VolumeService.CreateVolume:input_type -> hako.v1.VolumeCreateRequest
+	21, // 42: hako.v1.VolumeService.RemoveVolume:input_type -> hako.v1.VolumeRemoveRequest
+	23, // 43: hako.v1.VolumeService.PruneVolumes:input_type -> hako.v1.VolumePruneRequest
+	27, // 44: hako.v1.NetworkService.ListNetworks:input_type -> hako.v1.NetworkListRequest
+	29, // 45: hako.v1.NetworkService.InspectNetwork:input_type -> hako.v1.NetworkInspectRequest
+	31, // 46: hako.v1.NetworkService.CreateNetwork:input_type -> hako.v1.NetworkCreateRequest
+	33, // 47: hako.v1.NetworkService.RemoveNetwork:input_type -> hako.v1.NetworkRemoveRequest
+	35, // 48: hako.v1.NetworkService.ConnectNetwork:input_type -> hako.v1.NetworkConnectRequest
+	37, // 49: hako.v1.NetworkService.DisconnectNetwork:input_type -> hako.v1.NetworkDisconnectRequest
+	39, // 50: hako.v1.HostCommandService.ExecuteHostCommand:input_type -> hako.v1.HostCommandRequest
+	2,  // 51: hako.v1.ImageService.ListImages:output_type -> hako.v1.ImageListResponse
+	4,  // 52: hako.v1.ImageService.InspectImage:output_type -> hako.v1.ImageInspectResponse
+	6,  // 53: hako.v1.ImageService.PullImage:output_type -> hako.v1.ImagePullProgress
+	8,  // 54: hako.v1.ImageService.TagImage:output_type -> hako.v1.ImageTagResponse
+	10, // 55: hako.v1.ImageService.RemoveImage:output_type -> hako.v1.ImageRemoveResponse
+	12, // 56: hako.v1.ImageService.PruneImages:output_type -> hako.v1.ImagePruneResponse
+	16, // 57: hako.v1.VolumeService.ListVolumes:output_type -> hako.v1.VolumeListResponse
+	18, // 58: hako.v1.VolumeService.InspectVolume:output_type -> hako.v1.VolumeInspectResponse
+	20, // 59: hako.v1.VolumeService.CreateVolume:output_type -> hako.v1.VolumeCreateResponse
+	22, // 60: hako.v1.VolumeService.RemoveVolume:output_type -> hako.v1.VolumeRemoveResponse
+	24, // 61: hako.v1.VolumeService.PruneVolumes:output_type -> hako.v1.VolumePruneResponse
+	28, // 62: hako.v1.NetworkService.ListNetworks:output_type -> hako.v1.NetworkListResponse
+	30, // 63: hako.v1.NetworkService.InspectNetwork:output_type -> hako.v1.NetworkInspectResponse
+	32, // 64: hako.v1.NetworkService.CreateNetwork:output_type -> hako.v1.NetworkCreateResponse
+	34, // 65: hako.v1.NetworkService.RemoveNetwork:output_type -> hako.v1.NetworkRemoveResponse
+	36, // 66: hako.v1.NetworkService.ConnectNetwork:output_type -> hako.v1.NetworkConnectResponse
+	38, // 67: hako.v1.NetworkService.DisconnectNetwork:output_type -> hako.v1.NetworkDisconnectResponse
+	40, // 68: hako.v1.HostCommandService.ExecuteHostCommand:output_type -> hako.v1.HostCommandResponse
 	51, // [51:69] is the sub-list for method output_type
 	33, // [33:51] is the sub-list for method input_type
 	33, // [33:33] is the sub-list for extension type_name
@@ -2680,27 +2680,27 @@ var file_dockview_v1_resources_proto_depIdxs = []int32{
 	0,  // [0:33] is the sub-list for field type_name
 }
 
-func init() { file_dockview_v1_resources_proto_init() }
-func file_dockview_v1_resources_proto_init() {
-	if File_dockview_v1_resources_proto != nil {
+func init() { file_hako_v1_resources_proto_init() }
+func file_hako_v1_resources_proto_init() {
+	if File_hako_v1_resources_proto != nil {
 		return
 	}
-	file_dockview_v1_common_proto_init()
+	file_hako_v1_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dockview_v1_resources_proto_rawDesc), len(file_dockview_v1_resources_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hako_v1_resources_proto_rawDesc), len(file_hako_v1_resources_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   4,
 		},
-		GoTypes:           file_dockview_v1_resources_proto_goTypes,
-		DependencyIndexes: file_dockview_v1_resources_proto_depIdxs,
-		MessageInfos:      file_dockview_v1_resources_proto_msgTypes,
+		GoTypes:           file_hako_v1_resources_proto_goTypes,
+		DependencyIndexes: file_hako_v1_resources_proto_depIdxs,
+		MessageInfos:      file_hako_v1_resources_proto_msgTypes,
 	}.Build()
-	File_dockview_v1_resources_proto = out.File
-	file_dockview_v1_resources_proto_goTypes = nil
-	file_dockview_v1_resources_proto_depIdxs = nil
+	File_hako_v1_resources_proto = out.File
+	file_hako_v1_resources_proto_goTypes = nil
+	file_hako_v1_resources_proto_depIdxs = nil
 }

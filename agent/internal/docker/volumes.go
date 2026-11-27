@@ -9,21 +9,21 @@ import (
 	"sort"
 	"strings"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 // ValidateVolumeName rejects empty or invalid Docker volume names.
 func ValidateVolumeName(name string) error {
 	if name == "" || len(name) > 255 {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "volume name must be 1..255 characters",
 		}
 	}
 	first := name[0]
 	if !((first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z') || (first >= '0' && first <= '9')) {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "volume name must start with an alphanumeric character",
 		}
 	}
@@ -35,14 +35,14 @@ func ValidateVolumeName(name string) error {
 			c == '_' || c == '-' || c == '.'
 		if !valid {
 			return &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "volume name contains invalid characters",
 			}
 		}
 	}
 	if strings.Contains(name, "..") {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "volume name must not contain '..'",
 		}
 	}
@@ -56,7 +56,7 @@ func validateVolumeDriver(driver string) (string, error) {
 	}
 	if len(d) > 128 || strings.Contains(d, "..") {
 		return "", &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "invalid volume driver",
 		}
 	}
@@ -68,7 +68,7 @@ func validateVolumeDriver(driver string) (string, error) {
 			c == '_' || c == '-' || c == '.' || c == ':' || c == '/'
 		if !valid {
 			return "", &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "volume driver contains invalid characters",
 			}
 		}
@@ -105,14 +105,14 @@ type dockerVolumePruneJSON struct {
 }
 
 // ListVolumes fetches Docker volumes and correlates active container mounts.
-func (c *Client) ListVolumes(ctx context.Context) ([]*dockviewv1.VolumeSummary, error) {
+func (c *Client) ListVolumes(ctx context.Context) ([]*hakov1.VolumeSummary, error) {
 	var raw dockerVolumeListJSON
 	if err := c.DoJSON(ctx, http.MethodGet, "/volumes", nil, &raw); err != nil {
 		return nil, err
 	}
 
 	refsByVolume := c.collectVolumeRefs(ctx)
-	out := make([]*dockviewv1.VolumeSummary, 0, len(raw.Volumes))
+	out := make([]*hakov1.VolumeSummary, 0, len(raw.Volumes))
 	for _, v := range raw.Volumes {
 		out = append(out, mapVolumeSummary(v, refsByVolume[v.Name]))
 	}
@@ -120,7 +120,7 @@ func (c *Client) ListVolumes(ctx context.Context) ([]*dockviewv1.VolumeSummary, 
 }
 
 // InspectVolume fetches a single Docker volume and its attached containers.
-func (c *Client) InspectVolume(ctx context.Context, name string) (*dockviewv1.VolumeSummary, error) {
+func (c *Client) InspectVolume(ctx context.Context, name string) (*hakov1.VolumeSummary, error) {
 	if err := ValidateVolumeName(name); err != nil {
 		return nil, err
 	}
@@ -134,7 +134,7 @@ func (c *Client) InspectVolume(ctx context.Context, name string) (*dockviewv1.Vo
 }
 
 // CreateVolume creates a named Docker volume.
-func (c *Client) CreateVolume(ctx context.Context, name, driver string, labels map[string]string) (*dockviewv1.VolumeSummary, error) {
+func (c *Client) CreateVolume(ctx context.Context, name, driver string, labels map[string]string) (*hakov1.VolumeSummary, error) {
 	if err := ValidateVolumeName(name); err != nil {
 		return nil, err
 	}
@@ -189,8 +189,8 @@ func (c *Client) PruneVolumes(ctx context.Context) ([]string, uint64, error) {
 	return raw.VolumesDeleted, reclaimed, nil
 }
 
-func (c *Client) collectVolumeRefs(ctx context.Context) map[string][]*dockviewv1.VolumeContainerRef {
-	out := make(map[string][]*dockviewv1.VolumeContainerRef)
+func (c *Client) collectVolumeRefs(ctx context.Context) map[string][]*hakov1.VolumeContainerRef {
+	out := make(map[string][]*hakov1.VolumeContainerRef)
 	refs, err := c.listContainerRefs(ctx)
 	if err != nil {
 		return out
@@ -204,7 +204,7 @@ func (c *Client) collectVolumeRefs(ctx context.Context) map[string][]*dockviewv1
 			if m.Type != "volume" || m.Name == "" {
 				continue
 			}
-			out[m.Name] = append(out[m.Name], &dockviewv1.VolumeContainerRef{
+			out[m.Name] = append(out[m.Name], &hakov1.VolumeContainerRef{
 				Id:          ctr.ID,
 				Name:        ctrName,
 				Destination: m.Destination,
@@ -220,7 +220,7 @@ func (c *Client) collectVolumeRefs(ctx context.Context) map[string][]*dockviewv1
 	return out
 }
 
-func mapVolumeSummary(v dockerVolumeJSON, refs []*dockviewv1.VolumeContainerRef) *dockviewv1.VolumeSummary {
+func mapVolumeSummary(v dockerVolumeJSON, refs []*hakov1.VolumeContainerRef) *hakov1.VolumeSummary {
 	var sizeBytes uint64
 	if v.UsageData != nil && v.UsageData.Size > 0 {
 		sizeBytes = uint64(v.UsageData.Size)
@@ -229,7 +229,7 @@ func mapVolumeSummary(v dockerVolumeJSON, refs []*dockviewv1.VolumeContainerRef)
 	if scope == "" {
 		scope = "local"
 	}
-	return &dockviewv1.VolumeSummary{
+	return &hakov1.VolumeSummary{
 		Name:            v.Name,
 		Driver:          v.Driver,
 		Mountpoint:      v.Mountpoint,

@@ -6,8 +6,8 @@ use crate::models::{
     MtlsEnrollConfig, PinnedCertificate, Server, ServerConfig, ServerInfo, SshHostEntry,
     SshServerConfig, TransportMode,
 };
-use crate::proto::dockview::v1::enrollment_service_client::EnrollmentServiceClient;
-use crate::proto::dockview::v1::{ClientRole, EnrollRequest};
+use crate::proto::hako::v1::enrollment_service_client::EnrollmentServiceClient;
+use crate::proto::hako::v1::{ClientRole, EnrollRequest};
 use crate::security::certificates::{generate_client_identity, normalize_fingerprint};
 use crate::security::credentials::StoredClientIdentity;
 use crate::ssh::config_parser::discover_ssh_hosts;
@@ -81,7 +81,7 @@ pub async fn server_enroll(
     let expected_fp = normalize_fingerprint(&config.expected_fingerprint)
         .map_err(|e| AppError::certificate_invalid(e.to_string()))?;
 
-    let client_id = generate_client_identity("dockview-desktop")
+    let client_id = generate_client_identity("hako-desktop")
         .map_err(|e| AppError::certificate_invalid(e.to_string()))?;
 
     let channel = connect_mtls_channel(
@@ -99,7 +99,7 @@ pub async fn server_enroll(
             token: config.token.trim().to_string(),
             client_cert_pem: client_id.cert_pem.as_bytes().to_vec(),
             client_name: if config.name.trim().is_empty() {
-                "dockview-desktop".to_string()
+                "hako-desktop".to_string()
             } else {
                 config.name.trim().to_string()
             },

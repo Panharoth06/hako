@@ -19,16 +19,33 @@ describe('SettingsView & CertificatesTab', () => {
     // General tab has styled Reka controls and ! InfoDisclosure buttons (Terminal Font Size moved to Appearance)
     expect(wrapper.text()).toContain('Metrics Refresh Interval');
     expect(wrapper.text()).toContain('Monitoring Timeline Window');
+    expect(wrapper.text()).toContain('Reconnect on Launch');
+    expect(wrapper.text()).toContain('Auto-Delete Events After');
+    expect(wrapper.text()).toContain('Auto-Delete Logs After');
     expect(wrapper.text()).not.toContain('Terminal Font Size');
-    expect(prefs.metricsTimelineMinutes).toBe(15);
+    expect(prefs.metricsTimelineMinutes).toBe(1);
+    expect(prefs.eventsRetentionDays).toBe(7);
+    expect(prefs.logsRetentionDays).toBe(7);
+    expect(prefs.reconnectOnStartup).toBe(true);
     expect(wrapper.find('select').exists()).toBe(false);
     expect(wrapper.find('button[aria-label="About metrics refresh interval"]').exists()).toBe(true);
     expect(wrapper.find('button[aria-label="About monitoring timeline window"]').exists()).toBe(
       true,
     );
 
-    await prefs.updatePreferences({ metricsTimelineMinutes: 30 });
+    const reconnectSwitch = wrapper.find('button[role="switch"][aria-label="Reconnect on launch"]');
+    await reconnectSwitch.trigger('click');
+    await flushPromises();
+    expect(prefs.reconnectOnStartup).toBe(false);
+
+    await prefs.updatePreferences({
+      metricsTimelineMinutes: 30,
+      eventsRetentionDays: 14,
+      logsRetentionDays: 3,
+    });
     expect(prefs.metricsTimelineMinutes).toBe(30);
+    expect(prefs.eventsRetentionDays).toBe(14);
+    expect(prefs.logsRetentionDays).toBe(3);
 
     // Switch to Appearance tab
     const appearanceTab = wrapper.findAll('[role="tab"]').find((t) => t.text() === 'Appearance');
@@ -119,6 +136,21 @@ describe('SettingsView & CertificatesTab', () => {
     expect(prefs.highContrast).toBe(true);
     expect(document.documentElement.dataset.contrast).toBe('high');
 
+    // Switch to Storage & Cache tab
+    const storageTab = wrapper.findAll('[role="tab"]').find((t) => t.text().includes('Storage'));
+    expect(storageTab).toBeDefined();
+    await storageTab!.trigger('mousedown', { button: 0 });
+    await storageTab!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Total App Storage');
+    expect(wrapper.text()).toContain('Stored Data Breakdown');
+    const clearCacheBtn = wrapper.findAll('button').find((b) => b.text().includes('Clear Cache'));
+    expect(clearCacheBtn).toBeDefined();
+    await clearCacheBtn!.trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('Cleared telemetry cache');
+
     // Switch to Security & Certificates tab
     const securityTab = wrapper.findAll('[role="tab"]').find((t) => t.text().includes('Security'));
     expect(securityTab).toBeDefined();
@@ -126,7 +158,7 @@ describe('SettingsView & CertificatesTab', () => {
     await securityTab!.trigger('click');
     await flushPromises();
 
-    expect(wrapper.text()).toContain('dockview-agent revoke');
+    expect(wrapper.text()).toContain('hako-agent revoke');
     expect(wrapper.text()).toContain(MOCK_DEFAULT_FINGERPRINT);
 
     // Switch to About tab
@@ -136,8 +168,8 @@ describe('SettingsView & CertificatesTab', () => {
     await aboutTab!.trigger('click');
     await flushPromises();
 
-    expect(wrapper.text()).toContain('dockview Desktop');
-    expect(wrapper.find('svg[aria-label="dockview mark"]').html()).toContain('fill="currentColor"');
+    expect(wrapper.text()).toContain('Hako Desktop');
+    expect(wrapper.find('svg[aria-label="Hako mark"]').html()).toContain('fill="currentColor"');
 
     wrapper.unmount();
   });

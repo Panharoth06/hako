@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 type dockerEventJSON struct {
@@ -28,7 +28,7 @@ type dockerEventJSON struct {
 var eventSeq atomic.Uint64
 
 // StreamEvents streams live Docker lifecycle events filtered to container, image, volume, and network.
-func (c *Client) StreamEvents(ctx context.Context, onEvent func(*dockviewv1.DockerEvent) error) error {
+func (c *Client) StreamEvents(ctx context.Context, onEvent func(*hakov1.DockerEvent) error) error {
 	q := url.Values{}
 	q.Set("filters", `{"type":["container","image","volume","network"]}`)
 
@@ -60,7 +60,7 @@ func (c *Client) StreamEvents(ctx context.Context, onEvent func(*dockviewv1.Dock
 						actorName = ev.Actor.ID
 					}
 					seq := eventSeq.Add(1)
-					protoEvent := &dockviewv1.DockerEvent{
+					protoEvent := &hakov1.DockerEvent{
 						Id:              fmt.Sprintf("%d-%s-%d", tsMs, ev.Type, seq),
 						Type:            ev.Type,
 						Action:          ev.Action,

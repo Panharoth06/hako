@@ -6,5 +6,6 @@ pub mod metrics;
 pub mod networks;
 pub mod servers;
 pub mod settings;
+pub mod storage;
 pub mod terminal;
 pub mod volumes;

@@ -2,9 +2,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v7.36.2
-// source: dockview/v1/system.proto
+// source: hako/v1/system.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	context "context"
@@ -19,11 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SystemService_GetAgentInfo_FullMethodName       = "/dockview.v1.SystemService/GetAgentInfo"
-	SystemService_HealthCheck_FullMethodName        = "/dockview.v1.SystemService/HealthCheck"
-	SystemService_GetHostMetrics_FullMethodName     = "/dockview.v1.SystemService/GetHostMetrics"
-	SystemService_StreamHostMetrics_FullMethodName  = "/dockview.v1.SystemService/StreamHostMetrics"
-	SystemService_StreamDockerEvents_FullMethodName = "/dockview.v1.SystemService/StreamDockerEvents"
+	SystemService_GetAgentInfo_FullMethodName       = "/hako.v1.SystemService/GetAgentInfo"
+	SystemService_HealthCheck_FullMethodName        = "/hako.v1.SystemService/HealthCheck"
+	SystemService_GetHostMetrics_FullMethodName     = "/hako.v1.SystemService/GetHostMetrics"
+	SystemService_StreamHostMetrics_FullMethodName  = "/hako.v1.SystemService/StreamHostMetrics"
+	SystemService_StreamDockerEvents_FullMethodName = "/hako.v1.SystemService/StreamDockerEvents"
 )
 
 // SystemServiceClient is the client API for SystemService service.
@@ -248,7 +248,7 @@ type SystemService_StreamDockerEventsServer = grpc.ServerStreamingServer[DockerE
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var SystemService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.SystemService",
+	ServiceName: "hako.v1.SystemService",
 	HandlerType: (*SystemServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -276,5 +276,5 @@ var SystemService_ServiceDesc = grpc.ServiceDesc{
 			ServerStreams: true,
 		},
 	},
-	Metadata: "dockview/v1/system.proto",
+	Metadata: "hako/v1/system.proto",
 }

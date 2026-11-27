@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/peer"
@@ -22,9 +22,9 @@ const (
 )
 
 // CreateEnrollmentToken mints a >=256-bit high-entropy single-use token and stores its hash.
-func CreateEnrollmentToken(store *Store, role dockviewv1.ClientRole, ttl time.Duration) (string, error) {
-	if role == dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED {
-		role = dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR
+func CreateEnrollmentToken(store *Store, role hakov1.ClientRole, ttl time.Duration) (string, error) {
+	if role == hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED {
+		role = hakov1.ClientRole_CLIENT_ROLE_OPERATOR
 	}
 	var raw [32]byte
 	if _, err := rand.Read(raw[:]); err != nil {
@@ -80,7 +80,7 @@ func (l *failLimiter) pruneLocked(key string, cutoff time.Time) []time.Time {
 
 // EnrollmentServer implements EnrollmentService RPCs with brute-force rate limiting.
 type EnrollmentServer struct {
-	dockviewv1.UnimplementedEnrollmentServiceServer
+	hakov1.UnimplementedEnrollmentServiceServer
 	store             *Store
 	serverFingerprint string
 	limiter           *failLimiter
@@ -95,7 +95,7 @@ func NewEnrollmentServer(store *Store, serverFingerprint string) *EnrollmentServ
 	}
 }
 
-func (e *EnrollmentServer) Enroll(ctx context.Context, req *dockviewv1.EnrollRequest) (*dockviewv1.EnrollResponse, error) {
+func (e *EnrollmentServer) Enroll(ctx context.Context, req *hakov1.EnrollRequest) (*hakov1.EnrollResponse, error) {
 	peerKey := peerIPFromContext(ctx)
 	now := time.Now().UTC()
 
@@ -137,7 +137,7 @@ func (e *EnrollmentServer) Enroll(ctx context.Context, req *dockviewv1.EnrollReq
 		return nil, status.Errorf(codes.Internal, "failed to persist enrolled client: %v", err)
 	}
 
-	return &dockviewv1.EnrollResponse{
+	return &hakov1.EnrollResponse{
 		ClientFingerprintSha256: clientFP,
 		ServerFingerprintSha256: e.serverFingerprint,
 		Role:                    role,

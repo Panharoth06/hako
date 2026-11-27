@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn generates_p256_identity_and_normalizes_fingerprints() {
-        let generated = generate_client_identity("dockview-desktop").expect("generate identity");
+        let generated = generate_client_identity("hako-desktop").expect("generate identity");
         assert!(generated.cert_pem.contains("BEGIN CERTIFICATE"));
         assert!(generated.key_pem.contains("BEGIN PRIVATE KEY"));
         assert_eq!(generated.fingerprint_sha256.len(), 64);

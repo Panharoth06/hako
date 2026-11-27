@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import {
   Check,
   ChevronsUpDown,
   KeyRound,
+  Layers,
   Plus,
   Search,
   Server as ServerIcon,
@@ -18,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { useConnectionStore } from '@/stores/connection';
 import { useServerStore } from '@/stores/server';
 
+const route = useRoute();
 const router = useRouter();
 const serverStore = useServerStore();
 const connectionStore = useConnectionStore();
@@ -30,6 +32,16 @@ const searchInputRef = ref<HTMLInputElement | null>(null);
 function toneForSeverity(severity: 'success' | 'warning' | 'danger' | 'neutral'): StatusTone {
   return severity;
 }
+
+const isOverviewRoute = computed(() => route.path === '/' || route.name === 'overview');
+const isAllServersActive = computed(
+  () =>
+    isOverviewRoute.value && serverStore.overviewScope === 'all' && serverStore.servers.length > 0,
+);
+
+const onlineServerCount = computed(
+  () => serverStore.servers.filter((srv) => connectionStore.isConnected(srv.id)).length,
+);
 
 const activeServer = computed(() => serverStore.selectedServer);
 const activeMeta = computed(() =>
@@ -48,6 +60,13 @@ const isSecurityAlert = computed(
     activeMeta.value?.state === 'CERTIFICATE_INVALID' || activeMeta.value?.state === 'UNAUTHORIZED',
 );
 
+const showAllServersOption = computed(() => {
+  if (serverStore.servers.length === 0) return false;
+  const q = query.value.trim().toLowerCase();
+  if (!q) return true;
+  return 'all servers fleet'.includes(q);
+});
+
 const filteredServers = computed(() => {
   const q = query.value.trim().toLowerCase();
   if (!q) return serverStore.servers;
@@ -59,11 +78,20 @@ const filteredServers = computed(() => {
   );
 });
 
+const totalOptionCount = computed(
+  () => (showAllServersOption.value ? 1 : 0) + filteredServers.value.length,
+);
+
 watch(open, async (isOpen) => {
   if (isOpen) {
     query.value = '';
-    const activeIdx = filteredServers.value.findIndex((s) => s.id === activeServer.value?.id);
-    highlightedIndex.value = activeIdx >= 0 ? activeIdx : 0;
+    if (isAllServersActive.value) {
+      highlightedIndex.value = 0;
+    } else {
+      const offset = showAllServersOption.value ? 1 : 0;
+      const activeIdx = filteredServers.value.findIndex((s) => s.id === activeServer.value?.id);
+      highlightedIndex.value = activeIdx >= 0 ? activeIdx + offset : 0;
+    }
     await nextTick();
     searchInputRef.value?.focus();
   }
@@ -73,8 +101,17 @@ watch(query, () => {
   highlightedIndex.value = 0;
 });
 
+function selectAllServers() {
+  serverStore.setOverviewScope('all');
+  open.value = false;
+  if (!isOverviewRoute.value) {
+    void router.push('/');
+  }
+}
+
 function selectServer(serverId: string) {
   serverStore.selectServer(serverId);
+  serverStore.setOverviewScope('single');
   open.value = false;
 }
 
@@ -84,7 +121,7 @@ function goToServers() {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  const count = filteredServers.value.length;
+  const count = totalOptionCount.value;
   if (count === 0) return;
   switch (event.key) {
     case 'ArrowDown':
@@ -104,9 +141,14 @@ function handleKeydown(event: KeyboardEvent) {
       highlightedIndex.value = count - 1;
       break;
     case 'Enter': {
-      const target = filteredServers.value[highlightedIndex.value];
+      event.preventDefault();
+      if (showAllServersOption.value && highlightedIndex.value === 0) {
+        selectAllServers();
+        return;
+      }
+      const serverIdx = highlightedIndex.value - (showAllServersOption.value ? 1 : 0);
+      const target = filteredServers.value[serverIdx];
       if (target) {
-        event.preventDefault();
         selectServer(target.id);
       }
       break;
@@ -127,33 +169,53 @@ function handleKeydown(event: KeyboardEvent) {
           aria-haspopup="listbox"
           class="inline-flex min-h-8.5 min-w-0 max-w-full items-center gap-2.5 rounded-control border border-border bg-surface px-2.5 py-1 text-left text-body text-fg hover:border-border-strong hover:bg-surface-muted/60 transition-colors cursor-pointer"
         >
-          <StatusDot
-            v-if="activeServer && activeMeta"
-            :tone="toneForSeverity(activeMeta.severity)"
-            :pulse="isPending"
-          />
-          <ServerIcon v-else class="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+          <template v-if="isAllServersActive">
+            <Layers class="h-3.5 w-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
+            <span class="truncate font-medium text-fg">All Servers</span>
+            <span
+              class="hidden items-center gap-1 rounded-badge border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-3xs text-fg-muted md:inline-flex"
+            >
+              {{ onlineServerCount }}/{{ serverStore.servers.length }} online
+            </span>
+          </template>
 
-          <span v-if="activeServer" class="truncate font-medium text-fg">
-            {{ activeServer.name }}
-          </span>
-          <span v-else class="truncate text-fg-muted">Select server</span>
+          <template v-else>
+            <StatusDot
+              v-if="activeServer && activeMeta"
+              :tone="toneForSeverity(activeMeta.severity)"
+              :pulse="isPending"
+            />
+            <ServerIcon v-else class="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
 
-          <span
-            v-if="activeServer"
-            class="hidden items-center gap-1 rounded-badge border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-3xs text-fg-muted md:inline-flex"
-          >
-            {{ activeServer.transportMode.toUpperCase() }}
-            <span class="text-fg-subtle" aria-hidden="true">·</span>
-            {{ activeServer.host }}
-          </span>
+            <span v-if="activeServer" class="truncate font-medium text-fg">
+              {{ activeServer.name }}
+            </span>
+            <span v-else class="truncate text-fg-muted">Select server</span>
+
+            <span
+              v-if="activeServer"
+              class="hidden items-center gap-1 rounded-badge border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-3xs text-fg-muted md:inline-flex"
+            >
+              {{ activeServer.transportMode.toUpperCase() }}
+              <span class="text-fg-subtle" aria-hidden="true">·</span>
+              {{ activeServer.host }}
+            </span>
+          </template>
 
           <ChevronsUpDown class="ml-0.5 h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
         </button>
       </PopoverTrigger>
 
       <div
-        v-if="activeMeta && activeServer"
+        v-if="isAllServersActive"
+        class="hidden shrink-0 items-center gap-1.5 sm:flex"
+        aria-live="polite"
+      >
+        <Badge :variant="onlineServerCount > 0 ? 'success' : 'secondary'"> Fleet </Badge>
+      </div>
+
+      <div
+        v-else-if="activeMeta && activeServer"
         class="hidden shrink-0 items-center gap-1.5 sm:flex"
         aria-live="polite"
       >
@@ -203,26 +265,67 @@ function handleKeydown(event: KeyboardEvent) {
           aria-label="Registered servers"
           class="max-h-64 overflow-y-auto p-1.5 dv-scroll"
         >
-          <p
-            v-if="filteredServers.length === 0"
-            class="px-2.5 py-5 text-center text-meta text-fg-muted"
-          >
+          <p v-if="totalOptionCount === 0" class="px-2.5 py-5 text-center text-meta text-fg-muted">
             No matching servers.
           </p>
+
+          <button
+            v-if="showAllServersOption"
+            type="button"
+            role="option"
+            :aria-selected="isAllServersActive"
+            :class="
+              cn(
+                'flex w-full items-center justify-between gap-2.5 rounded-control px-2.5 py-2 text-left transition-colors cursor-pointer',
+                highlightedIndex === 0 ? 'bg-surface-muted' : 'hover:bg-surface-muted/70',
+              )
+            "
+            @mouseenter="highlightedIndex = 0"
+            @click="selectAllServers"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <Layers class="h-3.5 w-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
+                <span class="truncate text-body font-medium text-fg">All Servers</span>
+              </div>
+              <p class="mt-0.5 truncate pl-5.5 text-2xs text-fg-subtle">
+                Fleet overview across {{ serverStore.servers.length }}
+                {{ serverStore.servers.length === 1 ? 'server' : 'servers' }}
+              </p>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-2">
+              <span
+                class="rounded-badge border border-border bg-surface px-1.5 py-0.5 font-mono text-3xs text-fg-muted"
+              >
+                {{ onlineServerCount }}/{{ serverStore.servers.length }}
+              </span>
+              <Check v-if="isAllServersActive" class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span v-else class="w-3.5" aria-hidden="true" />
+            </div>
+          </button>
+
+          <div
+            v-if="showAllServersOption && filteredServers.length > 0"
+            class="my-1 border-t border-border"
+            aria-hidden="true"
+          />
 
           <button
             v-for="(srv, idx) in filteredServers"
             :key="srv.id"
             type="button"
             role="option"
-            :aria-selected="activeServer?.id === srv.id"
+            :aria-selected="!isAllServersActive && activeServer?.id === srv.id"
             :class="
               cn(
                 'flex w-full items-center justify-between gap-2.5 rounded-control px-2.5 py-2 text-left transition-colors cursor-pointer',
-                highlightedIndex === idx ? 'bg-surface-muted' : 'hover:bg-surface-muted/70',
+                highlightedIndex === idx + (showAllServersOption ? 1 : 0)
+                  ? 'bg-surface-muted'
+                  : 'hover:bg-surface-muted/70',
               )
             "
-            @mouseenter="highlightedIndex = idx"
+            @mouseenter="highlightedIndex = idx + (showAllServersOption ? 1 : 0)"
             @click="selectServer(srv.id)"
           >
             <div class="min-w-0 flex-1">
@@ -250,7 +353,7 @@ function handleKeydown(event: KeyboardEvent) {
                 {{ srv.transportMode }}
               </span>
               <Check
-                v-if="activeServer?.id === srv.id"
+                v-if="!isAllServersActive && activeServer?.id === srv.id"
                 class="h-3.5 w-3.5 text-accent"
                 aria-hidden="true"
               />

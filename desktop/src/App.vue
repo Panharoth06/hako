@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, watch } from 'vue';
 import { RouterView } from 'vue-router';
+import { useContainerStatsMonitor } from '@/composables/useContainerStatsMonitor';
 import { usePlatformShortcuts } from '@/composables/usePlatformShortcuts';
 import { useServers } from '@/composables/useServers';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { getIpcClient, subscribeConnectionStatus } from '@/services/tauri/client';
+import {
+  getIpcClient,
+  subscribeConnectionStatus,
+  subscribeHealthStatus,
+} from '@/services/tauri/client';
 import { useConnectionStore } from '@/stores/connection';
 import { usePreferencesStore } from '@/stores/preferences';
 import { useServerStore } from '@/stores/server';
@@ -12,9 +17,12 @@ import { useServerStore } from '@/stores/server';
 const preferencesStore = usePreferencesStore();
 const connectionStore = useConnectionStore();
 const serverStore = useServerStore();
-const { loadServers } = useServers();
+const { loadServers, reconnectLastServers } = useServers();
 const { isCommandShortcut } = usePlatformShortcuts();
+useContainerStatsMonitor();
 let unlistenConnectionStatus: (() => void) | null = null;
+let unlistenHealthStatus: (() => void) | null = null;
+let readyForSelectionSync = false;
 
 function handleAppearanceShortcut(event: KeyboardEvent) {
   if (event.altKey) return;
@@ -45,9 +53,25 @@ onMounted(async () => {
         .catch(() => {});
     }
   });
+  unlistenHealthStatus = await subscribeHealthStatus((health) => {
+    connectionStore.setHealth(health.serverId, health);
+  });
   await preferencesStore.initPreferences();
-  await loadServers();
+  await loadServers({ restoreSelection: true });
+  readyForSelectionSync = true;
+  void reconnectLastServers();
 });
+
+watch(
+  () => serverStore.selectedServerId,
+  (nextId) => {
+    if (!readyForSelectionSync || !preferencesStore.initialized) return;
+    if ((nextId ?? null) === (preferencesStore.lastSelectedServerId ?? null)) return;
+    void preferencesStore
+      .updatePreferences({ lastSelectedServerId: nextId ?? null })
+      .catch(() => {});
+  },
+);
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleAppearanceShortcut);
@@ -55,11 +79,19 @@ onUnmounted(() => {
     unlistenConnectionStatus();
     unlistenConnectionStatus = null;
   }
+  if (unlistenHealthStatus) {
+    unlistenHealthStatus();
+    unlistenHealthStatus = null;
+  }
 });
 </script>
 
 <template>
   <AppLayout>
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <KeepAlive :include="['OverviewView', 'MonitoringView']">
+        <component :is="Component" />
+      </KeepAlive>
+    </RouterView>
   </AppLayout>
 </template>

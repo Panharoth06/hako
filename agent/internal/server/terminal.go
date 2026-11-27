@@ -1,16 +1,16 @@
 package server
 
 import (
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
-	"github.com/dockview/dockview/agent/internal/terminal"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/terminal"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 // TerminalServer implements TerminalService RPCs.
 type TerminalServer struct {
-	dockviewv1.UnimplementedTerminalServiceServer
+	hakov1.UnimplementedTerminalServiceServer
 	docker *docker.Client
 	cfg    terminal.SessionConfig
 }
@@ -23,7 +23,7 @@ func NewTerminalServer(dockerClient *docker.Client, cfg terminal.SessionConfig) 
 	}
 }
 
-func (s *TerminalServer) OpenTerminal(stream dockviewv1.TerminalService_OpenTerminalServer) error {
+func (s *TerminalServer) OpenTerminal(stream hakov1.TerminalService_OpenTerminalServer) error {
 	if s.docker == nil {
 		return status.Error(codes.Unavailable, "docker client not configured")
 	}

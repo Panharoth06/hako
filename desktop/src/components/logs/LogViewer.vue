@@ -27,6 +27,7 @@ import { formatTimeShort } from '@/utils/formatters';
 const props = defineProps<{
   serverId?: string | null;
   containerId?: string | null;
+  fillHeight?: boolean;
 }>();
 
 const preferencesStore = usePreferencesStore();
@@ -138,7 +139,10 @@ async function copyVisibleLogs() {
   }
 }
 
-watch(lineWrap, async () => {
+watch(lineWrap, async (wrapped) => {
+  if (wrapped && scrollParentRef.value) {
+    scrollParentRef.value.scrollLeft = 0;
+  }
   await nextTick();
   virtualizer.value.measure();
 });
@@ -171,7 +175,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div :class="['flex flex-col gap-3', props.fillHeight && 'min-h-0 flex-1']">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
         <Tabs v-model="streamFilter">
@@ -266,9 +270,14 @@ onUnmounted(() => {
 
     <ErrorBanner v-if="error" :error="error" @retry="start(props.serverId, props.containerId)" />
 
-    <div class="overflow-hidden rounded-card border border-border bg-console">
+    <div
+      :class="[
+        'flex flex-col overflow-hidden rounded-card border border-border bg-console',
+        props.fillHeight && 'min-h-0 flex-1',
+      ]"
+    >
       <div
-        class="flex items-center justify-between gap-3 border-b border-border/70 bg-console-muted px-3 py-1.5"
+        class="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-console-muted px-3 py-1.5"
       >
         <StatusDot
           :tone="statusMeta.tone"
@@ -324,9 +333,13 @@ onUnmounted(() => {
         role="log"
         aria-live="off"
         aria-label="Container logs"
-        class="h-115 overflow-y-auto dv-scroll p-2 font-mono text-xs"
+        :class="[
+          props.fillHeight ? 'min-h-0 flex-1' : 'h-115',
+          lineWrap ? 'overflow-x-hidden overflow-y-auto' : 'overflow-auto',
+          'dv-scroll p-2 font-mono text-xs',
+        ]"
       >
-        <div :style="{ height: `${totalSize}px`, position: 'relative', width: '100%' }">
+        <div :style="{ height: `${totalSize}px`, position: 'relative', minWidth: '100%' }">
           <div
             v-for="vRow in virtualRows"
             :key="vRow.index"
@@ -336,7 +349,8 @@ onUnmounted(() => {
               position: 'absolute',
               top: 0,
               left: 0,
-              width: '100%',
+              minWidth: '100%',
+              width: lineWrap ? '100%' : 'max-content',
               transform: `translateY(${vRow.start}px)`,
             }"
             class="flex items-start gap-2.5 px-2 py-0.5 leading-5 transition-colors hover:bg-surface-muted/50"
@@ -355,8 +369,8 @@ onUnmounted(() => {
               {{ filteredEntries[vRow.index]!.stream }}
             </span>
             <span
-              class="min-w-0 text-console-fg"
-              :class="lineWrap ? 'whitespace-pre-wrap break-all' : 'truncate whitespace-pre'"
+              class="text-console-fg"
+              :class="lineWrap ? 'min-w-0 flex-1 whitespace-pre-wrap break-all' : 'whitespace-pre'"
             >
               {{ filteredEntries[vRow.index]!.message }}
             </span>

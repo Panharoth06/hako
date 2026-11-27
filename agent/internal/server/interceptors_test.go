@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/audit"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
-	"github.com/dockview/dockview/agent/internal/security"
+	"github.com/hako/hako/agent/internal/audit"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/security"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -62,7 +62,7 @@ func TestEndToEndMTLSEnrollmentRBACAndRevocation(t *testing.T) {
 		t.Fatalf("EnsureServerCertificate: %v", err)
 	}
 	store := security.NewStore(dir)
-	token, err := security.CreateEnrollmentToken(store, dockviewv1.ClientRole_CLIENT_ROLE_VIEWER, 10*time.Minute)
+	token, err := security.CreateEnrollmentToken(store, hakov1.ClientRole_CLIENT_ROLE_VIEWER, 10*time.Minute)
 	if err != nil {
 		t.Fatalf("CreateEnrollmentToken: %v", err)
 	}
@@ -84,9 +84,9 @@ func TestEndToEndMTLSEnrollmentRBACAndRevocation(t *testing.T) {
 		grpc.UnaryInterceptor(UnaryAuthInterceptor(authCfg)),
 		grpc.StreamInterceptor(StreamAuthInterceptor(authCfg)),
 	)
-	dockviewv1.RegisterEnrollmentServiceServer(grpcSrv, security.NewEnrollmentServer(store, serverFP))
-	dockviewv1.RegisterSystemServiceServer(grpcSrv, NewSystemServer(nil, staticHostReader{}))
-	dockviewv1.RegisterContainerServiceServer(grpcSrv, NewContainerServer(nil, 10, nil))
+	hakov1.RegisterEnrollmentServiceServer(grpcSrv, security.NewEnrollmentServer(store, serverFP))
+	hakov1.RegisterSystemServiceServer(grpcSrv, NewSystemServer(nil, staticHostReader{}))
+	hakov1.RegisterContainerServiceServer(grpcSrv, NewContainerServer(nil, 10, nil))
 	go func() { _ = grpcSrv.Serve(lis) }()
 	defer grpcSrv.Stop()
 
@@ -114,17 +114,17 @@ func TestEndToEndMTLSEnrollmentRBACAndRevocation(t *testing.T) {
 	}
 	defer cc.Close()
 
-	sysClient := dockviewv1.NewSystemServiceClient(cc)
-	enrollClient := dockviewv1.NewEnrollmentServiceClient(cc)
-	containerClient := dockviewv1.NewContainerServiceClient(cc)
+	sysClient := hakov1.NewSystemServiceClient(cc)
+	enrollClient := hakov1.NewEnrollmentServiceClient(cc)
+	containerClient := hakov1.NewContainerServiceClient(cc)
 
 	// 1. Before enrollment, SystemService.HealthCheck must fail Unauthenticated.
-	if _, err := sysClient.HealthCheck(context.Background(), &dockviewv1.HealthCheckRequest{}); status.Code(err) != codes.Unauthenticated {
+	if _, err := sysClient.HealthCheck(context.Background(), &hakov1.HealthCheckRequest{}); status.Code(err) != codes.Unauthenticated {
 		t.Fatalf("expected Unauthenticated before enrollment, got %v", status.Code(err))
 	}
 
 	// 2. Enroll with one-time token succeeds.
-	enrollResp, err := enrollClient.Enroll(context.Background(), &dockviewv1.EnrollRequest{
+	enrollResp, err := enrollClient.Enroll(context.Background(), &hakov1.EnrollRequest{
 		Token:         token,
 		ClientCertPem: clientPEM,
 		ClientName:    "desktop-ui",
@@ -137,12 +137,12 @@ func TestEndToEndMTLSEnrollmentRBACAndRevocation(t *testing.T) {
 	}
 
 	// 3. Enrolled viewer can call HealthCheck, but is denied ContainerAction.
-	if resp, err := sysClient.HealthCheck(context.Background(), &dockviewv1.HealthCheckRequest{}); err != nil || !resp.GetAgentReachable() {
+	if resp, err := sysClient.HealthCheck(context.Background(), &hakov1.HealthCheckRequest{}); err != nil || !resp.GetAgentReachable() {
 		t.Fatalf("HealthCheck after enroll failed: resp=%+v err=%v", resp, err)
 	}
-	if _, err := containerClient.ContainerAction(context.Background(), &dockviewv1.ContainerActionRequest{
+	if _, err := containerClient.ContainerAction(context.Background(), &hakov1.ContainerActionRequest{
 		ContainerId: "c1",
-		Action:      dockviewv1.ContainerActionType_CONTAINER_START,
+		Action:      hakov1.ContainerActionType_CONTAINER_START,
 	}); status.Code(err) != codes.PermissionDenied {
 		t.Fatalf("expected PermissionDenied for viewer ContainerAction, got %v", status.Code(err))
 	}
@@ -151,7 +151,7 @@ func TestEndToEndMTLSEnrollmentRBACAndRevocation(t *testing.T) {
 	if ok, err := store.RevokeClient(clientFP); err != nil || !ok {
 		t.Fatalf("RevokeClient failed: ok=%v err=%v", ok, err)
 	}
-	if _, err := sysClient.HealthCheck(context.Background(), &dockviewv1.HealthCheckRequest{}); status.Code(err) != codes.Unauthenticated {
+	if _, err := sysClient.HealthCheck(context.Background(), &hakov1.HealthCheckRequest{}); status.Code(err) != codes.Unauthenticated {
 		t.Fatalf("expected Unauthenticated after revoke, got %v", status.Code(err))
 	}
 }

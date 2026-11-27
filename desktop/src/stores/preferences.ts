@@ -5,16 +5,20 @@ import type {
   AccentPreference,
   DensityPreference,
   MonitoringTimelineMinutes,
+  RetentionDays,
   TerminalThemePreference,
   ThemePreference,
   UserPreferences,
 } from '@/types/ipc';
 
-const THEME_STORAGE_KEY = 'dockview:theme';
-const APPEARANCE_STORAGE_KEY = 'dockview:appearance';
+const THEME_STORAGE_KEY = 'hako:theme';
+const APPEARANCE_STORAGE_KEY = 'hako:appearance';
 
-export const DEFAULT_METRICS_TIMELINE_MINUTES: MonitoringTimelineMinutes = 15;
-export const MONITORING_TIMELINE_OPTIONS: readonly MonitoringTimelineMinutes[] = [5, 15, 30, 60];
+export const DEFAULT_METRICS_TIMELINE_MINUTES: MonitoringTimelineMinutes = 1;
+export const MONITORING_TIMELINE_OPTIONS: readonly MonitoringTimelineMinutes[] = [1, 5, 15, 30, 60];
+
+export const DEFAULT_RETENTION_DAYS: RetentionDays = 7;
+export const RETENTION_DAY_OPTIONS: readonly RetentionDays[] = [1, 3, 7, 14, 30];
 
 export const UI_FONT_SCALE_STEPS = [85, 92, 100, 108, 115, 125] as const;
 export type UiFontScaleStep = (typeof UI_FONT_SCALE_STEPS)[number];
@@ -55,10 +59,17 @@ export const TERMINAL_THEME_OPTIONS: ReadonlyArray<{
 ];
 
 export function normalizeTimelineMinutes(value: unknown): MonitoringTimelineMinutes {
-  if (value === 5 || value === 15 || value === 30 || value === 60) {
+  if (value === 1 || value === 5 || value === 15 || value === 30 || value === 60) {
     return value;
   }
   return DEFAULT_METRICS_TIMELINE_MINUTES;
+}
+
+export function normalizeRetentionDays(value: unknown): RetentionDays {
+  if (value === 1 || value === 3 || value === 7 || value === 14 || value === 30) {
+    return value;
+  }
+  return DEFAULT_RETENTION_DAYS;
 }
 
 export function normalizeAccent(value: unknown): AccentPreference {
@@ -135,6 +146,12 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const metricsTimelineMinutes = ref<MonitoringTimelineMinutes>(DEFAULT_METRICS_TIMELINE_MINUTES);
   const logTailCap = ref<number>(2000);
   const terminalFontSize = ref<number>(DEFAULT_TERMINAL_FONT_SIZE);
+  const reconnectOnStartup = ref<boolean>(true);
+  const backgroundContainerStats = ref<boolean>(true);
+  const lastSelectedServerId = ref<string | null>(null);
+  const lastConnectedServerIds = ref<string[]>([]);
+  const eventsRetentionDays = ref<RetentionDays>(DEFAULT_RETENTION_DAYS);
+  const logsRetentionDays = ref<RetentionDays>(DEFAULT_RETENTION_DAYS);
   const initialized = ref(false);
 
   let mediaListenerAttached = false;
@@ -284,6 +301,24 @@ export const usePreferencesStore = defineStore('preferences', () => {
       }
       logTailCap.value = prefs.logTailCap;
       terminalFontSize.value = normalizeTerminalFontSize(prefs.terminalFontSize);
+      if (typeof prefs.reconnectOnStartup === 'boolean') {
+        reconnectOnStartup.value = prefs.reconnectOnStartup;
+      }
+      if (typeof prefs.backgroundContainerStats === 'boolean') {
+        backgroundContainerStats.value = prefs.backgroundContainerStats;
+      }
+      if (prefs.lastSelectedServerId !== undefined) {
+        lastSelectedServerId.value = prefs.lastSelectedServerId || null;
+      }
+      if (Array.isArray(prefs.lastConnectedServerIds)) {
+        lastConnectedServerIds.value = [...new Set(prefs.lastConnectedServerIds.filter(Boolean))];
+      }
+      if (typeof prefs.eventsRetentionDays === 'number') {
+        eventsRetentionDays.value = normalizeRetentionDays(prefs.eventsRetentionDays);
+      }
+      if (typeof prefs.logsRetentionDays === 'number') {
+        logsRetentionDays.value = normalizeRetentionDays(prefs.logsRetentionDays);
+      }
     } catch {
       // Keep defaults if IPC fails during bootstrap
     }
@@ -337,6 +372,37 @@ export const usePreferencesStore = defineStore('preferences', () => {
       terminalFontSize.value = normalized;
       nextPartial = { ...nextPartial, terminalFontSize: normalized };
     }
+    if (partial.reconnectOnStartup !== undefined) {
+      reconnectOnStartup.value = Boolean(partial.reconnectOnStartup);
+      nextPartial = { ...nextPartial, reconnectOnStartup: reconnectOnStartup.value };
+    }
+    if (partial.backgroundContainerStats !== undefined) {
+      backgroundContainerStats.value = Boolean(partial.backgroundContainerStats);
+      nextPartial = {
+        ...nextPartial,
+        backgroundContainerStats: backgroundContainerStats.value,
+      };
+    }
+    if (partial.lastSelectedServerId !== undefined) {
+      const nextSelected = partial.lastSelectedServerId || null;
+      lastSelectedServerId.value = nextSelected;
+      nextPartial = { ...nextPartial, lastSelectedServerId: nextSelected ?? '' };
+    }
+    if (partial.lastConnectedServerIds !== undefined) {
+      const deduped = [...new Set(partial.lastConnectedServerIds.filter(Boolean))];
+      lastConnectedServerIds.value = deduped;
+      nextPartial = { ...nextPartial, lastConnectedServerIds: deduped };
+    }
+    if (partial.eventsRetentionDays !== undefined) {
+      const normalized = normalizeRetentionDays(partial.eventsRetentionDays);
+      eventsRetentionDays.value = normalized;
+      nextPartial = { ...nextPartial, eventsRetentionDays: normalized };
+    }
+    if (partial.logsRetentionDays !== undefined) {
+      const normalized = normalizeRetentionDays(partial.logsRetentionDays);
+      logsRetentionDays.value = normalized;
+      nextPartial = { ...nextPartial, logsRetentionDays: normalized };
+    }
     applyThemeToDom();
     await getIpcClient().preferencesSet(nextPartial);
   }
@@ -375,6 +441,12 @@ export const usePreferencesStore = defineStore('preferences', () => {
     metricsTimelineMinutes,
     logTailCap,
     terminalFontSize,
+    reconnectOnStartup,
+    backgroundContainerStats,
+    lastSelectedServerId,
+    lastConnectedServerIds,
+    eventsRetentionDays,
+    logsRetentionDays,
     initialized,
     initPreferences,
     updatePreferences,

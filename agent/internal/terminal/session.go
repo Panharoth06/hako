@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 var termBufPool = sync.Pool{
@@ -43,8 +43,8 @@ func NewSession(client *docker.Client, cfg SessionConfig) *Session {
 // StreamTransport abstracts the bidirectional gRPC terminal stream for testability.
 type StreamTransport interface {
 	Context() context.Context
-	Recv() (*dockviewv1.TerminalClientMessage, error)
-	Send(*dockviewv1.TerminalServerMessage) error
+	Recv() (*hakov1.TerminalClientMessage, error)
+	Send(*hakov1.TerminalServerMessage) error
 }
 
 // Run executes an interactive terminal session lifecycle.
@@ -55,10 +55,10 @@ func (s *Session) Run(stream StreamTransport) error {
 	}
 	openReq := first.GetOpen()
 	if openReq == nil {
-		_ = stream.Send(&dockviewv1.TerminalServerMessage{
-			Payload: &dockviewv1.TerminalServerMessage_Error{
-				Error: &dockviewv1.TerminalError{
-					Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+		_ = stream.Send(&hakov1.TerminalServerMessage{
+			Payload: &hakov1.TerminalServerMessage_Error{
+				Error: &hakov1.TerminalError{
+					Code:    hakov1.ErrorCode_INVALID_REQUEST,
 					Message: "first terminal message must be TerminalOpenRequest",
 				},
 			},
@@ -72,9 +72,9 @@ func (s *Session) Run(stream StreamTransport) error {
 	execID, err := CreateExec(ctx, s.client, openReq.GetContainerId(), openReq.GetCommand(), openReq.GetUser(), openReq.GetCols(), openReq.GetRows())
 	if err != nil {
 		classified := docker.ClassifyError(err)
-		_ = stream.Send(&dockviewv1.TerminalServerMessage{
-			Payload: &dockviewv1.TerminalServerMessage_Error{
-				Error: &dockviewv1.TerminalError{
+		_ = stream.Send(&hakov1.TerminalServerMessage{
+			Payload: &hakov1.TerminalServerMessage_Error{
+				Error: &hakov1.TerminalError{
 					Code:    classified.Code,
 					Message: classified.Message,
 				},
@@ -86,9 +86,9 @@ func (s *Session) Run(stream StreamTransport) error {
 	conn, br, err := AttachExec(ctx, s.client, execID)
 	if err != nil {
 		classified := docker.ClassifyError(err)
-		_ = stream.Send(&dockviewv1.TerminalServerMessage{
-			Payload: &dockviewv1.TerminalServerMessage_Error{
-				Error: &dockviewv1.TerminalError{
+		_ = stream.Send(&hakov1.TerminalServerMessage{
+			Payload: &hakov1.TerminalServerMessage_Error{
+				Error: &hakov1.TerminalError{
 					Code:    classified.Code,
 					Message: classified.Message,
 				},
@@ -99,7 +99,7 @@ func (s *Session) Run(stream StreamTransport) error {
 	defer func() { _ = conn.Close() }()
 
 	var sendMu sync.Mutex
-	safeSend := func(msg *dockviewv1.TerminalServerMessage) error {
+	safeSend := func(msg *hakov1.TerminalServerMessage) error {
 		sendMu.Lock()
 		defer sendMu.Unlock()
 		return stream.Send(msg)
@@ -129,8 +129,8 @@ func (s *Session) Run(stream StreamTransport) error {
 				resetIdle()
 				chunk := make([]byte, n)
 				copy(chunk, buf[:n])
-				if sErr := safeSend(&dockviewv1.TerminalServerMessage{
-					Payload: &dockviewv1.TerminalServerMessage_Output{Output: chunk},
+				if sErr := safeSend(&hakov1.TerminalServerMessage{
+					Payload: &hakov1.TerminalServerMessage_Output{Output: chunk},
 				}); sErr != nil {
 					outputDone <- sErr
 					return
@@ -157,16 +157,16 @@ func (s *Session) Run(stream StreamTransport) error {
 			}
 			resetIdle()
 			switch payload := msg.Payload.(type) {
-			case *dockviewv1.TerminalClientMessage_Input:
+			case *hakov1.TerminalClientMessage_Input:
 				if len(payload.Input.GetData()) > 0 {
 					if _, wErr := conn.Write(payload.Input.GetData()); wErr != nil {
 						inputDone <- wErr
 						return
 					}
 				}
-			case *dockviewv1.TerminalClientMessage_Resize:
+			case *hakov1.TerminalClientMessage_Resize:
 				_ = ResizeExec(ctx, s.client, execID, payload.Resize.GetCols(), payload.Resize.GetRows())
-			case *dockviewv1.TerminalClientMessage_Close:
+			case *hakov1.TerminalClientMessage_Close:
 				inputDone <- io.EOF
 				return
 			}
@@ -179,10 +179,10 @@ func (s *Session) Run(stream StreamTransport) error {
 		<-outputDone
 		return nil
 	case <-idleTimer.C:
-		_ = safeSend(&dockviewv1.TerminalServerMessage{
-			Payload: &dockviewv1.TerminalServerMessage_Error{
-				Error: &dockviewv1.TerminalError{
-					Code:    dockviewv1.ErrorCode_OPERATION_TIMEOUT,
+		_ = safeSend(&hakov1.TerminalServerMessage{
+			Payload: &hakov1.TerminalServerMessage_Error{
+				Error: &hakov1.TerminalError{
+					Code:    hakov1.ErrorCode_OPERATION_TIMEOUT,
 					Message: "terminal session timed out due to inactivity",
 				},
 			},
@@ -193,8 +193,8 @@ func (s *Session) Run(stream StreamTransport) error {
 	case <-inputDone:
 		_ = conn.Close()
 		<-outputDone
-		_ = safeSend(&dockviewv1.TerminalServerMessage{
-			Payload: &dockviewv1.TerminalServerMessage_Closed{Closed: &dockviewv1.TerminalClose{}},
+		_ = safeSend(&hakov1.TerminalServerMessage{
+			Payload: &hakov1.TerminalServerMessage_Closed{Closed: &hakov1.TerminalClose{}},
 		})
 		return nil
 	case <-outputDone:
@@ -202,14 +202,14 @@ func (s *Session) Run(stream StreamTransport) error {
 		exitCode, exited, iErr := InspectExecExitCode(inspectCtx, s.client, execID)
 		inspectCancel()
 		if iErr == nil && exited {
-			_ = safeSend(&dockviewv1.TerminalServerMessage{
-				Payload: &dockviewv1.TerminalServerMessage_Exit{
-					Exit: &dockviewv1.TerminalExit{ExitCode: exitCode},
+			_ = safeSend(&hakov1.TerminalServerMessage{
+				Payload: &hakov1.TerminalServerMessage_Exit{
+					Exit: &hakov1.TerminalExit{ExitCode: exitCode},
 				},
 			})
 		}
-		_ = safeSend(&dockviewv1.TerminalServerMessage{
-			Payload: &dockviewv1.TerminalServerMessage_Closed{Closed: &dockviewv1.TerminalClose{}},
+		_ = safeSend(&hakov1.TerminalServerMessage{
+			Payload: &hakov1.TerminalServerMessage_Closed{Closed: &hakov1.TerminalClose{}},
 		})
 		return nil
 	}

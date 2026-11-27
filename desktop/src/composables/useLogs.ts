@@ -38,12 +38,27 @@ export function useLogs(maxLinesGetter: () => number = () => 2000) {
     });
   });
 
+  function mergeEntries(incoming: ContainerLogEntry[], current: ContainerLogEntry[], cap: number) {
+    const seen = new Set<string>();
+    const merged: ContainerLogEntry[] = [];
+    for (const item of [...incoming, ...current]) {
+      const key = `${item.timestamp}\0${item.stream}\0${item.message}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+    if (merged.length > cap) {
+      return merged.slice(merged.length - cap);
+    }
+    return merged;
+  }
+
   function appendBatch(batch: ContainerLogBatch) {
     hasReceivedInitial.value = true;
     connecting.value = false;
     if (paused.value) return;
     const cap = Math.max(50, maxLinesGetter());
-    const combined = [...entries.value, ...batch.entries];
+    const combined = mergeEntries(entries.value, batch.entries, Number.MAX_SAFE_INTEGER);
     let localEvicted = 0;
     if (combined.length > cap) {
       localEvicted = combined.length - cap;
@@ -95,12 +110,22 @@ export function useLogs(maxLinesGetter: () => number = () => 2000) {
     connecting.value = true;
 
     const gen = ++requestGen;
+    const cap = Math.max(50, maxLinesGetter());
+    void getIpcClient()
+      .logsHistory(serverId, containerId, cap)
+      .then((persisted) => {
+        if (disposed || gen !== requestGen || persisted.length === 0) return;
+        entries.value = mergeEntries(persisted, entries.value, cap);
+      })
+      .catch(() => {
+        // Ignore persisted log history hydration errors
+      });
+
     const channel = new IpcChannel<ContainerLogBatch>();
     currentChannel = channel;
     channel.onmessage = appendBatch;
 
     try {
-      const cap = Math.max(50, maxLinesGetter());
       const sid = await getIpcClient().logsStart(
         {
           serverId,

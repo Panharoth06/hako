@@ -1,10 +1,10 @@
 use crate::core::state::AppState;
 use crate::models::error::new_request_meta;
 use crate::models::{AppError, AppResult, TerminalConfig, TerminalDimensions, TerminalStreamEvent};
-use crate::proto::dockview::v1::terminal_client_message::Payload as ClientPayload;
-use crate::proto::dockview::v1::terminal_server_message::Payload as ServerPayload;
-use crate::proto::dockview::v1::terminal_service_client::TerminalServiceClient;
-use crate::proto::dockview::v1::{TerminalClientMessage, TerminalOpenRequest};
+use crate::proto::hako::v1::terminal_client_message::Payload as ClientPayload;
+use crate::proto::hako::v1::terminal_server_message::Payload as ServerPayload;
+use crate::proto::hako::v1::terminal_service_client::TerminalServiceClient;
+use crate::proto::hako::v1::{TerminalClientMessage, TerminalOpenRequest};
 use std::time::Duration;
 use tauri::ipc::Channel;
 use tauri::State;

@@ -2,8 +2,8 @@ use crate::core::state::AppState;
 use crate::grpc::client::map_network_summary;
 use crate::models::error::new_request_meta;
 use crate::models::{AppError, AppResult, DockerNetwork, NetworkCreateConfig};
-use crate::proto::dockview::v1::network_service_client::NetworkServiceClient;
-use crate::proto::dockview::v1::{
+use crate::proto::hako::v1::network_service_client::NetworkServiceClient;
+use crate::proto::hako::v1::{
     NetworkConnectRequest, NetworkCreateRequest, NetworkDisconnectRequest, NetworkInspectRequest,
     NetworkListRequest, NetworkRemoveRequest,
 };

@@ -42,6 +42,7 @@ const {
   images,
   filteredImages,
   loading,
+  refreshing,
   error,
   announcement,
   searchQuery,
@@ -237,10 +238,10 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
             <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
             Prune
           </Button>
-          <Button variant="outline" size="sm" :disabled="loading" @click="syncImages">
+          <Button variant="outline" size="sm" :disabled="refreshing" @click="syncImages">
             <RefreshCw
               class="h-3.5 w-3.5"
-              :class="{ 'animate-spin': loading }"
+              :class="{ 'animate-spin': refreshing }"
               aria-hidden="true"
             />
             Refresh

@@ -27,13 +27,13 @@ export interface ChartThemePalette {
 export function getChartThemePalette(mode: 'light' | 'dark'): ChartThemePalette {
   const isDark = mode === 'dark';
   return {
-    text: readCssToken('--dv-fg-subtle', '#737373'),
-    axis: readCssToken('--dv-fg-muted', isDark ? '#a3a3a3' : '#525252'),
-    grid: readCssToken('--dv-border', isDark ? '#262626' : '#e5e5e5'),
-    tooltipBg: readCssToken('--dv-bg-surface-elevated', isDark ? '#121212' : '#ffffff'),
-    tooltipBorder: readCssToken('--dv-border', isDark ? '#262626' : '#e5e5e5'),
-    tooltipText: readCssToken('--dv-fg-primary', isDark ? '#ffffff' : '#000000'),
-    accent: readCssToken('--dv-accent', isDark ? '#ffffff' : '#000000'),
+    text: readCssToken('--dv-fg-subtle', isDark ? '#768091' : '#737373'),
+    axis: readCssToken('--dv-fg-muted', isDark ? '#a1aab8' : '#525252'),
+    grid: readCssToken('--dv-border', isDark ? '#2e343d' : '#e5e5e5'),
+    tooltipBg: readCssToken('--dv-bg-surface-elevated', isDark ? '#22272e' : '#ffffff'),
+    tooltipBorder: readCssToken('--dv-border', isDark ? '#2e343d' : '#e5e5e5'),
+    tooltipText: readCssToken('--dv-fg-primary', isDark ? '#f3f5f8' : '#000000'),
+    accent: readCssToken('--dv-accent', isDark ? '#f3f5f8' : '#000000'),
     success: readCssToken('--dv-success', isDark ? '#4ade80' : '#15803d'),
     info: readCssToken('--dv-info', isDark ? '#e5e5e5' : '#262626'),
     warning: readCssToken('--dv-warning', isDark ? '#fbbf24' : '#b45309'),
@@ -173,16 +173,16 @@ export function getXtermThemePalette(
   }
 
   const isDark = mode === 'dark';
-  const background = readCssToken('--dv-bg-console', isDark ? '#0b0b0b' : '#fafafa');
-  const foreground = readCssToken('--dv-console-fg', isDark ? '#ffffff' : '#000000');
+  const background = readCssToken('--dv-bg-console', isDark ? '#16191e' : '#fafafa');
+  const foreground = readCssToken('--dv-console-fg', isDark ? '#f3f5f8' : '#000000');
 
   return {
     background,
     foreground,
-    cursor: readCssToken('--dv-focus-ring', isDark ? '#ffffff' : '#000000'),
+    cursor: readCssToken('--dv-focus-ring', isDark ? '#f3f5f8' : '#000000'),
     cursorAccent: background,
-    selectionBackground: readCssToken('--dv-accent-soft', isDark ? '#262626' : '#efefef'),
-    black: readCssToken('--dv-bg-surface-muted', isDark ? '#171717' : '#000000'),
+    selectionBackground: readCssToken('--dv-accent-soft', isDark ? '#2a303a' : '#efefef'),
+    black: readCssToken('--dv-bg-surface-muted', isDark ? '#252a31' : '#000000'),
     red: readCssToken('--dv-danger', isDark ? '#f87171' : '#b91c1c'),
     green: readCssToken('--dv-success', isDark ? '#4ade80' : '#15803d'),
     yellow: readCssToken('--dv-warning', isDark ? '#fbbf24' : '#b45309'),

@@ -3,7 +3,7 @@ package security
 import (
 	"context"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 type principalCtxKey struct{}
@@ -13,7 +13,7 @@ type Principal struct {
 	Mode              string
 	ClientFingerprint string
 	ClientName        string
-	Role              dockviewv1.ClientRole
+	Role              hakov1.ClientRole
 }
 
 // WithPrincipal attaches Principal to ctx.
@@ -27,15 +27,15 @@ func PrincipalFromContext(ctx context.Context) (Principal, bool) {
 	return p, ok
 }
 
-func roleLevel(r dockviewv1.ClientRole) int {
+func roleLevel(r hakov1.ClientRole) int {
 	switch r {
-	case dockviewv1.ClientRole_CLIENT_ROLE_VIEWER:
+	case hakov1.ClientRole_CLIENT_ROLE_VIEWER:
 		return 1
-	case dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR:
+	case hakov1.ClientRole_CLIENT_ROLE_OPERATOR:
 		return 2
-	case dockviewv1.ClientRole_CLIENT_ROLE_ADMIN:
+	case hakov1.ClientRole_CLIENT_ROLE_ADMIN:
 		return 3
-	case dockviewv1.ClientRole_CLIENT_ROLE_HOST_ADMIN:
+	case hakov1.ClientRole_CLIENT_ROLE_HOST_ADMIN:
 		return 4
 	default:
 		return 0
@@ -43,56 +43,56 @@ func roleLevel(r dockviewv1.ClientRole) int {
 }
 
 // RequiredRoleForMethod returns the minimum ClientRole required for a gRPC full method path.
-func RequiredRoleForMethod(fullMethod string) dockviewv1.ClientRole {
+func RequiredRoleForMethod(fullMethod string) hakov1.ClientRole {
 	switch fullMethod {
-	case "/dockview.v1.EnrollmentService/Enroll":
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED
-	case "/dockview.v1.SystemService/GetAgentInfo",
-		"/dockview.v1.SystemService/HealthCheck",
-		"/dockview.v1.SystemService/GetHostMetrics",
-		"/dockview.v1.SystemService/StreamHostMetrics",
-		"/dockview.v1.SystemService/StreamDockerEvents",
-		"/dockview.v1.ContainerService/ListContainers",
-		"/dockview.v1.ContainerService/InspectContainer",
-		"/dockview.v1.ContainerService/StreamContainerStats",
-		"/dockview.v1.ContainerService/StreamContainerLogs",
-		"/dockview.v1.ImageService/ListImages",
-		"/dockview.v1.ImageService/InspectImage",
-		"/dockview.v1.VolumeService/ListVolumes",
-		"/dockview.v1.VolumeService/InspectVolume",
-		"/dockview.v1.NetworkService/ListNetworks",
-		"/dockview.v1.NetworkService/InspectNetwork":
-		return dockviewv1.ClientRole_CLIENT_ROLE_VIEWER
-	case "/dockview.v1.ContainerService/ContainerAction":
+	case "/hako.v1.EnrollmentService/Enroll":
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED
+	case "/hako.v1.SystemService/GetAgentInfo",
+		"/hako.v1.SystemService/HealthCheck",
+		"/hako.v1.SystemService/GetHostMetrics",
+		"/hako.v1.SystemService/StreamHostMetrics",
+		"/hako.v1.SystemService/StreamDockerEvents",
+		"/hako.v1.ContainerService/ListContainers",
+		"/hako.v1.ContainerService/InspectContainer",
+		"/hako.v1.ContainerService/StreamContainerStats",
+		"/hako.v1.ContainerService/StreamContainerLogs",
+		"/hako.v1.ImageService/ListImages",
+		"/hako.v1.ImageService/InspectImage",
+		"/hako.v1.VolumeService/ListVolumes",
+		"/hako.v1.VolumeService/InspectVolume",
+		"/hako.v1.NetworkService/ListNetworks",
+		"/hako.v1.NetworkService/InspectNetwork":
+		return hakov1.ClientRole_CLIENT_ROLE_VIEWER
+	case "/hako.v1.ContainerService/ContainerAction":
 		// Start/stop/restart/pause/unpause require operator; remove escalates to admin in AuthorizeContainerAction.
-		return dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR
-	case "/dockview.v1.HostCommandService/ExecuteHostCommand":
-		return dockviewv1.ClientRole_CLIENT_ROLE_HOST_ADMIN
+		return hakov1.ClientRole_CLIENT_ROLE_OPERATOR
+	case "/hako.v1.HostCommandService/ExecuteHostCommand":
+		return hakov1.ClientRole_CLIENT_ROLE_HOST_ADMIN
 	default:
-		return dockviewv1.ClientRole_CLIENT_ROLE_ADMIN
+		return hakov1.ClientRole_CLIENT_ROLE_ADMIN
 	}
 }
 
 // AuthorizeMethod verifies whether role satisfies the minimum role for fullMethod.
-func AuthorizeMethod(role dockviewv1.ClientRole, fullMethod string) bool {
+func AuthorizeMethod(role hakov1.ClientRole, fullMethod string) bool {
 	required := RequiredRoleForMethod(fullMethod)
-	if required == dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED {
+	if required == hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED {
 		return true
 	}
 	return roleLevel(role) >= roleLevel(required)
 }
 
 // AuthorizeContainerAction enforces per-action RBAC (e.g. REMOVE requires ADMIN).
-func AuthorizeContainerAction(role dockviewv1.ClientRole, action dockviewv1.ContainerActionType) bool {
+func AuthorizeContainerAction(role hakov1.ClientRole, action hakov1.ContainerActionType) bool {
 	switch action {
-	case dockviewv1.ContainerActionType_CONTAINER_START,
-		dockviewv1.ContainerActionType_CONTAINER_STOP,
-		dockviewv1.ContainerActionType_CONTAINER_RESTART,
-		dockviewv1.ContainerActionType_CONTAINER_PAUSE,
-		dockviewv1.ContainerActionType_CONTAINER_UNPAUSE:
-		return roleLevel(role) >= roleLevel(dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR)
-	case dockviewv1.ContainerActionType_CONTAINER_REMOVE:
-		return roleLevel(role) >= roleLevel(dockviewv1.ClientRole_CLIENT_ROLE_ADMIN)
+	case hakov1.ContainerActionType_CONTAINER_START,
+		hakov1.ContainerActionType_CONTAINER_STOP,
+		hakov1.ContainerActionType_CONTAINER_RESTART,
+		hakov1.ContainerActionType_CONTAINER_PAUSE,
+		hakov1.ContainerActionType_CONTAINER_UNPAUSE:
+		return roleLevel(role) >= roleLevel(hakov1.ClientRole_CLIENT_ROLE_OPERATOR)
+	case hakov1.ContainerActionType_CONTAINER_REMOVE:
+		return roleLevel(role) >= roleLevel(hakov1.ClientRole_CLIENT_ROLE_ADMIN)
 	default:
 		return false
 	}

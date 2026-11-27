@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 // StatfsFunc returns used and total bytes for a filesystem path.
@@ -51,6 +51,7 @@ type ProcCollector struct {
 	diskPath string
 	statfs   StatfsFunc
 	now      func() time.Time
+	self     *SelfCollector
 
 	mu      sync.Mutex
 	prevCPU *cpuSample
@@ -73,13 +74,14 @@ func NewProcCollector(procRoot, diskPath string, statfs StatfsFunc) *ProcCollect
 		diskPath: diskPath,
 		statfs:   statfs,
 		now:      time.Now,
+		self:     NewSelfCollector(procRoot),
 	}
 }
 
 // Sample reads a single HostMetricsResponse snapshot.
-func (c *ProcCollector) Sample(_ context.Context) (*dockviewv1.HostMetricsResponse, error) {
+func (c *ProcCollector) Sample(_ context.Context) (*hakov1.HostMetricsResponse, error) {
 	now := c.now().UTC()
-	resp := &dockviewv1.HostMetricsResponse{
+	resp := &hakov1.HostMetricsResponse{
 		TimestampUnixMs: now.UnixMilli(),
 	}
 
@@ -129,6 +131,14 @@ func (c *ProcCollector) Sample(_ context.Context) (*dockviewv1.HostMetricsRespon
 			}
 		}
 		c.prevNet = &curNet
+	}
+
+	if c.self != nil {
+		agentSample := c.self.Sample()
+		resp.AgentRssBytes = agentSample.RSSBytes
+		resp.AgentCpuPercent = agentSample.CPUPercent
+		resp.AgentMemoryLimitBytes = agentSample.MemoryLimitBytes
+		resp.AgentGoroutines = agentSample.Goroutines
 	}
 
 	return resp, nil

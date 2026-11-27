@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -60,14 +60,14 @@ func TestEnrollmentLifecycleRateLimitAndRevoke(t *testing.T) {
 	store := NewStore(dir)
 	srv := NewEnrollmentServer(store, serverFP)
 
-	token, err := CreateEnrollmentToken(store, dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR, 10*time.Minute)
+	token, err := CreateEnrollmentToken(store, hakov1.ClientRole_CLIENT_ROLE_OPERATOR, 10*time.Minute)
 	if err != nil {
 		t.Fatalf("CreateEnrollmentToken: %v", err)
 	}
 
 	clientPEM, _, clientFP := generateTestClientCertPEM(t, "laptop", time.Now().Add(-time.Minute), time.Now().Add(time.Hour))
 
-	resp, err := srv.Enroll(context.Background(), &dockviewv1.EnrollRequest{
+	resp, err := srv.Enroll(context.Background(), &hakov1.EnrollRequest{
 		Token:         token,
 		ClientCertPem: clientPEM,
 		ClientName:    "macbook",
@@ -78,12 +78,12 @@ func TestEnrollmentLifecycleRateLimitAndRevoke(t *testing.T) {
 	if resp.GetClientFingerprintSha256() != clientFP || resp.GetServerFingerprintSha256() != serverFP {
 		t.Fatalf("fingerprint mismatch: %+v", resp)
 	}
-	if resp.GetRole() != dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR {
+	if resp.GetRole() != hakov1.ClientRole_CLIENT_ROLE_OPERATOR {
 		t.Fatalf("expected OPERATOR role, got %v", resp.GetRole())
 	}
 
 	// Single-use enforcement: reusing token must fail.
-	if _, err := srv.Enroll(context.Background(), &dockviewv1.EnrollRequest{
+	if _, err := srv.Enroll(context.Background(), &hakov1.EnrollRequest{
 		Token:         token,
 		ClientCertPem: clientPEM,
 	}); status.Code(err) != codes.Unauthenticated {
@@ -92,12 +92,12 @@ func TestEnrollmentLifecycleRateLimitAndRevoke(t *testing.T) {
 
 	// Rate limit after 5 total failures from same peer.
 	for i := 0; i < MaxFailedEnrollPerMinute; i++ {
-		_, _ = srv.Enroll(context.Background(), &dockviewv1.EnrollRequest{
+		_, _ = srv.Enroll(context.Background(), &hakov1.EnrollRequest{
 			Token:         "bad-token",
 			ClientCertPem: clientPEM,
 		})
 	}
-	if _, err := srv.Enroll(context.Background(), &dockviewv1.EnrollRequest{
+	if _, err := srv.Enroll(context.Background(), &hakov1.EnrollRequest{
 		Token:         "bad-token",
 		ClientCertPem: clientPEM,
 	}); status.Code(err) != codes.ResourceExhausted {

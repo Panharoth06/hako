@@ -12,14 +12,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/audit"
-	"github.com/dockview/dockview/agent/internal/config"
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
-	"github.com/dockview/dockview/agent/internal/metrics"
-	"github.com/dockview/dockview/agent/internal/security"
-	"github.com/dockview/dockview/agent/internal/server"
-	"github.com/dockview/dockview/agent/internal/terminal"
+	"github.com/hako/hako/agent/internal/audit"
+	"github.com/hako/hako/agent/internal/config"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
+	"github.com/hako/hako/agent/internal/metrics"
+	"github.com/hako/hako/agent/internal/security"
+	"github.com/hako/hako/agent/internal/server"
+	"github.com/hako/hako/agent/internal/terminal"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 )
@@ -39,7 +39,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	switch args[0] {
 	case "--version", "version":
-		_, _ = fmt.Fprintf(stdout, "dockview-agent %s (%s)\n", config.AgentVersion, config.ProtocolVersion)
+		_, _ = fmt.Fprintf(stdout, "hako-agent %s (%s)\n", config.AgentVersion, config.ProtocolVersion)
 		return 0
 	case "--help", "-h", "help":
 		printUsage(stdout)
@@ -94,12 +94,12 @@ func buildGRPCServer(cfg config.Config, stdioMode bool, store *security.Store, a
 		MaxDuration: cfg.ExecMaxDuration,
 	})
 
-	dockviewv1.RegisterSystemServiceServer(srv, sysSrv)
-	dockviewv1.RegisterContainerServiceServer(srv, containerSrv)
-	dockviewv1.RegisterImageServiceServer(srv, server.NewImageServer(dockerClient))
-	dockviewv1.RegisterVolumeServiceServer(srv, server.NewVolumeServer(dockerClient))
-	dockviewv1.RegisterNetworkServiceServer(srv, server.NewNetworkServer(dockerClient))
-	dockviewv1.RegisterTerminalServiceServer(srv, termSrv)
+	hakov1.RegisterSystemServiceServer(srv, sysSrv)
+	hakov1.RegisterContainerServiceServer(srv, containerSrv)
+	hakov1.RegisterImageServiceServer(srv, server.NewImageServer(dockerClient))
+	hakov1.RegisterVolumeServiceServer(srv, server.NewVolumeServer(dockerClient))
+	hakov1.RegisterNetworkServiceServer(srv, server.NewNetworkServer(dockerClient))
+	hakov1.RegisterTerminalServiceServer(srv, termSrv)
 	server.RegisterDeferredStubs(srv)
 
 	return srv
@@ -131,7 +131,7 @@ func runServe(args []string, cfg config.Config, stderr io.Writer) error {
 	auditLog := audit.NewLogger(stderr)
 
 	srv := buildGRPCServer(cfg, false, store, auditLog, grpc.Creds(credentials.NewTLS(security.BuildDaemonTLSConfig(serverCert))))
-	dockviewv1.RegisterEnrollmentServiceServer(srv, security.NewEnrollmentServer(store, serverFP))
+	hakov1.RegisterEnrollmentServiceServer(srv, security.NewEnrollmentServer(store, serverFP))
 
 	lis, err := net.Listen("tcp", cfg.ListenAddr)
 	if err != nil {
@@ -139,7 +139,7 @@ func runServe(args []string, cfg config.Config, stderr io.Writer) error {
 	}
 	defer lis.Close()
 
-	_, _ = fmt.Fprintf(stderr, "dockview-agent listening on %s (mTLS, fingerprint=%s)\n", lis.Addr().String(), serverFP)
+	_, _ = fmt.Fprintf(stderr, "hako-agent listening on %s (mTLS, fingerprint=%s)\n", lis.Addr().String(), serverFP)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -181,7 +181,7 @@ func runEnroll(args []string, cfg config.Config, stdout, stderr io.Writer) int {
 	}
 
 	role := security.ParseRole(*roleStr)
-	if role == dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED {
+	if role == hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED {
 		_, _ = fmt.Fprintf(stderr, "invalid role %q (expected viewer, operator, admin, host_admin)\n", *roleStr)
 		return 2
 	}
@@ -213,7 +213,7 @@ func runRevoke(args []string, cfg config.Config, stdout, stderr io.Writer) int {
 	}
 	rest := fs.Args()
 	if len(rest) != 1 {
-		_, _ = fmt.Fprintln(stderr, "Usage: dockview-agent revoke [--data-dir PATH] <client-sha256-fingerprint>")
+		_, _ = fmt.Fprintln(stderr, "Usage: hako-agent revoke [--data-dir PATH] <client-sha256-fingerprint>")
 		return 2
 	}
 
@@ -248,5 +248,5 @@ func runFingerprint(args []string, cfg config.Config, stdout, stderr io.Writer) 
 }
 
 func printUsage(w io.Writer) {
-	_, _ = fmt.Fprintln(w, "Usage: dockview-agent [--version | --stdio | serve | enroll | revoke | fingerprint]")
+	_, _ = fmt.Fprintln(w, "Usage: hako-agent [--version | --stdio | serve | enroll | revoke | fingerprint]")
 }

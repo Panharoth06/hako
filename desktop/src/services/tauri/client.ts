@@ -26,6 +26,8 @@ import type {
   ServerInfo,
   SshHostEntry,
   SshServerConfig,
+  StorageClearScope,
+  StorageSummary,
   TerminalConfig,
   TerminalDimensions,
   TerminalStreamEvent,
@@ -79,7 +81,7 @@ export function toAppError(err: unknown, serverId?: string): AppError {
   };
 }
 
-export interface DockviewIpcClient {
+export interface HakoIpcClient {
   sshHostsDiscover(): Promise<SshHostEntry[]>;
   serverAddSsh(config: SshServerConfig): Promise<Server>;
   serverEnroll(config: MtlsEnrollConfig): Promise<Server>;
@@ -122,6 +124,7 @@ export interface DockviewIpcClient {
   networkConnect(serverId: string, networkId: string, containerId: string): Promise<void>;
   networkDisconnect(serverId: string, networkId: string, containerId: string): Promise<void>;
 
+  containerStatsHistory(serverId: string, containerId: string): Promise<ContainerStatsFrame[]>;
   containerStatsStart(
     serverId: string,
     containerIds: string[],
@@ -129,6 +132,7 @@ export interface DockviewIpcClient {
   ): Promise<string>;
   containerStatsStop(sessionId: string): Promise<void>;
 
+  hostMetricsHistory(serverId: string): Promise<HostMetricsFrame[]>;
   hostMetricsStart(
     serverId: string,
     intervalSeconds: number,
@@ -136,9 +140,11 @@ export interface DockviewIpcClient {
   ): Promise<string>;
   hostMetricsStop(sessionId: string): Promise<void>;
 
+  dockerEventsHistory(serverId?: string): Promise<DockerEvent[]>;
   dockerEventsStart(serverId: string, channel: IpcChannel<DockerEvent>): Promise<string>;
   dockerEventsStop(sessionId: string): Promise<void>;
 
+  logsHistory(serverId: string, containerId: string, limit?: number): Promise<ContainerLogEntry[]>;
   logsStart(request: LogRequest, channel: IpcChannel<ContainerLogBatch>): Promise<string>;
   logsStop(sessionId: string): Promise<void>;
 
@@ -150,6 +156,9 @@ export interface DockviewIpcClient {
   preferencesGet(): Promise<UserPreferences>;
   preferencesSet(prefs: Partial<UserPreferences>): Promise<UserPreferences>;
   certificatesList(): Promise<PinnedCertificate[]>;
+  storageSummary(): Promise<StorageSummary>;
+  storageClearCache(): Promise<StorageSummary>;
+  storageClearHistory(scope: StorageClearScope): Promise<StorageSummary>;
 }
 
 interface TauriInternals {
@@ -216,7 +225,7 @@ function bridgeTauriChannel<T>(
 
 export function createTauriBridgeClient(
   invokeOverride?: <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>,
-): DockviewIpcClient {
+): HakoIpcClient {
   const invoke = <T>(cmd: string, args?: Record<string, unknown>) =>
     invokeOverride ? invokeOverride<T>(cmd, args) : tauriInvoke<T>(cmd, args);
 
@@ -264,6 +273,8 @@ export function createTauriBridgeClient(
       invoke<void>('network_connect', { serverId, networkId, containerId }),
     networkDisconnect: (serverId, networkId, containerId) =>
       invoke<void>('network_disconnect', { serverId, networkId, containerId }),
+    containerStatsHistory: (serverId, containerId) =>
+      invoke<ContainerStatsFrame[]>('container_stats_history', { serverId, containerId }),
     containerStatsStart: (serverId, containerIds, channel) =>
       invoke<string>('container_stats_start', {
         serverId,
@@ -271,6 +282,8 @@ export function createTauriBridgeClient(
         channel: bridgeTauriChannel(channel),
       }),
     containerStatsStop: (sessionId) => invoke<void>('container_stats_stop', { sessionId }),
+    hostMetricsHistory: (serverId) =>
+      invoke<HostMetricsFrame[]>('host_metrics_history', { serverId }),
     hostMetricsStart: (serverId, intervalSeconds, channel) =>
       invoke<string>('host_metrics_start', {
         serverId,
@@ -278,12 +291,20 @@ export function createTauriBridgeClient(
         channel: bridgeTauriChannel(channel),
       }),
     hostMetricsStop: (sessionId) => invoke<void>('host_metrics_stop', { sessionId }),
+    dockerEventsHistory: (serverId) =>
+      invoke<DockerEvent[]>('docker_events_history', { serverId: serverId ?? null }),
     dockerEventsStart: (serverId, channel) =>
       invoke<string>('docker_events_start', {
         serverId,
         channel: bridgeTauriChannel(channel),
       }),
     dockerEventsStop: (sessionId) => invoke<void>('docker_events_stop', { sessionId }),
+    logsHistory: (serverId, containerId, limit) =>
+      invoke<ContainerLogEntry[]>('logs_history', {
+        serverId,
+        containerId,
+        limit: limit ?? null,
+      }),
     logsStart: (request, channel) =>
       invoke<string>('logs_start', {
         request,
@@ -303,6 +324,9 @@ export function createTauriBridgeClient(
     preferencesGet: () => invoke<UserPreferences>('preferences_get'),
     preferencesSet: (prefs) => invoke<UserPreferences>('preferences_set', { prefs }),
     certificatesList: () => invoke<PinnedCertificate[]>('certificates_list'),
+    storageSummary: () => invoke<StorageSummary>('storage_summary'),
+    storageClearCache: () => invoke<StorageSummary>('storage_clear_cache'),
+    storageClearHistory: (scope) => invoke<StorageSummary>('storage_clear_history', { scope }),
   };
 }
 
@@ -317,9 +341,20 @@ export async function subscribeConnectionStatus(
   });
 }
 
-let activeClient: DockviewIpcClient | null = null;
+export async function subscribeHealthStatus(
+  onHealth: (health: HealthStatus) => void,
+): Promise<() => void> {
+  if (typeof window === 'undefined' || !window.__TAURI_INTERNALS__) {
+    return () => {};
+  }
+  return tauriListen<HealthStatus>('server:health-status', (event) => {
+    onHealth(event.payload);
+  });
+}
 
-export function getIpcClient(): DockviewIpcClient {
+let activeClient: HakoIpcClient | null = null;
+
+export function getIpcClient(): HakoIpcClient {
   if (activeClient) return activeClient;
   if (typeof window !== 'undefined' && window.__TAURI_INTERNALS__) {
     activeClient = createTauriBridgeClient();
@@ -329,6 +364,6 @@ export function getIpcClient(): DockviewIpcClient {
   return activeClient;
 }
 
-export function setIpcClient(client: DockviewIpcClient | null): void {
+export function setIpcClient(client: HakoIpcClient | null): void {
   activeClient = client;
 }

@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.36.2
-// source: dockview/v1/common.proto
+// source: hako/v1/common.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -81,11 +81,11 @@ func (x ErrorCode) String() string {
 }
 
 func (ErrorCode) Descriptor() protoreflect.EnumDescriptor {
-	return file_dockview_v1_common_proto_enumTypes[0].Descriptor()
+	return file_hako_v1_common_proto_enumTypes[0].Descriptor()
 }
 
 func (ErrorCode) Type() protoreflect.EnumType {
-	return &file_dockview_v1_common_proto_enumTypes[0]
+	return &file_hako_v1_common_proto_enumTypes[0]
 }
 
 func (x ErrorCode) Number() protoreflect.EnumNumber {
@@ -94,7 +94,7 @@ func (x ErrorCode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ErrorCode.Descriptor instead.
 func (ErrorCode) EnumDescriptor() ([]byte, []int) {
-	return file_dockview_v1_common_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_common_proto_rawDescGZIP(), []int{0}
 }
 
 type RequestMeta struct {
@@ -107,7 +107,7 @@ type RequestMeta struct {
 
 func (x *RequestMeta) Reset() {
 	*x = RequestMeta{}
-	mi := &file_dockview_v1_common_proto_msgTypes[0]
+	mi := &file_hako_v1_common_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -119,7 +119,7 @@ func (x *RequestMeta) String() string {
 func (*RequestMeta) ProtoMessage() {}
 
 func (x *RequestMeta) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_common_proto_msgTypes[0]
+	mi := &file_hako_v1_common_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -132,7 +132,7 @@ func (x *RequestMeta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestMeta.ProtoReflect.Descriptor instead.
 func (*RequestMeta) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_common_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_common_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *RequestMeta) GetRequestId() string {
@@ -151,7 +151,7 @@ func (x *RequestMeta) GetClientTimestampUnixMs() int64 {
 
 type AgentError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          ErrorCode              `protobuf:"varint,1,opt,name=code,proto3,enum=dockview.v1.ErrorCode" json:"code,omitempty"`
+	Code          ErrorCode              `protobuf:"varint,1,opt,name=code,proto3,enum=hako.v1.ErrorCode" json:"code,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Retryable     bool                   `protobuf:"varint,3,opt,name=retryable,proto3" json:"retryable,omitempty"`
 	Details       map[string]string      `protobuf:"bytes,4,rep,name=details,proto3" json:"details,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -161,7 +161,7 @@ type AgentError struct {
 
 func (x *AgentError) Reset() {
 	*x = AgentError{}
-	mi := &file_dockview_v1_common_proto_msgTypes[1]
+	mi := &file_hako_v1_common_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -173,7 +173,7 @@ func (x *AgentError) String() string {
 func (*AgentError) ProtoMessage() {}
 
 func (x *AgentError) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_common_proto_msgTypes[1]
+	mi := &file_hako_v1_common_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -186,7 +186,7 @@ func (x *AgentError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentError.ProtoReflect.Descriptor instead.
 func (*AgentError) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_common_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_common_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *AgentError) GetCode() ErrorCode {
@@ -227,7 +227,7 @@ type PaginationRequest struct {
 
 func (x *PaginationRequest) Reset() {
 	*x = PaginationRequest{}
-	mi := &file_dockview_v1_common_proto_msgTypes[2]
+	mi := &file_hako_v1_common_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -239,7 +239,7 @@ func (x *PaginationRequest) String() string {
 func (*PaginationRequest) ProtoMessage() {}
 
 func (x *PaginationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_common_proto_msgTypes[2]
+	mi := &file_hako_v1_common_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -252,7 +252,7 @@ func (x *PaginationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaginationRequest.ProtoReflect.Descriptor instead.
 func (*PaginationRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_common_proto_rawDescGZIP(), []int{2}
+	return file_hako_v1_common_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *PaginationRequest) GetLimit() int32 {
@@ -279,7 +279,7 @@ type PaginationResponse struct {
 
 func (x *PaginationResponse) Reset() {
 	*x = PaginationResponse{}
-	mi := &file_dockview_v1_common_proto_msgTypes[3]
+	mi := &file_hako_v1_common_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -291,7 +291,7 @@ func (x *PaginationResponse) String() string {
 func (*PaginationResponse) ProtoMessage() {}
 
 func (x *PaginationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_common_proto_msgTypes[3]
+	mi := &file_hako_v1_common_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -304,7 +304,7 @@ func (x *PaginationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaginationResponse.ProtoReflect.Descriptor instead.
 func (*PaginationResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_common_proto_rawDescGZIP(), []int{3}
+	return file_hako_v1_common_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PaginationResponse) GetNextCursor() string {
@@ -321,21 +321,21 @@ func (x *PaginationResponse) GetTotalCount() int32 {
 	return 0
 }
 
-var File_dockview_v1_common_proto protoreflect.FileDescriptor
+var File_hako_v1_common_proto protoreflect.FileDescriptor
 
-const file_dockview_v1_common_proto_rawDesc = "" +
+const file_hako_v1_common_proto_rawDesc = "" +
 	"\n" +
-	"\x18dockview/v1/common.proto\x12\vdockview.v1\"e\n" +
+	"\x14hako/v1/common.proto\x12\ahako.v1\"e\n" +
 	"\vRequestMeta\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x127\n" +
-	"\x18client_timestamp_unix_ms\x18\x02 \x01(\x03R\x15clientTimestampUnixMs\"\xec\x01\n" +
+	"\x18client_timestamp_unix_ms\x18\x02 \x01(\x03R\x15clientTimestampUnixMs\"\xe4\x01\n" +
 	"\n" +
-	"AgentError\x12*\n" +
-	"\x04code\x18\x01 \x01(\x0e2\x16.dockview.v1.ErrorCodeR\x04code\x12\x18\n" +
+	"AgentError\x12&\n" +
+	"\x04code\x18\x01 \x01(\x0e2\x12.hako.v1.ErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1c\n" +
-	"\tretryable\x18\x03 \x01(\bR\tretryable\x12>\n" +
-	"\adetails\x18\x04 \x03(\v2$.dockview.v1.AgentError.DetailsEntryR\adetails\x1a:\n" +
+	"\tretryable\x18\x03 \x01(\bR\tretryable\x12:\n" +
+	"\adetails\x18\x04 \x03(\v2 .hako.v1.AgentError.DetailsEntryR\adetails\x1a:\n" +
 	"\fDetailsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"A\n" +
@@ -360,33 +360,33 @@ const file_dockview_v1_common_proto_rawDesc = "" +
 	"\x11OPERATION_TIMEOUT\x10\t\x12\x16\n" +
 	"\x12STREAM_INTERRUPTED\x10\n" +
 	"\x12\x13\n" +
-	"\x0fINVALID_REQUEST\x10\vBHZFgithub.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1b\x06proto3"
+	"\x0fINVALID_REQUEST\x10\vB8Z6github.com/hako/hako/agent/internal/gen/hako/v1;hakov1b\x06proto3"
 
 var (
-	file_dockview_v1_common_proto_rawDescOnce sync.Once
-	file_dockview_v1_common_proto_rawDescData []byte
+	file_hako_v1_common_proto_rawDescOnce sync.Once
+	file_hako_v1_common_proto_rawDescData []byte
 )
 
-func file_dockview_v1_common_proto_rawDescGZIP() []byte {
-	file_dockview_v1_common_proto_rawDescOnce.Do(func() {
-		file_dockview_v1_common_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dockview_v1_common_proto_rawDesc), len(file_dockview_v1_common_proto_rawDesc)))
+func file_hako_v1_common_proto_rawDescGZIP() []byte {
+	file_hako_v1_common_proto_rawDescOnce.Do(func() {
+		file_hako_v1_common_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_hako_v1_common_proto_rawDesc), len(file_hako_v1_common_proto_rawDesc)))
 	})
-	return file_dockview_v1_common_proto_rawDescData
+	return file_hako_v1_common_proto_rawDescData
 }
 
-var file_dockview_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_dockview_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
-var file_dockview_v1_common_proto_goTypes = []any{
-	(ErrorCode)(0),             // 0: dockview.v1.ErrorCode
-	(*RequestMeta)(nil),        // 1: dockview.v1.RequestMeta
-	(*AgentError)(nil),         // 2: dockview.v1.AgentError
-	(*PaginationRequest)(nil),  // 3: dockview.v1.PaginationRequest
-	(*PaginationResponse)(nil), // 4: dockview.v1.PaginationResponse
-	nil,                        // 5: dockview.v1.AgentError.DetailsEntry
+var file_hako_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_hako_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_hako_v1_common_proto_goTypes = []any{
+	(ErrorCode)(0),             // 0: hako.v1.ErrorCode
+	(*RequestMeta)(nil),        // 1: hako.v1.RequestMeta
+	(*AgentError)(nil),         // 2: hako.v1.AgentError
+	(*PaginationRequest)(nil),  // 3: hako.v1.PaginationRequest
+	(*PaginationResponse)(nil), // 4: hako.v1.PaginationResponse
+	nil,                        // 5: hako.v1.AgentError.DetailsEntry
 }
-var file_dockview_v1_common_proto_depIdxs = []int32{
-	0, // 0: dockview.v1.AgentError.code:type_name -> dockview.v1.ErrorCode
-	5, // 1: dockview.v1.AgentError.details:type_name -> dockview.v1.AgentError.DetailsEntry
+var file_hako_v1_common_proto_depIdxs = []int32{
+	0, // 0: hako.v1.AgentError.code:type_name -> hako.v1.ErrorCode
+	5, // 1: hako.v1.AgentError.details:type_name -> hako.v1.AgentError.DetailsEntry
 	2, // [2:2] is the sub-list for method output_type
 	2, // [2:2] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name
@@ -394,27 +394,27 @@ var file_dockview_v1_common_proto_depIdxs = []int32{
 	0, // [0:2] is the sub-list for field type_name
 }
 
-func init() { file_dockview_v1_common_proto_init() }
-func file_dockview_v1_common_proto_init() {
-	if File_dockview_v1_common_proto != nil {
+func init() { file_hako_v1_common_proto_init() }
+func file_hako_v1_common_proto_init() {
+	if File_hako_v1_common_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dockview_v1_common_proto_rawDesc), len(file_dockview_v1_common_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hako_v1_common_proto_rawDesc), len(file_hako_v1_common_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_dockview_v1_common_proto_goTypes,
-		DependencyIndexes: file_dockview_v1_common_proto_depIdxs,
-		EnumInfos:         file_dockview_v1_common_proto_enumTypes,
-		MessageInfos:      file_dockview_v1_common_proto_msgTypes,
+		GoTypes:           file_hako_v1_common_proto_goTypes,
+		DependencyIndexes: file_hako_v1_common_proto_depIdxs,
+		EnumInfos:         file_hako_v1_common_proto_enumTypes,
+		MessageInfos:      file_hako_v1_common_proto_msgTypes,
 	}.Build()
-	File_dockview_v1_common_proto = out.File
-	file_dockview_v1_common_proto_goTypes = nil
-	file_dockview_v1_common_proto_depIdxs = nil
+	File_hako_v1_common_proto = out.File
+	file_hako_v1_common_proto_goTypes = nil
+	file_hako_v1_common_proto_depIdxs = nil
 }

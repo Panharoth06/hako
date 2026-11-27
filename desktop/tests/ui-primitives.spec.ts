@@ -20,11 +20,11 @@ import Tooltip from '@/components/ui/Tooltip.vue';
 
 describe('UI Primitives & Design Tokens', () => {
   it('renders BrandMark using currentColor and solid black/white variants', () => {
-    const wrapper = mount(BrandMark, { props: { size: 32, label: 'dockview logo' } });
+    const wrapper = mount(BrandMark, { props: { size: 32, label: 'hako logo' } });
     const svg = wrapper.find('svg');
     expect(svg.exists()).toBe(true);
     expect(svg.attributes('role')).toBe('img');
-    expect(svg.attributes('aria-label')).toBe('dockview logo');
+    expect(svg.attributes('aria-label')).toBe('hako logo');
     expect(wrapper.html()).toContain('fill="currentColor"');
     expect(wrapper.html()).not.toContain('#000000');
 
@@ -93,8 +93,8 @@ describe('UI Primitives & Design Tokens', () => {
   it('configures no-flash theme bootstrap in index.html and zero gradients/hover-scale in tokens.css', () => {
     const indexHtml = readFileSync(resolve(__dirname, '../index.html'), 'utf-8');
     expect(indexHtml).toContain('<meta name="color-scheme" content="light dark"');
-    expect(indexHtml).toContain("localStorage.getItem('dockview:theme')");
-    expect(indexHtml).toContain("localStorage.getItem('dockview:appearance')");
+    expect(indexHtml).toContain("localStorage.getItem('hako:theme')");
+    expect(indexHtml).toContain("localStorage.getItem('hako:appearance')");
 
     const tokensCss = readFileSync(resolve(__dirname, '../src/styles/tokens.css'), 'utf-8');
     expect(tokensCss).toContain(':root.dark');
@@ -114,6 +114,7 @@ describe('UI Primitives & Design Tokens', () => {
     expect(tokensCss).toContain('--dv-chart-memory');
     expect(tokensCss).toContain('--dv-chart-ingress');
     expect(tokensCss).toContain('--dv-chart-egress');
+    expect(tokensCss).toContain('.dv-terminal .xterm .xterm-viewport');
     expect(tokensCss).toContain('--dv-shadow-menu');
     expect(tokensCss).toContain('--dv-shadow-overlay');
     expect(tokensCss).not.toMatch(/linear-gradient|radial-gradient|conic-gradient/i);
@@ -127,8 +128,8 @@ describe('UI Primitives & Design Tokens', () => {
     expect(chartLight.danger).toBe('#b91c1c');
 
     const xtermDark = getXtermThemePalette('dark');
-    expect(xtermDark.background).toBe('#0b0b0b');
-    expect(xtermDark.foreground).toBe('#ffffff');
+    expect(xtermDark.background).toBe('#16191e');
+    expect(xtermDark.foreground).toBe('#f3f5f8');
     expect(xtermDark.blue).toBe('#60a5fa');
     expect(xtermDark.cyan).toBe('#22d3ee');
     expect(xtermDark.magenta).toBe('#a78bfa');

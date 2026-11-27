@@ -1,4 +1,4 @@
-module github.com/dockview/dockview/agent
+module github.com/hako/hako/agent
 
 go 1.24
 

@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.36.2
-// source: dockview/v1/container.proto
+// source: hako/v1/container.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -66,11 +66,11 @@ func (x ContainerState) String() string {
 }
 
 func (ContainerState) Descriptor() protoreflect.EnumDescriptor {
-	return file_dockview_v1_container_proto_enumTypes[0].Descriptor()
+	return file_hako_v1_container_proto_enumTypes[0].Descriptor()
 }
 
 func (ContainerState) Type() protoreflect.EnumType {
-	return &file_dockview_v1_container_proto_enumTypes[0]
+	return &file_hako_v1_container_proto_enumTypes[0]
 }
 
 func (x ContainerState) Number() protoreflect.EnumNumber {
@@ -79,7 +79,7 @@ func (x ContainerState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ContainerState.Descriptor instead.
 func (ContainerState) EnumDescriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{0}
 }
 
 type ContainerActionType int32
@@ -127,11 +127,11 @@ func (x ContainerActionType) String() string {
 }
 
 func (ContainerActionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_dockview_v1_container_proto_enumTypes[1].Descriptor()
+	return file_hako_v1_container_proto_enumTypes[1].Descriptor()
 }
 
 func (ContainerActionType) Type() protoreflect.EnumType {
-	return &file_dockview_v1_container_proto_enumTypes[1]
+	return &file_hako_v1_container_proto_enumTypes[1]
 }
 
 func (x ContainerActionType) Number() protoreflect.EnumNumber {
@@ -140,7 +140,7 @@ func (x ContainerActionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ContainerActionType.Descriptor instead.
 func (ContainerActionType) EnumDescriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{1}
 }
 
 type LogStreamType int32
@@ -176,11 +176,11 @@ func (x LogStreamType) String() string {
 }
 
 func (LogStreamType) Descriptor() protoreflect.EnumDescriptor {
-	return file_dockview_v1_container_proto_enumTypes[2].Descriptor()
+	return file_hako_v1_container_proto_enumTypes[2].Descriptor()
 }
 
 func (LogStreamType) Type() protoreflect.EnumType {
-	return &file_dockview_v1_container_proto_enumTypes[2]
+	return &file_hako_v1_container_proto_enumTypes[2]
 }
 
 func (x LogStreamType) Number() protoreflect.EnumNumber {
@@ -189,7 +189,7 @@ func (x LogStreamType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LogStreamType.Descriptor instead.
 func (LogStreamType) EnumDescriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{2}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{2}
 }
 
 type ContainerPort struct {
@@ -204,7 +204,7 @@ type ContainerPort struct {
 
 func (x *ContainerPort) Reset() {
 	*x = ContainerPort{}
-	mi := &file_dockview_v1_container_proto_msgTypes[0]
+	mi := &file_hako_v1_container_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -216,7 +216,7 @@ func (x *ContainerPort) String() string {
 func (*ContainerPort) ProtoMessage() {}
 
 func (x *ContainerPort) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[0]
+	mi := &file_hako_v1_container_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -229,7 +229,7 @@ func (x *ContainerPort) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerPort.ProtoReflect.Descriptor instead.
 func (*ContainerPort) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{0}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *ContainerPort) GetPrivatePort() uint32 {
@@ -265,7 +265,7 @@ type ContainerSummary struct {
 	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name             string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Image            string                 `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
-	State            ContainerState         `protobuf:"varint,4,opt,name=state,proto3,enum=dockview.v1.ContainerState" json:"state,omitempty"`
+	State            ContainerState         `protobuf:"varint,4,opt,name=state,proto3,enum=hako.v1.ContainerState" json:"state,omitempty"`
 	Status           string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
 	CpuPercent       float64                `protobuf:"fixed64,6,opt,name=cpu_percent,json=cpuPercent,proto3" json:"cpu_percent,omitempty"`
 	MemoryUsedBytes  uint64                 `protobuf:"varint,7,opt,name=memory_used_bytes,json=memoryUsedBytes,proto3" json:"memory_used_bytes,omitempty"`
@@ -280,7 +280,7 @@ type ContainerSummary struct {
 
 func (x *ContainerSummary) Reset() {
 	*x = ContainerSummary{}
-	mi := &file_dockview_v1_container_proto_msgTypes[1]
+	mi := &file_hako_v1_container_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -292,7 +292,7 @@ func (x *ContainerSummary) String() string {
 func (*ContainerSummary) ProtoMessage() {}
 
 func (x *ContainerSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[1]
+	mi := &file_hako_v1_container_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -305,7 +305,7 @@ func (x *ContainerSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerSummary.ProtoReflect.Descriptor instead.
 func (*ContainerSummary) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{1}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ContainerSummary) GetId() string {
@@ -405,7 +405,7 @@ type ContainerMount struct {
 
 func (x *ContainerMount) Reset() {
 	*x = ContainerMount{}
-	mi := &file_dockview_v1_container_proto_msgTypes[2]
+	mi := &file_hako_v1_container_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -417,7 +417,7 @@ func (x *ContainerMount) String() string {
 func (*ContainerMount) ProtoMessage() {}
 
 func (x *ContainerMount) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[2]
+	mi := &file_hako_v1_container_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -430,7 +430,7 @@ func (x *ContainerMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerMount.ProtoReflect.Descriptor instead.
 func (*ContainerMount) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{2}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ContainerMount) GetType() string {
@@ -480,7 +480,7 @@ type ContainerNetworkAttachment struct {
 
 func (x *ContainerNetworkAttachment) Reset() {
 	*x = ContainerNetworkAttachment{}
-	mi := &file_dockview_v1_container_proto_msgTypes[3]
+	mi := &file_hako_v1_container_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -492,7 +492,7 @@ func (x *ContainerNetworkAttachment) String() string {
 func (*ContainerNetworkAttachment) ProtoMessage() {}
 
 func (x *ContainerNetworkAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[3]
+	mi := &file_hako_v1_container_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -505,7 +505,7 @@ func (x *ContainerNetworkAttachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerNetworkAttachment.ProtoReflect.Descriptor instead.
 func (*ContainerNetworkAttachment) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{3}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ContainerNetworkAttachment) GetNetworkName() string {
@@ -547,7 +547,7 @@ type ContainerEnvVar struct {
 
 func (x *ContainerEnvVar) Reset() {
 	*x = ContainerEnvVar{}
-	mi := &file_dockview_v1_container_proto_msgTypes[4]
+	mi := &file_hako_v1_container_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -559,7 +559,7 @@ func (x *ContainerEnvVar) String() string {
 func (*ContainerEnvVar) ProtoMessage() {}
 
 func (x *ContainerEnvVar) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[4]
+	mi := &file_hako_v1_container_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -572,7 +572,7 @@ func (x *ContainerEnvVar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerEnvVar.ProtoReflect.Descriptor instead.
 func (*ContainerEnvVar) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{4}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ContainerEnvVar) GetKey() string {
@@ -601,7 +601,7 @@ type ContainerDetails struct {
 	Id              string                        `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name            string                        `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Image           string                        `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
-	State           ContainerState                `protobuf:"varint,4,opt,name=state,proto3,enum=dockview.v1.ContainerState" json:"state,omitempty"`
+	State           ContainerState                `protobuf:"varint,4,opt,name=state,proto3,enum=hako.v1.ContainerState" json:"state,omitempty"`
 	Status          string                        `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
 	CreatedAtUnixMs int64                         `protobuf:"varint,6,opt,name=created_at_unix_ms,json=createdAtUnixMs,proto3" json:"created_at_unix_ms,omitempty"`
 	StartedAtUnixMs int64                         `protobuf:"varint,7,opt,name=started_at_unix_ms,json=startedAtUnixMs,proto3" json:"started_at_unix_ms,omitempty"`
@@ -620,7 +620,7 @@ type ContainerDetails struct {
 
 func (x *ContainerDetails) Reset() {
 	*x = ContainerDetails{}
-	mi := &file_dockview_v1_container_proto_msgTypes[5]
+	mi := &file_hako_v1_container_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -632,7 +632,7 @@ func (x *ContainerDetails) String() string {
 func (*ContainerDetails) ProtoMessage() {}
 
 func (x *ContainerDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[5]
+	mi := &file_hako_v1_container_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -645,7 +645,7 @@ func (x *ContainerDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerDetails.ProtoReflect.Descriptor instead.
 func (*ContainerDetails) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{5}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ContainerDetails) GetId() string {
@@ -772,7 +772,7 @@ type ContainerListRequest struct {
 
 func (x *ContainerListRequest) Reset() {
 	*x = ContainerListRequest{}
-	mi := &file_dockview_v1_container_proto_msgTypes[6]
+	mi := &file_hako_v1_container_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -784,7 +784,7 @@ func (x *ContainerListRequest) String() string {
 func (*ContainerListRequest) ProtoMessage() {}
 
 func (x *ContainerListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[6]
+	mi := &file_hako_v1_container_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -797,7 +797,7 @@ func (x *ContainerListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerListRequest.ProtoReflect.Descriptor instead.
 func (*ContainerListRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{6}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ContainerListRequest) GetMeta() *RequestMeta {
@@ -838,7 +838,7 @@ type ContainerListResponse struct {
 
 func (x *ContainerListResponse) Reset() {
 	*x = ContainerListResponse{}
-	mi := &file_dockview_v1_container_proto_msgTypes[7]
+	mi := &file_hako_v1_container_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -850,7 +850,7 @@ func (x *ContainerListResponse) String() string {
 func (*ContainerListResponse) ProtoMessage() {}
 
 func (x *ContainerListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[7]
+	mi := &file_hako_v1_container_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -863,7 +863,7 @@ func (x *ContainerListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerListResponse.ProtoReflect.Descriptor instead.
 func (*ContainerListResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{7}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ContainerListResponse) GetContainers() []*ContainerSummary {
@@ -890,7 +890,7 @@ type ContainerInspectRequest struct {
 
 func (x *ContainerInspectRequest) Reset() {
 	*x = ContainerInspectRequest{}
-	mi := &file_dockview_v1_container_proto_msgTypes[8]
+	mi := &file_hako_v1_container_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -902,7 +902,7 @@ func (x *ContainerInspectRequest) String() string {
 func (*ContainerInspectRequest) ProtoMessage() {}
 
 func (x *ContainerInspectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[8]
+	mi := &file_hako_v1_container_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -915,7 +915,7 @@ func (x *ContainerInspectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerInspectRequest.ProtoReflect.Descriptor instead.
 func (*ContainerInspectRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{8}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ContainerInspectRequest) GetMeta() *RequestMeta {
@@ -941,7 +941,7 @@ type ContainerInspectResponse struct {
 
 func (x *ContainerInspectResponse) Reset() {
 	*x = ContainerInspectResponse{}
-	mi := &file_dockview_v1_container_proto_msgTypes[9]
+	mi := &file_hako_v1_container_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +953,7 @@ func (x *ContainerInspectResponse) String() string {
 func (*ContainerInspectResponse) ProtoMessage() {}
 
 func (x *ContainerInspectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[9]
+	mi := &file_hako_v1_container_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +966,7 @@ func (x *ContainerInspectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerInspectResponse.ProtoReflect.Descriptor instead.
 func (*ContainerInspectResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{9}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ContainerInspectResponse) GetContainer() *ContainerDetails {
@@ -980,7 +980,7 @@ type ContainerActionRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Meta           *RequestMeta           `protobuf:"bytes,1,opt,name=meta,proto3" json:"meta,omitempty"`
 	ContainerId    string                 `protobuf:"bytes,2,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
-	Action         ContainerActionType    `protobuf:"varint,3,opt,name=action,proto3,enum=dockview.v1.ContainerActionType" json:"action,omitempty"`
+	Action         ContainerActionType    `protobuf:"varint,3,opt,name=action,proto3,enum=hako.v1.ContainerActionType" json:"action,omitempty"`
 	TimeoutSeconds int64                  `protobuf:"varint,4,opt,name=timeout_seconds,json=timeoutSeconds,proto3" json:"timeout_seconds,omitempty"`
 	Force          bool                   `protobuf:"varint,5,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields  protoimpl.UnknownFields
@@ -989,7 +989,7 @@ type ContainerActionRequest struct {
 
 func (x *ContainerActionRequest) Reset() {
 	*x = ContainerActionRequest{}
-	mi := &file_dockview_v1_container_proto_msgTypes[10]
+	mi := &file_hako_v1_container_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1001,7 +1001,7 @@ func (x *ContainerActionRequest) String() string {
 func (*ContainerActionRequest) ProtoMessage() {}
 
 func (x *ContainerActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[10]
+	mi := &file_hako_v1_container_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1014,7 +1014,7 @@ func (x *ContainerActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerActionRequest.ProtoReflect.Descriptor instead.
 func (*ContainerActionRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{10}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ContainerActionRequest) GetMeta() *RequestMeta {
@@ -1061,7 +1061,7 @@ type ContainerActionResponse struct {
 
 func (x *ContainerActionResponse) Reset() {
 	*x = ContainerActionResponse{}
-	mi := &file_dockview_v1_container_proto_msgTypes[11]
+	mi := &file_hako_v1_container_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1073,7 +1073,7 @@ func (x *ContainerActionResponse) String() string {
 func (*ContainerActionResponse) ProtoMessage() {}
 
 func (x *ContainerActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[11]
+	mi := &file_hako_v1_container_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1086,7 +1086,7 @@ func (x *ContainerActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerActionResponse.ProtoReflect.Descriptor instead.
 func (*ContainerActionResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{11}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ContainerActionResponse) GetSuccess() bool {
@@ -1107,7 +1107,7 @@ type ContainerStatsRequest struct {
 
 func (x *ContainerStatsRequest) Reset() {
 	*x = ContainerStatsRequest{}
-	mi := &file_dockview_v1_container_proto_msgTypes[12]
+	mi := &file_hako_v1_container_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1119,7 +1119,7 @@ func (x *ContainerStatsRequest) String() string {
 func (*ContainerStatsRequest) ProtoMessage() {}
 
 func (x *ContainerStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[12]
+	mi := &file_hako_v1_container_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1132,7 +1132,7 @@ func (x *ContainerStatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerStatsRequest.ProtoReflect.Descriptor instead.
 func (*ContainerStatsRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{12}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ContainerStatsRequest) GetMeta() *RequestMeta {
@@ -1173,7 +1173,7 @@ type ContainerStatsResponse struct {
 
 func (x *ContainerStatsResponse) Reset() {
 	*x = ContainerStatsResponse{}
-	mi := &file_dockview_v1_container_proto_msgTypes[13]
+	mi := &file_hako_v1_container_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1185,7 +1185,7 @@ func (x *ContainerStatsResponse) String() string {
 func (*ContainerStatsResponse) ProtoMessage() {}
 
 func (x *ContainerStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[13]
+	mi := &file_hako_v1_container_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1198,7 +1198,7 @@ func (x *ContainerStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerStatsResponse.ProtoReflect.Descriptor instead.
 func (*ContainerStatsResponse) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{13}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ContainerStatsResponse) GetContainerId() string {
@@ -1278,7 +1278,7 @@ type ContainerLogsRequest struct {
 
 func (x *ContainerLogsRequest) Reset() {
 	*x = ContainerLogsRequest{}
-	mi := &file_dockview_v1_container_proto_msgTypes[14]
+	mi := &file_hako_v1_container_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1290,7 +1290,7 @@ func (x *ContainerLogsRequest) String() string {
 func (*ContainerLogsRequest) ProtoMessage() {}
 
 func (x *ContainerLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[14]
+	mi := &file_hako_v1_container_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1303,7 +1303,7 @@ func (x *ContainerLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerLogsRequest.ProtoReflect.Descriptor instead.
 func (*ContainerLogsRequest) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{14}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ContainerLogsRequest) GetMeta() *RequestMeta {
@@ -1351,7 +1351,7 @@ func (x *ContainerLogsRequest) GetSinceUnixS() int64 {
 type ContainerLogEntry struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	TimestampUnixMs int64                  `protobuf:"varint,1,opt,name=timestamp_unix_ms,json=timestampUnixMs,proto3" json:"timestamp_unix_ms,omitempty"`
-	Stream          LogStreamType          `protobuf:"varint,2,opt,name=stream,proto3,enum=dockview.v1.LogStreamType" json:"stream,omitempty"`
+	Stream          LogStreamType          `protobuf:"varint,2,opt,name=stream,proto3,enum=hako.v1.LogStreamType" json:"stream,omitempty"`
 	Message         string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -1359,7 +1359,7 @@ type ContainerLogEntry struct {
 
 func (x *ContainerLogEntry) Reset() {
 	*x = ContainerLogEntry{}
-	mi := &file_dockview_v1_container_proto_msgTypes[15]
+	mi := &file_hako_v1_container_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1371,7 +1371,7 @@ func (x *ContainerLogEntry) String() string {
 func (*ContainerLogEntry) ProtoMessage() {}
 
 func (x *ContainerLogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[15]
+	mi := &file_hako_v1_container_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1384,7 +1384,7 @@ func (x *ContainerLogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerLogEntry.ProtoReflect.Descriptor instead.
 func (*ContainerLogEntry) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{15}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ContainerLogEntry) GetTimestampUnixMs() int64 {
@@ -1419,7 +1419,7 @@ type ContainerLogBatch struct {
 
 func (x *ContainerLogBatch) Reset() {
 	*x = ContainerLogBatch{}
-	mi := &file_dockview_v1_container_proto_msgTypes[16]
+	mi := &file_hako_v1_container_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1431,7 +1431,7 @@ func (x *ContainerLogBatch) String() string {
 func (*ContainerLogBatch) ProtoMessage() {}
 
 func (x *ContainerLogBatch) ProtoReflect() protoreflect.Message {
-	mi := &file_dockview_v1_container_proto_msgTypes[16]
+	mi := &file_hako_v1_container_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1444,7 +1444,7 @@ func (x *ContainerLogBatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerLogBatch.ProtoReflect.Descriptor instead.
 func (*ContainerLogBatch) Descriptor() ([]byte, []int) {
-	return file_dockview_v1_container_proto_rawDescGZIP(), []int{16}
+	return file_hako_v1_container_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ContainerLogBatch) GetSessionId() string {
@@ -1468,28 +1468,28 @@ func (x *ContainerLogBatch) GetDroppedCount() uint64 {
 	return 0
 }
 
-var File_dockview_v1_container_proto protoreflect.FileDescriptor
+var File_hako_v1_container_proto protoreflect.FileDescriptor
 
-const file_dockview_v1_container_proto_rawDesc = "" +
+const file_hako_v1_container_proto_rawDesc = "" +
 	"\n" +
-	"\x1bdockview/v1/container.proto\x12\vdockview.v1\x1a\x18dockview/v1/common.proto\"\x7f\n" +
+	"\x17hako/v1/container.proto\x12\ahako.v1\x1a\x14hako/v1/common.proto\"\x7f\n" +
 	"\rContainerPort\x12!\n" +
 	"\fprivate_port\x18\x01 \x01(\rR\vprivatePort\x12\x1f\n" +
 	"\vpublic_port\x18\x02 \x01(\rR\n" +
 	"publicPort\x12\x1a\n" +
 	"\bprotocol\x18\x03 \x01(\tR\bprotocol\x12\x0e\n" +
-	"\x02ip\x18\x04 \x01(\tR\x02ip\"\xc3\x03\n" +
+	"\x02ip\x18\x04 \x01(\tR\x02ip\"\xbb\x03\n" +
 	"\x10ContainerSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
-	"\x05image\x18\x03 \x01(\tR\x05image\x121\n" +
-	"\x05state\x18\x04 \x01(\x0e2\x1b.dockview.v1.ContainerStateR\x05state\x12\x16\n" +
+	"\x05image\x18\x03 \x01(\tR\x05image\x12-\n" +
+	"\x05state\x18\x04 \x01(\x0e2\x17.hako.v1.ContainerStateR\x05state\x12\x16\n" +
 	"\x06status\x18\x05 \x01(\tR\x06status\x12\x1f\n" +
 	"\vcpu_percent\x18\x06 \x01(\x01R\n" +
 	"cpuPercent\x12*\n" +
 	"\x11memory_used_bytes\x18\a \x01(\x04R\x0fmemoryUsedBytes\x12,\n" +
-	"\x12memory_limit_bytes\x18\b \x01(\x04R\x10memoryLimitBytes\x120\n" +
-	"\x05ports\x18\t \x03(\v2\x1a.dockview.v1.ContainerPortR\x05ports\x12+\n" +
+	"\x12memory_limit_bytes\x18\b \x01(\x04R\x10memoryLimitBytes\x12,\n" +
+	"\x05ports\x18\t \x03(\v2\x16.hako.v1.ContainerPortR\x05ports\x12+\n" +
 	"\x12created_at_unix_ms\x18\n" +
 	" \x01(\x03R\x0fcreatedAtUnixMs\x12'\n" +
 	"\x0fcompose_project\x18\v \x01(\tR\x0ecomposeProject\x12'\n" +
@@ -1510,12 +1510,12 @@ const file_dockview_v1_container_proto_rawDesc = "" +
 	"\x0fContainerEnvVar\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x1c\n" +
-	"\tsensitive\x18\x03 \x01(\bR\tsensitive\"\xcd\x05\n" +
+	"\tsensitive\x18\x03 \x01(\bR\tsensitive\"\xb5\x05\n" +
 	"\x10ContainerDetails\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
-	"\x05image\x18\x03 \x01(\tR\x05image\x121\n" +
-	"\x05state\x18\x04 \x01(\x0e2\x1b.dockview.v1.ContainerStateR\x05state\x12\x16\n" +
+	"\x05image\x18\x03 \x01(\tR\x05image\x12-\n" +
+	"\x05state\x18\x04 \x01(\x0e2\x17.hako.v1.ContainerStateR\x05state\x12\x16\n" +
 	"\x06status\x18\x05 \x01(\tR\x06status\x12+\n" +
 	"\x12created_at_unix_ms\x18\x06 \x01(\x03R\x0fcreatedAtUnixMs\x12+\n" +
 	"\x12started_at_unix_ms\x18\a \x01(\x03R\x0fstartedAtUnixMs\x12\x18\n" +
@@ -1526,44 +1526,44 @@ const file_dockview_v1_container_proto_rawDesc = "" +
 	"\vworking_dir\x18\n" +
 	" \x01(\tR\n" +
 	"workingDir\x12%\n" +
-	"\x0erestart_policy\x18\v \x01(\tR\rrestartPolicy\x120\n" +
-	"\x05ports\x18\f \x03(\v2\x1a.dockview.v1.ContainerPortR\x05ports\x123\n" +
-	"\x06mounts\x18\r \x03(\v2\x1b.dockview.v1.ContainerMountR\x06mounts\x12C\n" +
-	"\bnetworks\x18\x0e \x03(\v2'.dockview.v1.ContainerNetworkAttachmentR\bnetworks\x12.\n" +
-	"\x03env\x18\x0f \x03(\v2\x1c.dockview.v1.ContainerEnvVarR\x03env\x12A\n" +
-	"\x06labels\x18\x10 \x03(\v2).dockview.v1.ContainerDetails.LabelsEntryR\x06labels\x1a9\n" +
+	"\x0erestart_policy\x18\v \x01(\tR\rrestartPolicy\x12,\n" +
+	"\x05ports\x18\f \x03(\v2\x16.hako.v1.ContainerPortR\x05ports\x12/\n" +
+	"\x06mounts\x18\r \x03(\v2\x17.hako.v1.ContainerMountR\x06mounts\x12?\n" +
+	"\bnetworks\x18\x0e \x03(\v2#.hako.v1.ContainerNetworkAttachmentR\bnetworks\x12*\n" +
+	"\x03env\x18\x0f \x03(\v2\x18.hako.v1.ContainerEnvVarR\x03env\x12=\n" +
+	"\x06labels\x18\x10 \x03(\v2%.hako.v1.ContainerDetails.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbf\x01\n" +
-	"\x14ContainerListRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12!\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x01\n" +
+	"\x14ContainerListRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12!\n" +
 	"\fstate_filter\x18\x02 \x01(\tR\vstateFilter\x12\x16\n" +
-	"\x06search\x18\x03 \x01(\tR\x06search\x12>\n" +
+	"\x06search\x18\x03 \x01(\tR\x06search\x12:\n" +
 	"\n" +
-	"pagination\x18\x04 \x01(\v2\x1e.dockview.v1.PaginationRequestR\n" +
-	"pagination\"\x97\x01\n" +
-	"\x15ContainerListResponse\x12=\n" +
+	"pagination\x18\x04 \x01(\v2\x1a.hako.v1.PaginationRequestR\n" +
+	"pagination\"\x8f\x01\n" +
+	"\x15ContainerListResponse\x129\n" +
 	"\n" +
-	"containers\x18\x01 \x03(\v2\x1d.dockview.v1.ContainerSummaryR\n" +
-	"containers\x12?\n" +
+	"containers\x18\x01 \x03(\v2\x19.hako.v1.ContainerSummaryR\n" +
+	"containers\x12;\n" +
 	"\n" +
-	"pagination\x18\x02 \x01(\v2\x1f.dockview.v1.PaginationResponseR\n" +
-	"pagination\"j\n" +
-	"\x17ContainerInspectRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12!\n" +
-	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\"W\n" +
-	"\x18ContainerInspectResponse\x12;\n" +
-	"\tcontainer\x18\x01 \x01(\v2\x1d.dockview.v1.ContainerDetailsR\tcontainer\"\xe2\x01\n" +
-	"\x16ContainerActionRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12!\n" +
-	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x128\n" +
-	"\x06action\x18\x03 \x01(\x0e2 .dockview.v1.ContainerActionTypeR\x06action\x12'\n" +
+	"pagination\x18\x02 \x01(\v2\x1b.hako.v1.PaginationResponseR\n" +
+	"pagination\"f\n" +
+	"\x17ContainerInspectRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12!\n" +
+	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\"S\n" +
+	"\x18ContainerInspectResponse\x127\n" +
+	"\tcontainer\x18\x01 \x01(\v2\x19.hako.v1.ContainerDetailsR\tcontainer\"\xda\x01\n" +
+	"\x16ContainerActionRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12!\n" +
+	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x124\n" +
+	"\x06action\x18\x03 \x01(\x0e2\x1c.hako.v1.ContainerActionTypeR\x06action\x12'\n" +
 	"\x0ftimeout_seconds\x18\x04 \x01(\x03R\x0etimeoutSeconds\x12\x14\n" +
 	"\x05force\x18\x05 \x01(\bR\x05force\"3\n" +
 	"\x17ContainerActionResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x95\x01\n" +
-	"\x15ContainerStatsRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12#\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x91\x01\n" +
+	"\x15ContainerStatsRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12#\n" +
 	"\rcontainer_ids\x18\x02 \x03(\tR\fcontainerIds\x12)\n" +
 	"\x10interval_seconds\x18\x03 \x01(\rR\x0fintervalSeconds\"\xc4\x03\n" +
 	"\x16ContainerStatsResponse\x12!\n" +
@@ -1576,9 +1576,9 @@ const file_dockview_v1_container_proto_rawDesc = "" +
 	"\x18network_rx_bytes_per_sec\x18\x06 \x01(\x01R\x14networkRxBytesPerSec\x126\n" +
 	"\x18network_tx_bytes_per_sec\x18\a \x01(\x01R\x14networkTxBytesPerSec\x126\n" +
 	"\x18block_read_bytes_per_sec\x18\b \x01(\x01R\x14blockReadBytesPerSec\x128\n" +
-	"\x19block_write_bytes_per_sec\x18\t \x01(\x01R\x15blockWriteBytesPerSec\"\xd5\x01\n" +
-	"\x14ContainerLogsRequest\x12,\n" +
-	"\x04meta\x18\x01 \x01(\v2\x18.dockview.v1.RequestMetaR\x04meta\x12!\n" +
+	"\x19block_write_bytes_per_sec\x18\t \x01(\x01R\x15blockWriteBytesPerSec\"\xd1\x01\n" +
+	"\x14ContainerLogsRequest\x12(\n" +
+	"\x04meta\x18\x01 \x01(\v2\x14.hako.v1.RequestMetaR\x04meta\x12!\n" +
 	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12\x12\n" +
 	"\x04tail\x18\x03 \x01(\rR\x04tail\x12\x16\n" +
 	"\x06follow\x18\x04 \x01(\bR\x06follow\x12\x1e\n" +
@@ -1586,15 +1586,15 @@ const file_dockview_v1_container_proto_rawDesc = "" +
 	"timestamps\x18\x05 \x01(\bR\n" +
 	"timestamps\x12 \n" +
 	"\fsince_unix_s\x18\x06 \x01(\x03R\n" +
-	"sinceUnixS\"\x8d\x01\n" +
+	"sinceUnixS\"\x89\x01\n" +
 	"\x11ContainerLogEntry\x12*\n" +
-	"\x11timestamp_unix_ms\x18\x01 \x01(\x03R\x0ftimestampUnixMs\x122\n" +
-	"\x06stream\x18\x02 \x01(\x0e2\x1a.dockview.v1.LogStreamTypeR\x06stream\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\"\x91\x01\n" +
+	"\x11timestamp_unix_ms\x18\x01 \x01(\x03R\x0ftimestampUnixMs\x12.\n" +
+	"\x06stream\x18\x02 \x01(\x0e2\x16.hako.v1.LogStreamTypeR\x06stream\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"\x8d\x01\n" +
 	"\x11ContainerLogBatch\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x128\n" +
-	"\aentries\x18\x02 \x03(\v2\x1e.dockview.v1.ContainerLogEntryR\aentries\x12#\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x124\n" +
+	"\aentries\x18\x02 \x03(\v2\x1a.hako.v1.ContainerLogEntryR\aentries\x12#\n" +
 	"\rdropped_count\x18\x03 \x01(\x04R\fdroppedCount*\xdd\x01\n" +
 	"\x0eContainerState\x12\x1f\n" +
 	"\x1bCONTAINER_STATE_UNSPECIFIED\x10\x00\x12\x1b\n" +
@@ -1615,85 +1615,85 @@ const file_dockview_v1_container_proto_rawDesc = "" +
 	"\rLogStreamType\x12\x1a\n" +
 	"\x16LOG_STREAM_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11LOG_STREAM_STDOUT\x10\x01\x12\x15\n" +
-	"\x11LOG_STREAM_STDERR\x10\x022\xe9\x03\n" +
-	"\x10ContainerService\x12W\n" +
-	"\x0eListContainers\x12!.dockview.v1.ContainerListRequest\x1a\".dockview.v1.ContainerListResponse\x12_\n" +
-	"\x10InspectContainer\x12$.dockview.v1.ContainerInspectRequest\x1a%.dockview.v1.ContainerInspectResponse\x12\\\n" +
-	"\x0fContainerAction\x12#.dockview.v1.ContainerActionRequest\x1a$.dockview.v1.ContainerActionResponse\x12a\n" +
-	"\x14StreamContainerStats\x12\".dockview.v1.ContainerStatsRequest\x1a#.dockview.v1.ContainerStatsResponse0\x01\x12Z\n" +
-	"\x13StreamContainerLogs\x12!.dockview.v1.ContainerLogsRequest\x1a\x1e.dockview.v1.ContainerLogBatch0\x01BHZFgithub.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1b\x06proto3"
+	"\x11LOG_STREAM_STDERR\x10\x022\xc1\x03\n" +
+	"\x10ContainerService\x12O\n" +
+	"\x0eListContainers\x12\x1d.hako.v1.ContainerListRequest\x1a\x1e.hako.v1.ContainerListResponse\x12W\n" +
+	"\x10InspectContainer\x12 .hako.v1.ContainerInspectRequest\x1a!.hako.v1.ContainerInspectResponse\x12T\n" +
+	"\x0fContainerAction\x12\x1f.hako.v1.ContainerActionRequest\x1a .hako.v1.ContainerActionResponse\x12Y\n" +
+	"\x14StreamContainerStats\x12\x1e.hako.v1.ContainerStatsRequest\x1a\x1f.hako.v1.ContainerStatsResponse0\x01\x12R\n" +
+	"\x13StreamContainerLogs\x12\x1d.hako.v1.ContainerLogsRequest\x1a\x1a.hako.v1.ContainerLogBatch0\x01B8Z6github.com/hako/hako/agent/internal/gen/hako/v1;hakov1b\x06proto3"
 
 var (
-	file_dockview_v1_container_proto_rawDescOnce sync.Once
-	file_dockview_v1_container_proto_rawDescData []byte
+	file_hako_v1_container_proto_rawDescOnce sync.Once
+	file_hako_v1_container_proto_rawDescData []byte
 )
 
-func file_dockview_v1_container_proto_rawDescGZIP() []byte {
-	file_dockview_v1_container_proto_rawDescOnce.Do(func() {
-		file_dockview_v1_container_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dockview_v1_container_proto_rawDesc), len(file_dockview_v1_container_proto_rawDesc)))
+func file_hako_v1_container_proto_rawDescGZIP() []byte {
+	file_hako_v1_container_proto_rawDescOnce.Do(func() {
+		file_hako_v1_container_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_hako_v1_container_proto_rawDesc), len(file_hako_v1_container_proto_rawDesc)))
 	})
-	return file_dockview_v1_container_proto_rawDescData
+	return file_hako_v1_container_proto_rawDescData
 }
 
-var file_dockview_v1_container_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_dockview_v1_container_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
-var file_dockview_v1_container_proto_goTypes = []any{
-	(ContainerState)(0),                // 0: dockview.v1.ContainerState
-	(ContainerActionType)(0),           // 1: dockview.v1.ContainerActionType
-	(LogStreamType)(0),                 // 2: dockview.v1.LogStreamType
-	(*ContainerPort)(nil),              // 3: dockview.v1.ContainerPort
-	(*ContainerSummary)(nil),           // 4: dockview.v1.ContainerSummary
-	(*ContainerMount)(nil),             // 5: dockview.v1.ContainerMount
-	(*ContainerNetworkAttachment)(nil), // 6: dockview.v1.ContainerNetworkAttachment
-	(*ContainerEnvVar)(nil),            // 7: dockview.v1.ContainerEnvVar
-	(*ContainerDetails)(nil),           // 8: dockview.v1.ContainerDetails
-	(*ContainerListRequest)(nil),       // 9: dockview.v1.ContainerListRequest
-	(*ContainerListResponse)(nil),      // 10: dockview.v1.ContainerListResponse
-	(*ContainerInspectRequest)(nil),    // 11: dockview.v1.ContainerInspectRequest
-	(*ContainerInspectResponse)(nil),   // 12: dockview.v1.ContainerInspectResponse
-	(*ContainerActionRequest)(nil),     // 13: dockview.v1.ContainerActionRequest
-	(*ContainerActionResponse)(nil),    // 14: dockview.v1.ContainerActionResponse
-	(*ContainerStatsRequest)(nil),      // 15: dockview.v1.ContainerStatsRequest
-	(*ContainerStatsResponse)(nil),     // 16: dockview.v1.ContainerStatsResponse
-	(*ContainerLogsRequest)(nil),       // 17: dockview.v1.ContainerLogsRequest
-	(*ContainerLogEntry)(nil),          // 18: dockview.v1.ContainerLogEntry
-	(*ContainerLogBatch)(nil),          // 19: dockview.v1.ContainerLogBatch
-	nil,                                // 20: dockview.v1.ContainerDetails.LabelsEntry
-	(*RequestMeta)(nil),                // 21: dockview.v1.RequestMeta
-	(*PaginationRequest)(nil),          // 22: dockview.v1.PaginationRequest
-	(*PaginationResponse)(nil),         // 23: dockview.v1.PaginationResponse
+var file_hako_v1_container_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_hako_v1_container_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_hako_v1_container_proto_goTypes = []any{
+	(ContainerState)(0),                // 0: hako.v1.ContainerState
+	(ContainerActionType)(0),           // 1: hako.v1.ContainerActionType
+	(LogStreamType)(0),                 // 2: hako.v1.LogStreamType
+	(*ContainerPort)(nil),              // 3: hako.v1.ContainerPort
+	(*ContainerSummary)(nil),           // 4: hako.v1.ContainerSummary
+	(*ContainerMount)(nil),             // 5: hako.v1.ContainerMount
+	(*ContainerNetworkAttachment)(nil), // 6: hako.v1.ContainerNetworkAttachment
+	(*ContainerEnvVar)(nil),            // 7: hako.v1.ContainerEnvVar
+	(*ContainerDetails)(nil),           // 8: hako.v1.ContainerDetails
+	(*ContainerListRequest)(nil),       // 9: hako.v1.ContainerListRequest
+	(*ContainerListResponse)(nil),      // 10: hako.v1.ContainerListResponse
+	(*ContainerInspectRequest)(nil),    // 11: hako.v1.ContainerInspectRequest
+	(*ContainerInspectResponse)(nil),   // 12: hako.v1.ContainerInspectResponse
+	(*ContainerActionRequest)(nil),     // 13: hako.v1.ContainerActionRequest
+	(*ContainerActionResponse)(nil),    // 14: hako.v1.ContainerActionResponse
+	(*ContainerStatsRequest)(nil),      // 15: hako.v1.ContainerStatsRequest
+	(*ContainerStatsResponse)(nil),     // 16: hako.v1.ContainerStatsResponse
+	(*ContainerLogsRequest)(nil),       // 17: hako.v1.ContainerLogsRequest
+	(*ContainerLogEntry)(nil),          // 18: hako.v1.ContainerLogEntry
+	(*ContainerLogBatch)(nil),          // 19: hako.v1.ContainerLogBatch
+	nil,                                // 20: hako.v1.ContainerDetails.LabelsEntry
+	(*RequestMeta)(nil),                // 21: hako.v1.RequestMeta
+	(*PaginationRequest)(nil),          // 22: hako.v1.PaginationRequest
+	(*PaginationResponse)(nil),         // 23: hako.v1.PaginationResponse
 }
-var file_dockview_v1_container_proto_depIdxs = []int32{
-	0,  // 0: dockview.v1.ContainerSummary.state:type_name -> dockview.v1.ContainerState
-	3,  // 1: dockview.v1.ContainerSummary.ports:type_name -> dockview.v1.ContainerPort
-	0,  // 2: dockview.v1.ContainerDetails.state:type_name -> dockview.v1.ContainerState
-	3,  // 3: dockview.v1.ContainerDetails.ports:type_name -> dockview.v1.ContainerPort
-	5,  // 4: dockview.v1.ContainerDetails.mounts:type_name -> dockview.v1.ContainerMount
-	6,  // 5: dockview.v1.ContainerDetails.networks:type_name -> dockview.v1.ContainerNetworkAttachment
-	7,  // 6: dockview.v1.ContainerDetails.env:type_name -> dockview.v1.ContainerEnvVar
-	20, // 7: dockview.v1.ContainerDetails.labels:type_name -> dockview.v1.ContainerDetails.LabelsEntry
-	21, // 8: dockview.v1.ContainerListRequest.meta:type_name -> dockview.v1.RequestMeta
-	22, // 9: dockview.v1.ContainerListRequest.pagination:type_name -> dockview.v1.PaginationRequest
-	4,  // 10: dockview.v1.ContainerListResponse.containers:type_name -> dockview.v1.ContainerSummary
-	23, // 11: dockview.v1.ContainerListResponse.pagination:type_name -> dockview.v1.PaginationResponse
-	21, // 12: dockview.v1.ContainerInspectRequest.meta:type_name -> dockview.v1.RequestMeta
-	8,  // 13: dockview.v1.ContainerInspectResponse.container:type_name -> dockview.v1.ContainerDetails
-	21, // 14: dockview.v1.ContainerActionRequest.meta:type_name -> dockview.v1.RequestMeta
-	1,  // 15: dockview.v1.ContainerActionRequest.action:type_name -> dockview.v1.ContainerActionType
-	21, // 16: dockview.v1.ContainerStatsRequest.meta:type_name -> dockview.v1.RequestMeta
-	21, // 17: dockview.v1.ContainerLogsRequest.meta:type_name -> dockview.v1.RequestMeta
-	2,  // 18: dockview.v1.ContainerLogEntry.stream:type_name -> dockview.v1.LogStreamType
-	18, // 19: dockview.v1.ContainerLogBatch.entries:type_name -> dockview.v1.ContainerLogEntry
-	9,  // 20: dockview.v1.ContainerService.ListContainers:input_type -> dockview.v1.ContainerListRequest
-	11, // 21: dockview.v1.ContainerService.InspectContainer:input_type -> dockview.v1.ContainerInspectRequest
-	13, // 22: dockview.v1.ContainerService.ContainerAction:input_type -> dockview.v1.ContainerActionRequest
-	15, // 23: dockview.v1.ContainerService.StreamContainerStats:input_type -> dockview.v1.ContainerStatsRequest
-	17, // 24: dockview.v1.ContainerService.StreamContainerLogs:input_type -> dockview.v1.ContainerLogsRequest
-	10, // 25: dockview.v1.ContainerService.ListContainers:output_type -> dockview.v1.ContainerListResponse
-	12, // 26: dockview.v1.ContainerService.InspectContainer:output_type -> dockview.v1.ContainerInspectResponse
-	14, // 27: dockview.v1.ContainerService.ContainerAction:output_type -> dockview.v1.ContainerActionResponse
-	16, // 28: dockview.v1.ContainerService.StreamContainerStats:output_type -> dockview.v1.ContainerStatsResponse
-	19, // 29: dockview.v1.ContainerService.StreamContainerLogs:output_type -> dockview.v1.ContainerLogBatch
+var file_hako_v1_container_proto_depIdxs = []int32{
+	0,  // 0: hako.v1.ContainerSummary.state:type_name -> hako.v1.ContainerState
+	3,  // 1: hako.v1.ContainerSummary.ports:type_name -> hako.v1.ContainerPort
+	0,  // 2: hako.v1.ContainerDetails.state:type_name -> hako.v1.ContainerState
+	3,  // 3: hako.v1.ContainerDetails.ports:type_name -> hako.v1.ContainerPort
+	5,  // 4: hako.v1.ContainerDetails.mounts:type_name -> hako.v1.ContainerMount
+	6,  // 5: hako.v1.ContainerDetails.networks:type_name -> hako.v1.ContainerNetworkAttachment
+	7,  // 6: hako.v1.ContainerDetails.env:type_name -> hako.v1.ContainerEnvVar
+	20, // 7: hako.v1.ContainerDetails.labels:type_name -> hako.v1.ContainerDetails.LabelsEntry
+	21, // 8: hako.v1.ContainerListRequest.meta:type_name -> hako.v1.RequestMeta
+	22, // 9: hako.v1.ContainerListRequest.pagination:type_name -> hako.v1.PaginationRequest
+	4,  // 10: hako.v1.ContainerListResponse.containers:type_name -> hako.v1.ContainerSummary
+	23, // 11: hako.v1.ContainerListResponse.pagination:type_name -> hako.v1.PaginationResponse
+	21, // 12: hako.v1.ContainerInspectRequest.meta:type_name -> hako.v1.RequestMeta
+	8,  // 13: hako.v1.ContainerInspectResponse.container:type_name -> hako.v1.ContainerDetails
+	21, // 14: hako.v1.ContainerActionRequest.meta:type_name -> hako.v1.RequestMeta
+	1,  // 15: hako.v1.ContainerActionRequest.action:type_name -> hako.v1.ContainerActionType
+	21, // 16: hako.v1.ContainerStatsRequest.meta:type_name -> hako.v1.RequestMeta
+	21, // 17: hako.v1.ContainerLogsRequest.meta:type_name -> hako.v1.RequestMeta
+	2,  // 18: hako.v1.ContainerLogEntry.stream:type_name -> hako.v1.LogStreamType
+	18, // 19: hako.v1.ContainerLogBatch.entries:type_name -> hako.v1.ContainerLogEntry
+	9,  // 20: hako.v1.ContainerService.ListContainers:input_type -> hako.v1.ContainerListRequest
+	11, // 21: hako.v1.ContainerService.InspectContainer:input_type -> hako.v1.ContainerInspectRequest
+	13, // 22: hako.v1.ContainerService.ContainerAction:input_type -> hako.v1.ContainerActionRequest
+	15, // 23: hako.v1.ContainerService.StreamContainerStats:input_type -> hako.v1.ContainerStatsRequest
+	17, // 24: hako.v1.ContainerService.StreamContainerLogs:input_type -> hako.v1.ContainerLogsRequest
+	10, // 25: hako.v1.ContainerService.ListContainers:output_type -> hako.v1.ContainerListResponse
+	12, // 26: hako.v1.ContainerService.InspectContainer:output_type -> hako.v1.ContainerInspectResponse
+	14, // 27: hako.v1.ContainerService.ContainerAction:output_type -> hako.v1.ContainerActionResponse
+	16, // 28: hako.v1.ContainerService.StreamContainerStats:output_type -> hako.v1.ContainerStatsResponse
+	19, // 29: hako.v1.ContainerService.StreamContainerLogs:output_type -> hako.v1.ContainerLogBatch
 	25, // [25:30] is the sub-list for method output_type
 	20, // [20:25] is the sub-list for method input_type
 	20, // [20:20] is the sub-list for extension type_name
@@ -1701,28 +1701,28 @@ var file_dockview_v1_container_proto_depIdxs = []int32{
 	0,  // [0:20] is the sub-list for field type_name
 }
 
-func init() { file_dockview_v1_container_proto_init() }
-func file_dockview_v1_container_proto_init() {
-	if File_dockview_v1_container_proto != nil {
+func init() { file_hako_v1_container_proto_init() }
+func file_hako_v1_container_proto_init() {
+	if File_hako_v1_container_proto != nil {
 		return
 	}
-	file_dockview_v1_common_proto_init()
+	file_hako_v1_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dockview_v1_container_proto_rawDesc), len(file_dockview_v1_container_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_hako_v1_container_proto_rawDesc), len(file_hako_v1_container_proto_rawDesc)),
 			NumEnums:      3,
 			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_dockview_v1_container_proto_goTypes,
-		DependencyIndexes: file_dockview_v1_container_proto_depIdxs,
-		EnumInfos:         file_dockview_v1_container_proto_enumTypes,
-		MessageInfos:      file_dockview_v1_container_proto_msgTypes,
+		GoTypes:           file_hako_v1_container_proto_goTypes,
+		DependencyIndexes: file_hako_v1_container_proto_depIdxs,
+		EnumInfos:         file_hako_v1_container_proto_enumTypes,
+		MessageInfos:      file_hako_v1_container_proto_msgTypes,
 	}.Build()
-	File_dockview_v1_container_proto = out.File
-	file_dockview_v1_container_proto_goTypes = nil
-	file_dockview_v1_container_proto_depIdxs = nil
+	File_hako_v1_container_proto = out.File
+	file_hako_v1_container_proto_goTypes = nil
+	file_hako_v1_container_proto_depIdxs = nil
 }

@@ -2,8 +2,8 @@ use crate::core::state::AppState;
 use crate::grpc::client::{map_image_pull_progress, map_image_summary};
 use crate::models::error::new_request_meta;
 use crate::models::{AppError, AppResult, DockerImage, ImagePruneResult, ImagePullProgress};
-use crate::proto::dockview::v1::image_service_client::ImageServiceClient;
-use crate::proto::dockview::v1::{
+use crate::proto::hako::v1::image_service_client::ImageServiceClient;
+use crate::proto::hako::v1::{
     ImageInspectRequest, ImageListRequest, ImagePruneRequest, ImagePullRequest,
     ImageRemoveRequest, ImageTagRequest,
 };

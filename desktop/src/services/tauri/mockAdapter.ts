@@ -32,7 +32,7 @@ import type {
   VolumePruneResult,
 } from '@/types/ipc';
 import type { IpcChannel } from './channel';
-import { IpcClientError, type DockviewIpcClient } from './client';
+import { IpcClientError, type HakoIpcClient } from './client';
 
 export const MOCK_DEFAULT_FINGERPRINT =
   '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
@@ -45,7 +45,7 @@ function makeId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function createMockIpcAdapter(): DockviewIpcClient {
+export function createMockIpcAdapter(): HakoIpcClient {
   const sshHosts: SshHostEntry[] = [
     {
       alias: 'prod-eu-1',
@@ -334,7 +334,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
           dangling: false,
           architecture: 'amd64',
           os: 'linux',
-          labels: { 'com.dockview.service': 'api-gateway' },
+          labels: { 'com.hako.service': 'api-gateway' },
         },
         {
           id: 'sha256:7a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a03',
@@ -486,7 +486,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
             },
           ],
           sizeBytes: 128 * 1024 * 1024,
-          labels: { 'com.dockview.service': 'api-gateway' },
+          labels: { 'com.hako.service': 'api-gateway' },
         },
         {
           name: 'postgres-primary-data',
@@ -503,7 +503,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
             },
           ],
           sizeBytes: 2480 * 1024 * 1024,
-          labels: { 'com.dockview.backup': 'daily' },
+          labels: { 'com.hako.backup': 'daily' },
         },
         {
           name: 'traefik-ingress-data',
@@ -606,8 +606,8 @@ export function createMockIpcAdapter(): DockviewIpcClient {
       [
         ...createBuiltInNetworks('eu1'),
         {
-          id: 'eu1-net-dockview-backend',
-          name: 'dockview-backend',
+          id: 'eu1-net-hako-backend',
+          name: 'hako-backend',
           driver: 'bridge',
           scope: 'local',
           internal: false,
@@ -635,7 +635,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
               macAddress: '02:42:ac:14:00:12',
             },
           ],
-          labels: { 'com.dockview.tier': 'backend' },
+          labels: { 'com.hako.tier': 'backend' },
         },
         {
           id: 'eu1-net-billing-internal',
@@ -664,8 +664,8 @@ export function createMockIpcAdapter(): DockviewIpcClient {
       [
         ...createBuiltInNetworks('core'),
         {
-          id: 'core-net-dockview-backend',
-          name: 'dockview-backend',
+          id: 'core-net-hako-backend',
+          name: 'hako-backend',
           driver: 'bridge',
           scope: 'local',
           internal: false,
@@ -697,14 +697,24 @@ export function createMockIpcAdapter(): DockviewIpcClient {
     highContrast: false,
     terminalTheme: 'auto',
     metricsIntervalSeconds: 2,
-    metricsTimelineMinutes: 15,
+    metricsTimelineMinutes: 1,
     logTailCap: 2000,
     terminalFontSize: 13,
+    reconnectOnStartup: true,
+    backgroundContainerStats: true,
+    lastSelectedServerId: null,
+    lastConnectedServerIds: [],
+    eventsRetentionDays: 7,
+    logsRetentionDays: 7,
   };
 
   const activeTimers = new Map<string, ReturnType<typeof setInterval>>();
   const seededHostMetricsServers = new Set<string>();
   const hostMetricsSeqByServer = new Map<string, number>();
+  const hostMetricsHistoryByServer = new Map<string, HostMetricsFrame[]>();
+  const containerStatsHistoryByKey = new Map<string, ContainerStatsFrame[]>();
+  const containerLogsHistoryByKey = new Map<string, ContainerLogEntry[]>();
+  const dockerEventsHistoryList: DockerEvent[] = [];
   const terminalSessions = new Map<
     string,
     {
@@ -734,7 +744,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
     if (state === 'DISCONNECTED' || state === 'AGENT_UNAVAILABLE') {
       throw new IpcClientError({
         code: 'AGENT_UNAVAILABLE',
-        message: 'Remote dockview agent is disconnected.',
+        message: 'Remote hako agent is disconnected.',
         serverId,
         retryable: true,
       });
@@ -989,6 +999,14 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         agentReachable,
         dockerReachable,
         latencyMs: agentReachable ? 14 : undefined,
+        agentMetrics: agentReachable
+          ? {
+              rssBytes: 18_400_000,
+              cpuPercent: 0.3,
+              memoryLimitBytes: 36 * 1024 * 1024,
+              goroutines: 14,
+            }
+          : undefined,
         checkedAt: nowIso(),
       };
     },
@@ -1064,7 +1082,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
           },
           {
             type: 'bind',
-            source: `/etc/dockview/services/${container.name}.yaml`,
+            source: `/etc/hako/services/${container.name}.yaml`,
             destination: '/etc/service/config.yaml',
             mode: 'ro',
             rw: false,
@@ -1075,7 +1093,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
             ? attachedNetworks
             : [
                 {
-                  networkName: 'dockview-backend',
+                  networkName: 'hako-backend',
                   ipAddress: '172.20.0.14',
                   gateway: '172.20.0.1',
                   macAddress: '02:42:ac:14:00:0e',
@@ -1089,7 +1107,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
           { key: 'METRICS_PORT', value: '9090', sensitive: false },
         ],
         labels: {
-          'com.dockview.managed': 'true',
+          'com.hako.managed': 'true',
           'org.opencontainers.image.title': container.name,
         },
       };
@@ -1139,6 +1157,11 @@ export function createMockIpcAdapter(): DockviewIpcClient {
       }
     },
 
+    async containerStatsHistory(serverId: string, containerId: string) {
+      const key = `${serverId}:${containerId}`;
+      return [...(containerStatsHistoryByKey.get(key) ?? [])];
+    },
+
     async containerStatsStart(
       serverId: string,
       containerIds: string[],
@@ -1151,7 +1174,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         tick += 1;
         for (const cid of containerIds) {
           const baseCpu = 6 + ((tick * 3 + cid.length) % 24);
-          channel.emit({
+          const frame: ContainerStatsFrame = {
             containerId: cid,
             timestamp: nowIso(),
             cpuPercent: Number((baseCpu + Math.sin(tick / 2) * 2.5).toFixed(1)),
@@ -1161,7 +1184,13 @@ export function createMockIpcAdapter(): DockviewIpcClient {
             networkTxBytesPerSec: (8 + (tick % 11)) * 1024,
             blockReadBytesPerSec: (4 + (tick % 7)) * 1024,
             blockWriteBytesPerSec: (2 + (tick % 5)) * 1024,
-          });
+          };
+          const key = `${serverId}:${cid}`;
+          const prev = containerStatsHistoryByKey.get(key) ?? [];
+          prev.push(frame);
+          if (prev.length > 3600) prev.shift();
+          containerStatsHistoryByKey.set(key, prev);
+          channel.emit(frame);
         }
       };
       emitBatch();
@@ -1176,6 +1205,15 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         clearInterval(timer);
         activeTimers.delete(sessionId);
       }
+    },
+
+    async hostMetricsHistory(serverId: string) {
+      const cutoff = Date.now() - 60 * 60 * 1000;
+      const list = hostMetricsHistoryByServer.get(serverId) ?? [];
+      return list.filter((frame) => {
+        const ts = Date.parse(frame.timestamp);
+        return !Number.isFinite(ts) || ts >= cutoff;
+      });
     },
 
     async hostMetricsStart(
@@ -1241,11 +1279,27 @@ export function createMockIpcAdapter(): DockviewIpcClient {
           diskTotalBytes: 200 * 1024 * 1024 * 1024,
           networkRxBytesPerSec: Math.round(Math.max(24, rxKiB) * 1024),
           networkTxBytesPerSec: Math.round(Math.max(12, txKiB) * 1024),
+          agentRssBytes: Math.round((17.8 + Math.sin(seq * 0.21) * 1.4) * 1024 * 1024),
+          agentCpuPercent: Number((0.35 + Math.abs(Math.sin(seq * 0.19)) * 0.45).toFixed(2)),
+          agentMemoryLimitBytes: 36 * 1024 * 1024,
+          agentGoroutines: 14 + (seq % 3),
         };
       };
 
       const nowMs = Date.now();
       let seq = hostMetricsSeqByServer.get(serverId) ?? 0;
+
+      const recordAndEmit = (frame: HostMetricsFrame) => {
+        const prev = hostMetricsHistoryByServer.get(serverId) ?? [];
+        const cutoff = Date.now() - 60 * 60 * 1000;
+        const retained = prev.filter((item) => {
+          const ts = Date.parse(item.timestamp);
+          return !Number.isFinite(ts) || ts >= cutoff;
+        });
+        retained.push(frame);
+        hostMetricsHistoryByServer.set(serverId, retained.slice(-3600));
+        channel.emit(frame);
+      };
 
       if (!seededHostMetricsServers.has(serverId)) {
         seededHostMetricsServers.add(serverId);
@@ -1254,7 +1308,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         for (let i = totalHistoryPoints; i >= 1; i -= 1) {
           if (channel.isClosed) break;
           seq += 1;
-          channel.emit(buildFrame(nowMs - i * historyStepMs, seq));
+          recordAndEmit(buildFrame(nowMs - i * historyStepMs, seq));
         }
       }
 
@@ -1262,7 +1316,7 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         if (channel.isClosed) return;
         seq += 1;
         hostMetricsSeqByServer.set(serverId, seq);
-        channel.emit(buildFrame(Date.now(), seq));
+        recordAndEmit(buildFrame(Date.now(), seq));
       };
       emitFrame();
       const timer = setInterval(emitFrame, Math.max(500, intervalSeconds * 1000));
@@ -1278,13 +1332,19 @@ export function createMockIpcAdapter(): DockviewIpcClient {
       }
     },
 
+    async dockerEventsHistory(serverId?: string) {
+      return dockerEventsHistoryList
+        .filter((event) => !serverId || event.serverId === serverId)
+        .slice(0, 50);
+    },
+
     async dockerEventsStart(serverId: string, channel: IpcChannel<DockerEvent>) {
       const sessionId = makeId('events');
       const server = servers.find((s) => s.id === serverId);
       const list = containersByServer.get(serverId) ?? [];
       const sampleName = list[0]?.name ?? 'api-gateway';
       const sampleId = list[0]?.id ?? 'a1f92c84d110';
-      channel.emit({
+      const event: DockerEvent = {
         id: makeId('evt'),
         serverId,
         serverName: server?.name ?? serverId,
@@ -1293,7 +1353,12 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         actorName: sampleName,
         actorId: sampleId,
         timestamp: nowIso(),
-      });
+      };
+      dockerEventsHistoryList.unshift(event);
+      if (dockerEventsHistoryList.length > 100) {
+        dockerEventsHistoryList.length = 100;
+      }
+      channel.emit(event);
       const timer = setInterval(() => {
         if (channel.isClosed) return;
         channel.emit({
@@ -1319,8 +1384,21 @@ export function createMockIpcAdapter(): DockviewIpcClient {
       }
     },
 
+    async logsHistory(serverId: string, containerId: string, limit = 2000) {
+      const key = `${serverId}:${containerId}`;
+      const list = containerLogsHistoryByKey.get(key) ?? [];
+      return list.slice(Math.max(0, list.length - limit));
+    },
+
     async logsStart(request: LogRequest, channel: IpcChannel<ContainerLogBatch>) {
       const sessionId = makeId('logs');
+      const key = `${request.serverId}:${request.containerId}`;
+      const appendMockLogs = (batchEntries: ContainerLogEntry[]) => {
+        const prev = containerLogsHistoryByKey.get(key) ?? [];
+        prev.push(...batchEntries);
+        if (prev.length > 5000) prev.splice(0, prev.length - 5000);
+        containerLogsHistoryByKey.set(key, prev);
+      };
       const initialLines = [
         { stream: 'stdout' as const, message: 'Starting service worker pool (workers=4)' },
         { stream: 'stdout' as const, message: 'Listening on tcp://0.0.0.0:8080' },
@@ -1328,13 +1406,15 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         { stream: 'stderr' as const, message: 'WARN: slow query detected (142ms) on idx_sessions' },
         { stream: 'stdout' as const, message: 'GET /healthz 200 1.2ms' },
       ];
+      const mappedInitial: ContainerLogEntry[] = initialLines.map((l) => ({
+        timestamp: nowIso(),
+        stream: l.stream,
+        message: l.message,
+      }));
+      appendMockLogs(mappedInitial);
       channel.emit({
         sessionId,
-        entries: initialLines.map((l) => ({
-          timestamp: nowIso(),
-          stream: l.stream,
-          message: l.message,
-        })),
+        entries: mappedInitial,
         droppedCount: 0,
       });
 
@@ -1343,18 +1423,18 @@ export function createMockIpcAdapter(): DockviewIpcClient {
         const timer = setInterval(() => {
           if (channel.isClosed) return;
           seq += 1;
+          const entry: ContainerLogEntry = {
+            timestamp: nowIso(),
+            stream: seq % 7 === 0 ? 'stderr' : 'stdout',
+            message:
+              seq % 7 === 0
+                ? `WARN: request retry #${seq} succeeded in 19ms`
+                : `INFO: processed batch seq=${seq} status=ok`,
+          };
+          appendMockLogs([entry]);
           channel.emit({
             sessionId,
-            entries: [
-              {
-                timestamp: nowIso(),
-                stream: seq % 7 === 0 ? 'stderr' : 'stdout',
-                message:
-                  seq % 7 === 0
-                    ? `WARN: request retry #${seq} succeeded in 19ms`
-                    : `INFO: processed batch seq=${seq} status=ok`,
-              },
-            ],
+            entries: [entry],
             droppedCount: 0,
           });
         }, 1200);
@@ -1882,6 +1962,62 @@ export function createMockIpcAdapter(): DockviewIpcClient {
 
     async certificatesList() {
       return certificates.map((c) => ({ ...c }));
+    },
+
+    async storageSummary() {
+      let metricsCount = 0;
+      for (const frames of hostMetricsHistoryByServer.values()) {
+        metricsCount += frames.length;
+      }
+      let statsCount = 0;
+      for (const frames of containerStatsHistoryByKey.values()) {
+        statsCount += frames.length;
+      }
+      let logsCount = 0;
+      let logsBytes = 0;
+      for (const rows of containerLogsHistoryByKey.values()) {
+        logsCount += rows.length;
+        for (const r of rows) {
+          logsBytes += r.timestamp.length + r.stream.length + r.message.length + 24;
+        }
+      }
+      const eventsCount = dockerEventsHistoryList.length;
+      const eventsBytes = eventsCount * 160;
+      const metricsBytes = metricsCount * 128;
+      const statsBytes = statsCount * 96;
+      const dbBytes = 65536 + logsBytes + eventsBytes + metricsBytes + statsBytes;
+      return {
+        dbPath: '~/Library/Application Support/io.hako.desktop/hako.sqlite',
+        dbBytes,
+        cacheBytes: 0,
+        totalBytes: dbBytes,
+        eventsCount,
+        eventsBytes,
+        logsCount,
+        logsBytes,
+        metricsCount,
+        metricsBytes,
+        statsCount,
+        statsBytes,
+        historyCount: 0,
+        historyBytes: 0,
+      };
+    },
+
+    async storageClearCache() {
+      hostMetricsHistoryByServer.clear();
+      containerStatsHistoryByKey.clear();
+      return this.storageSummary();
+    },
+
+    async storageClearHistory(scope: 'events' | 'logs' | 'all') {
+      if (scope === 'events' || scope === 'all') {
+        dockerEventsHistoryList.length = 0;
+      }
+      if (scope === 'logs' || scope === 'all') {
+        containerLogsHistoryByKey.clear();
+      }
+      return this.storageSummary();
     },
   };
 }

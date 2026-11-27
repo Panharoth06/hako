@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import AppHeader from '@/components/layout/AppHeader.vue';
 import AppSidebar from '@/components/layout/AppSidebar.vue';
 import CommandPaletteDialog from '@/components/layout/CommandPaletteDialog.vue';
 import { usePlatformShortcuts } from '@/composables/usePlatformShortcuts';
 
+const route = useRoute();
+const isFullHeightRoute = computed(() => Boolean(route?.meta?.fullHeight));
 const commandPaletteOpen = ref(false);
 const { isCommandShortcut } = usePlatformShortcuts();
 
@@ -41,9 +44,17 @@ onUnmounted(() => {
       <main
         id="main-content"
         tabindex="-1"
-        class="flex-1 overflow-y-auto dv-scroll px-4 py-5 focus:outline-none sm:px-6 sm:py-6"
+        :class="[
+          'flex-1 dv-scroll px-4 py-5 focus:outline-none sm:px-6 sm:py-6',
+          isFullHeightRoute ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-y-auto',
+        ]"
       >
-        <div class="mx-auto w-full max-w-screen-2xl">
+        <div
+          :class="[
+            'mx-auto w-full max-w-screen-2xl',
+            isFullHeightRoute && 'flex min-h-0 flex-1 flex-col',
+          ]"
+        >
           <slot />
         </div>
       </main>

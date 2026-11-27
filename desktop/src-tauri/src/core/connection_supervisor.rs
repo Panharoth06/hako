@@ -8,8 +8,8 @@ use crate::models::{
     HealthStatus, Server, ServerInfo, TransportMode,
 };
 use crate::models::error::new_request_meta;
-use crate::proto::dockview::v1::system_service_client::SystemServiceClient;
-use crate::proto::dockview::v1::{AgentInfoRequest, HealthCheckRequest};
+use crate::proto::hako::v1::system_service_client::SystemServiceClient;
+use crate::proto::hako::v1::{AgentInfoRequest, HealthCheckRequest};
 use crate::security::credentials::CredentialStore;
 use crate::ssh::tunnel::SshSession;
 use rand::Rng;
@@ -22,6 +22,7 @@ use tokio::sync::{mpsc, oneshot};
 use tonic::transport::Channel;
 
 pub const CONNECTION_STATUS_EVENT: &str = "server:connection-status";
+pub const HEALTH_STATUS_EVENT: &str = "server:health-status";
 
 enum SupervisorMsg {
     Connect(oneshot::Sender<AppResult<ConnectionStatus>>),
@@ -221,6 +222,12 @@ impl ActorContext {
         }
     }
 
+    fn emit_health(&self, health: &HealthStatus) {
+        if let Some(app) = &self.app_handle {
+            let _ = app.emit(HEALTH_STATUS_EVENT, health);
+        }
+    }
+
     async fn establish_transport(&self) -> AppResult<(Channel, Option<SshSession>)> {
         match self.server.transport_mode {
             TransportMode::Ssh => {
@@ -353,6 +360,7 @@ async fn do_connect(ctx: &ActorContext, state: &mut ActorState) -> AppResult<Con
             match probe_health(&ctx.server.id, channel.clone()).await {
                 Ok(health) => {
                     set_status(ctx, state, health.state, health.error.clone());
+                    ctx.emit_health(&health);
                     let _ = ctx
                         .db
                         .record_connection_event(&ctx.server.id, health.state.as_str(), None)
@@ -391,6 +399,7 @@ async fn check_health(ctx: &ActorContext, state: &mut ActorState) -> AppResult<H
             agent_reachable: false,
             docker_reachable: false,
             latency_ms: None,
+            agent_metrics: None,
             error: state.status.error.clone(),
             checked_at: now_utc_rfc3339(),
         });
@@ -399,6 +408,7 @@ async fn check_health(ctx: &ActorContext, state: &mut ActorState) -> AppResult<H
     match probe_health(&ctx.server.id, channel).await {
         Ok(health) => {
             set_status(ctx, state, health.state, health.error.clone());
+            ctx.emit_health(&health);
             Ok(health)
         }
         Err(err) => {
@@ -410,6 +420,7 @@ async fn check_health(ctx: &ActorContext, state: &mut ActorState) -> AppResult<H
                 agent_reachable: false,
                 docker_reachable: false,
                 latency_ms: None,
+                agent_metrics: None,
                 error: Some(err),
                 checked_at: now_utc_rfc3339(),
             })

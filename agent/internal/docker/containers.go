@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 // ValidateContainerID rejects empty or path-unsafe container identifiers.
 func ValidateContainerID(id string) error {
 	if id == "" || len(id) > 128 {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "container_id must be 1..128 characters",
 		}
 	}
@@ -28,14 +28,14 @@ func ValidateContainerID(id string) error {
 			c == '_' || c == '-' || c == '.'
 		if !valid {
 			return &Error{
-				Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+				Code:    hakov1.ErrorCode_INVALID_REQUEST,
 				Message: "container_id contains invalid characters",
 			}
 		}
 	}
 	if strings.Contains(id, "..") {
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "container_id must not contain '..'",
 		}
 	}
@@ -109,25 +109,25 @@ type dockerContainerInspectJSON struct {
 }
 
 // ListContainers fetches containers from Docker Engine using slim JSON decoding.
-func (c *Client) ListContainers(ctx context.Context) ([]*dockviewv1.ContainerSummary, error) {
+func (c *Client) ListContainers(ctx context.Context) ([]*hakov1.ContainerSummary, error) {
 	var raw []dockerContainerSummaryJSON
 	if err := c.DoJSON(ctx, http.MethodGet, "/containers/json?all=1", nil, &raw); err != nil {
 		return nil, err
 	}
 
-	out := make([]*dockviewv1.ContainerSummary, 0, len(raw))
+	out := make([]*hakov1.ContainerSummary, 0, len(raw))
 	for _, item := range raw {
 		name := ""
 		if len(item.Names) > 0 {
 			name = strings.TrimPrefix(item.Names[0], "/")
 		}
-		ports := make([]*dockviewv1.ContainerPort, 0, len(item.Ports))
+		ports := make([]*hakov1.ContainerPort, 0, len(item.Ports))
 		for _, p := range item.Ports {
 			proto := p.Type
 			if proto == "" {
 				proto = "tcp"
 			}
-			ports = append(ports, &dockviewv1.ContainerPort{
+			ports = append(ports, &hakov1.ContainerPort{
 				PrivatePort: p.PrivatePort,
 				PublicPort:  p.PublicPort,
 				Protocol:    proto,
@@ -135,7 +135,7 @@ func (c *Client) ListContainers(ctx context.Context) ([]*dockviewv1.ContainerSum
 			})
 		}
 
-		out = append(out, &dockviewv1.ContainerSummary{
+		out = append(out, &hakov1.ContainerSummary{
 			Id:              item.ID,
 			Name:            name,
 			Image:           item.Image,
@@ -151,7 +151,7 @@ func (c *Client) ListContainers(ctx context.Context) ([]*dockviewv1.ContainerSum
 }
 
 // InspectContainer fetches slim container inspection details including mounts, networks, and env.
-func (c *Client) InspectContainer(ctx context.Context, containerID string) (*dockviewv1.ContainerDetails, bool, error) {
+func (c *Client) InspectContainer(ctx context.Context, containerID string) (*hakov1.ContainerDetails, bool, error) {
 	if err := ValidateContainerID(containerID); err != nil {
 		return nil, false, err
 	}
@@ -161,9 +161,9 @@ func (c *Client) InspectContainer(ctx context.Context, containerID string) (*doc
 		return nil, false, err
 	}
 
-	mounts := make([]*dockviewv1.ContainerMount, 0, len(raw.Mounts))
+	mounts := make([]*hakov1.ContainerMount, 0, len(raw.Mounts))
 	for _, m := range raw.Mounts {
-		mounts = append(mounts, &dockviewv1.ContainerMount{
+		mounts = append(mounts, &hakov1.ContainerMount{
 			Type:        m.Type,
 			Source:      m.Source,
 			Destination: m.Destination,
@@ -172,9 +172,9 @@ func (c *Client) InspectContainer(ctx context.Context, containerID string) (*doc
 		})
 	}
 
-	networks := make([]*dockviewv1.ContainerNetworkAttachment, 0, len(raw.NetworkSettings.Networks))
+	networks := make([]*hakov1.ContainerNetworkAttachment, 0, len(raw.NetworkSettings.Networks))
 	for netName, n := range raw.NetworkSettings.Networks {
-		networks = append(networks, &dockviewv1.ContainerNetworkAttachment{
+		networks = append(networks, &hakov1.ContainerNetworkAttachment{
 			NetworkName: netName,
 			IpAddress:   n.IPAddress,
 			Gateway:     n.Gateway,
@@ -182,11 +182,11 @@ func (c *Client) InspectContainer(ctx context.Context, containerID string) (*doc
 		})
 	}
 
-	ports := make([]*dockviewv1.ContainerPort, 0, len(raw.NetworkSettings.Ports))
+	ports := make([]*hakov1.ContainerPort, 0, len(raw.NetworkSettings.Ports))
 	for portProto, bindings := range raw.NetworkSettings.Ports {
 		priv, proto := parsePortProto(portProto)
 		if len(bindings) == 0 {
-			ports = append(ports, &dockviewv1.ContainerPort{
+			ports = append(ports, &hakov1.ContainerPort{
 				PrivatePort: priv,
 				Protocol:    proto,
 			})
@@ -194,7 +194,7 @@ func (c *Client) InspectContainer(ctx context.Context, containerID string) (*doc
 		}
 		for _, b := range bindings {
 			pub, _ := strconv.ParseUint(b.HostPort, 10, 32)
-			ports = append(ports, &dockviewv1.ContainerPort{
+			ports = append(ports, &hakov1.ContainerPort{
 				PrivatePort: priv,
 				PublicPort:  uint32(pub),
 				Protocol:    proto,
@@ -203,17 +203,17 @@ func (c *Client) InspectContainer(ctx context.Context, containerID string) (*doc
 		}
 	}
 
-	envs := make([]*dockviewv1.ContainerEnvVar, 0, len(raw.Config.Env))
+	envs := make([]*hakov1.ContainerEnvVar, 0, len(raw.Config.Env))
 	for _, entry := range raw.Config.Env {
 		key, val, _ := strings.Cut(entry, "=")
-		envs = append(envs, &dockviewv1.ContainerEnvVar{
+		envs = append(envs, &hakov1.ContainerEnvVar{
 			Key:       key,
 			Value:     val,
 			Sensitive: IsSensitiveEnvKey(key),
 		})
 	}
 
-	details := &dockviewv1.ContainerDetails{
+	details := &hakov1.ContainerDetails{
 		Id:              raw.ID,
 		Name:            strings.TrimPrefix(raw.Name, "/"),
 		Image:           raw.Config.Image,
@@ -235,32 +235,32 @@ func (c *Client) InspectContainer(ctx context.Context, containerID string) (*doc
 }
 
 // ContainerAction executes a typed container lifecycle operation.
-func (c *Client) ContainerAction(ctx context.Context, containerID string, action dockviewv1.ContainerActionType, timeoutSeconds int64, force bool) error {
+func (c *Client) ContainerAction(ctx context.Context, containerID string, action hakov1.ContainerActionType, timeoutSeconds int64, force bool) error {
 	if err := ValidateContainerID(containerID); err != nil {
 		return err
 	}
 	escaped := url.PathEscape(containerID)
 
 	switch action {
-	case dockviewv1.ContainerActionType_CONTAINER_START:
+	case hakov1.ContainerActionType_CONTAINER_START:
 		return c.DoJSON(ctx, http.MethodPost, "/containers/"+escaped+"/start", nil, nil)
-	case dockviewv1.ContainerActionType_CONTAINER_STOP:
+	case hakov1.ContainerActionType_CONTAINER_STOP:
 		path := "/containers/" + escaped + "/stop"
 		if timeoutSeconds > 0 {
 			path += "?t=" + strconv.FormatInt(timeoutSeconds, 10)
 		}
 		return c.DoJSON(ctx, http.MethodPost, path, nil, nil)
-	case dockviewv1.ContainerActionType_CONTAINER_RESTART:
+	case hakov1.ContainerActionType_CONTAINER_RESTART:
 		path := "/containers/" + escaped + "/restart"
 		if timeoutSeconds > 0 {
 			path += "?t=" + strconv.FormatInt(timeoutSeconds, 10)
 		}
 		return c.DoJSON(ctx, http.MethodPost, path, nil, nil)
-	case dockviewv1.ContainerActionType_CONTAINER_PAUSE:
+	case hakov1.ContainerActionType_CONTAINER_PAUSE:
 		return c.DoJSON(ctx, http.MethodPost, "/containers/"+escaped+"/pause", nil, nil)
-	case dockviewv1.ContainerActionType_CONTAINER_UNPAUSE:
+	case hakov1.ContainerActionType_CONTAINER_UNPAUSE:
 		return c.DoJSON(ctx, http.MethodPost, "/containers/"+escaped+"/unpause", nil, nil)
-	case dockviewv1.ContainerActionType_CONTAINER_REMOVE:
+	case hakov1.ContainerActionType_CONTAINER_REMOVE:
 		path := "/containers/" + escaped
 		if force {
 			path += "?force=1"
@@ -268,7 +268,7 @@ func (c *Client) ContainerAction(ctx context.Context, containerID string, action
 		return c.DoJSON(ctx, http.MethodDelete, path, nil, nil)
 	default:
 		return &Error{
-			Code:    dockviewv1.ErrorCode_INVALID_REQUEST,
+			Code:    hakov1.ErrorCode_INVALID_REQUEST,
 			Message: "unsupported container action",
 		}
 	}
@@ -297,22 +297,22 @@ func IsSensitiveEnvKey(key string) bool {
 	return upper == "PWD" || strings.HasSuffix(upper, "_KEY") || strings.HasSuffix(upper, "_PWD")
 }
 
-func parseContainerState(raw string) dockviewv1.ContainerState {
+func parseContainerState(raw string) hakov1.ContainerState {
 	switch strings.ToLower(raw) {
 	case "running":
-		return dockviewv1.ContainerState_CONTAINER_STATE_RUNNING
+		return hakov1.ContainerState_CONTAINER_STATE_RUNNING
 	case "paused":
-		return dockviewv1.ContainerState_CONTAINER_STATE_PAUSED
+		return hakov1.ContainerState_CONTAINER_STATE_PAUSED
 	case "exited":
-		return dockviewv1.ContainerState_CONTAINER_STATE_EXITED
+		return hakov1.ContainerState_CONTAINER_STATE_EXITED
 	case "created":
-		return dockviewv1.ContainerState_CONTAINER_STATE_CREATED
+		return hakov1.ContainerState_CONTAINER_STATE_CREATED
 	case "restarting":
-		return dockviewv1.ContainerState_CONTAINER_STATE_RESTARTING
+		return hakov1.ContainerState_CONTAINER_STATE_RESTARTING
 	case "dead":
-		return dockviewv1.ContainerState_CONTAINER_STATE_DEAD
+		return hakov1.ContainerState_CONTAINER_STATE_DEAD
 	default:
-		return dockviewv1.ContainerState_CONTAINER_STATE_UNSPECIFIED
+		return hakov1.ContainerState_CONTAINER_STATE_UNSPECIFIED
 	}
 }
 

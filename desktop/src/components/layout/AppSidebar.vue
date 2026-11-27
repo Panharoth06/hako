@@ -138,9 +138,7 @@ function navTooltipText(item: NavItem): string {
           <BrandMark :size="20" />
         </div>
         <div class="min-w-0">
-          <span class="block truncate text-body font-semibold tracking-tight text-fg">
-            dockview
-          </span>
+          <span class="block truncate text-body font-semibold tracking-tight text-fg"> Hako </span>
         </div>
       </div>
 

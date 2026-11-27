@@ -8,15 +8,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 type dockerStatsJSON struct {
 	Read     string `json:"read"`
 	CPUStats struct {
 		CPUUsage struct {
-			TotalUsage uint64 `json:"total_usage"`
+			TotalUsage  uint64   `json:"total_usage"`
+			PercpuUsage []uint64 `json:"percpu_usage"`
 		} `json:"cpu_usage"`
 		SystemCPUUsage uint64 `json:"system_cpu_usage"`
 		OnlineCPUs     uint32 `json:"online_cpus"`
@@ -44,21 +45,29 @@ type dockerStatsJSON struct {
 	} `json:"blkio_stats"`
 }
 
-type prevContainerIO struct {
-	rxBytes    uint64
-	txBytes    uint64
-	blkRead    uint64
-	blkWrite   uint64
-	sampledAt  time.Time
+type prevContainerSample struct {
+	cpuTotal  uint64
+	systemCPU uint64
+	rxBytes   uint64
+	txBytes   uint64
+	blkRead   uint64
+	blkWrite  uint64
+	sampledAt time.Time
 }
+
+const (
+	maxStatsBaselineAge = 30 * time.Second
+	maxStatsCacheAge    = 60 * time.Second
+)
 
 // ContainerStatsPool collects per-container stats through a bounded worker pool.
 type ContainerStatsPool struct {
 	client     *docker.Client
 	maxWorkers int
+	now        func() time.Time
 
 	mu   sync.Mutex
-	prev map[string]prevContainerIO
+	prev map[string]prevContainerSample
 }
 
 // NewContainerStatsPool constructs a bounded container stats collector.
@@ -69,12 +78,13 @@ func NewContainerStatsPool(client *docker.Client, maxWorkers int) *ContainerStat
 	return &ContainerStatsPool{
 		client:     client,
 		maxWorkers: maxWorkers,
-		prev:       make(map[string]prevContainerIO),
+		now:        time.Now,
+		prev:       make(map[string]prevContainerSample),
 	}
 }
 
 // CollectBatch fetches stats for unique containerIDs with at most maxWorkers in flight.
-func (p *ContainerStatsPool) CollectBatch(ctx context.Context, containerIDs []string) []*dockviewv1.ContainerStatsResponse {
+func (p *ContainerStatsPool) CollectBatch(ctx context.Context, containerIDs []string) []*hakov1.ContainerStatsResponse {
 	unique := dedupeValidIDs(containerIDs)
 	if len(unique) == 0 {
 		return nil
@@ -92,7 +102,7 @@ func (p *ContainerStatsPool) CollectBatch(ctx context.Context, containerIDs []st
 	close(jobs)
 
 	var mu sync.Mutex
-	results := make([]*dockviewv1.ContainerStatsResponse, 0, len(unique))
+	results := make([]*hakov1.ContainerStatsResponse, 0, len(unique))
 
 	var wg sync.WaitGroup
 	for i := 0; i < workers; i++ {
@@ -115,20 +125,35 @@ func (p *ContainerStatsPool) CollectBatch(ctx context.Context, containerIDs []st
 		}()
 	}
 	wg.Wait()
+	p.pruneStale()
 	return results
 }
 
-func (p *ContainerStatsPool) fetchOne(ctx context.Context, containerID string) (*dockviewv1.ContainerStatsResponse, error) {
+func (p *ContainerStatsPool) pruneStale() {
+	cutoff := p.now().UTC().Add(-maxStatsCacheAge)
+	p.mu.Lock()
+	for id, sample := range p.prev {
+		if sample.sampledAt.Before(cutoff) {
+			delete(p.prev, id)
+		}
+	}
+	p.mu.Unlock()
+}
+
+func (p *ContainerStatsPool) fetchOne(ctx context.Context, containerID string) (*hakov1.ContainerStatsResponse, error) {
 	var raw dockerStatsJSON
-	path := fmt.Sprintf("/containers/%s/stats?stream=false", url.PathEscape(containerID))
+	path := fmt.Sprintf("/containers/%s/stats?stream=false&one-shot=true", url.PathEscape(containerID))
 	if err := p.client.DoJSON(ctx, http.MethodGet, path, nil, &raw); err != nil {
 		return nil, err
 	}
 
-	now := time.Now().UTC()
+	now := p.now().UTC()
 	cpuPercent := computeContainerCPUPercent(&raw)
 
 	cache := raw.MemoryStats.Stats["inactive_file"]
+	if cache == 0 {
+		cache = raw.MemoryStats.Stats["total_inactive_file"]
+	}
 	if cache == 0 {
 		cache = raw.MemoryStats.Stats["cache"]
 	}
@@ -157,7 +182,16 @@ func (p *ContainerStatsPool) fetchOne(ctx context.Context, containerID string) (
 	p.mu.Lock()
 	if prev, ok := p.prev[containerID]; ok {
 		dt := now.Sub(prev.sampledAt).Seconds()
-		if dt > 0 {
+		if dt > 0 && now.Sub(prev.sampledAt) <= maxStatsBaselineAge {
+			if raw.PreCPUStats.SystemCPUUsage == 0 {
+				cpuPercent = computeContainerCPUFromTotals(
+					raw.CPUStats.CPUUsage.TotalUsage,
+					prev.cpuTotal,
+					raw.CPUStats.SystemCPUUsage,
+					prev.systemCPU,
+					onlineCPUs(&raw),
+				)
+			}
 			if rxTotal >= prev.rxBytes {
 				rxRate = float64(rxTotal-prev.rxBytes) / dt
 			}
@@ -172,7 +206,9 @@ func (p *ContainerStatsPool) fetchOne(ctx context.Context, containerID string) (
 			}
 		}
 	}
-	p.prev[containerID] = prevContainerIO{
+	p.prev[containerID] = prevContainerSample{
+		cpuTotal:  raw.CPUStats.CPUUsage.TotalUsage,
+		systemCPU: raw.CPUStats.SystemCPUUsage,
 		rxBytes:   rxTotal,
 		txBytes:   txTotal,
 		blkRead:   blkRead,
@@ -181,7 +217,7 @@ func (p *ContainerStatsPool) fetchOne(ctx context.Context, containerID string) (
 	}
 	p.mu.Unlock()
 
-	return &dockviewv1.ContainerStatsResponse{
+	return &hakov1.ContainerStatsResponse{
 		ContainerId:          containerID,
 		TimestampUnixMs:      now.UnixMilli(),
 		CpuPercent:           cpuPercent,
@@ -196,7 +232,7 @@ func (p *ContainerStatsPool) fetchOne(ctx context.Context, containerID string) (
 
 // Stream polls container stats via the bounded pool and pushes frames to send
 // through a size-1 coalescing buffer per container.
-func (p *ContainerStatsPool) Stream(ctx context.Context, containerIDs []string, intervalSeconds uint32, send func(*dockviewv1.ContainerStatsResponse) error) error {
+func (p *ContainerStatsPool) Stream(ctx context.Context, containerIDs []string, intervalSeconds uint32, send func(*hakov1.ContainerStatsResponse) error) error {
 	interval := time.Duration(intervalSeconds) * time.Second
 	if interval <= 0 {
 		interval = 2 * time.Second
@@ -234,17 +270,34 @@ func (p *ContainerStatsPool) Stream(ctx context.Context, containerIDs []string, 
 	}
 }
 
-func computeContainerCPUPercent(raw *dockerStatsJSON) float64 {
-	cpuDelta := float64(raw.CPUStats.CPUUsage.TotalUsage - raw.PreCPUStats.CPUUsage.TotalUsage)
-	systemDelta := float64(raw.CPUStats.SystemCPUUsage - raw.PreCPUStats.SystemCPUUsage)
-	if cpuDelta <= 0 || systemDelta <= 0 {
-		return 0
-	}
+func onlineCPUs(raw *dockerStatsJSON) float64 {
 	cpus := float64(raw.CPUStats.OnlineCPUs)
+	if cpus <= 0 {
+		cpus = float64(len(raw.CPUStats.CPUUsage.PercpuUsage))
+	}
 	if cpus <= 0 {
 		cpus = 1
 	}
+	return cpus
+}
+
+func computeContainerCPUFromTotals(totalUsage, prevTotal, systemUsage, prevSystem uint64, cpus float64) float64 {
+	if prevSystem == 0 || totalUsage <= prevTotal || systemUsage <= prevSystem || cpus <= 0 {
+		return 0
+	}
+	cpuDelta := float64(totalUsage - prevTotal)
+	systemDelta := float64(systemUsage - prevSystem)
 	return (cpuDelta / systemDelta) * cpus * 100.0
+}
+
+func computeContainerCPUPercent(raw *dockerStatsJSON) float64 {
+	return computeContainerCPUFromTotals(
+		raw.CPUStats.CPUUsage.TotalUsage,
+		raw.PreCPUStats.CPUUsage.TotalUsage,
+		raw.CPUStats.SystemCPUUsage,
+		raw.PreCPUStats.SystemCPUUsage,
+		onlineCPUs(raw),
+	)
 }
 
 func dedupeValidIDs(ids []string) []string {

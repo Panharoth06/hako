@@ -82,11 +82,11 @@ describe('Pinia Stores (server, connection, preferences)', () => {
     await prefs.setTheme('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.documentElement.style.colorScheme).toBe('dark');
-    expect(localStorage.getItem('dockview:theme')).toBe('dark');
+    expect(localStorage.getItem('hako:theme')).toBe('dark');
 
     await prefs.setTheme('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(localStorage.getItem('dockview:theme')).toBe('light');
+    expect(localStorage.getItem('hako:theme')).toBe('light');
   });
 });

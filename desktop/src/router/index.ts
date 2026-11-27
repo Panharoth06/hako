@@ -69,13 +69,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/logs',
     name: 'logs',
     component: LogsView,
-    meta: { title: 'Logs' },
+    meta: { title: 'Logs', fullHeight: true },
   },
   {
     path: '/terminal',
     name: 'terminal',
     component: TerminalView,
-    meta: { title: 'Terminal' },
+    meta: { title: 'Terminal', fullHeight: true },
   },
   {
     path: '/settings',
@@ -93,8 +93,8 @@ export function createAppRouter(memory = false) {
 
   router.afterEach((to) => {
     if (typeof document !== 'undefined') {
-      const pageTitle = typeof to.meta.title === 'string' ? to.meta.title : 'dockview';
-      document.title = `${pageTitle} | dockview`;
+      const pageTitle = typeof to.meta.title === 'string' ? to.meta.title : 'Hako';
+      document.title = `${pageTitle} | Hako`;
     }
   });
 

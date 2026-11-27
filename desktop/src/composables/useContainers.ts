@@ -1,7 +1,8 @@
 import { computed, ref } from 'vue';
+import { useSwrResource } from '@/composables/useSwrResource';
 import { getIpcClient, toAppError } from '@/services/tauri/client';
 import { useContainerStore } from '@/stores/container';
-import type { AppError, Container, ContainerActionType } from '@/types/ipc';
+import type { Container, ContainerActionType, ContainerStatsFrame } from '@/types/ipc';
 
 export type ContainerSortField = 'name' | 'image' | 'state' | 'cpu' | 'memory' | 'created';
 export type ContainerStateFilter = 'all' | 'running' | 'stopped';
@@ -43,11 +44,11 @@ function optimisticStateForAction(current: Container, action: ContainerActionTyp
   }
 }
 
-export function useContainers(serverIdGetter: () => string | null | undefined) {
+export function useContainers(
+  serverIdGetter: () => string | null | undefined,
+  statsByContainerGetter?: () => Record<string, ContainerStatsFrame>,
+) {
   const containerStore = useContainerStore();
-  const containers = ref<Container[]>([]);
-  const loading = ref(false);
-  const error = ref<AppError | null>(null);
   const announcement = ref('');
   const searchQuery = ref('');
   const stateFilter = ref<ContainerStateFilter>('all');
@@ -58,11 +59,41 @@ export function useContainers(serverIdGetter: () => string | null | undefined) {
   const collapsedStacks = ref<Set<string>>(new Set());
   const pendingActions = ref<Record<string, ContainerActionType>>({});
   let lastLoadedServerId: string | null | undefined = null;
-  let refreshGen = 0;
+
+  const {
+    items: containers,
+    loading,
+    refreshing,
+    error,
+    refresh: swrRefresh,
+  } = useSwrResource<Container>({
+    serverIdGetter,
+    readCache: (sid) => containerStore.containersByServer[sid],
+    writeCache: (sid, list) => containerStore.setContainersForServer(sid, list),
+    fetchList: (sid) => getIpcClient().containerList(sid),
+  });
+
+  const resolvedContainers = computed<Container[]>(() => {
+    const statsMap = statsByContainerGetter?.();
+    if (!statsMap) return containers.value;
+    return containers.value.map((ctr) => {
+      if (ctr.state !== 'running' && ctr.state !== 'paused') {
+        return ctr;
+      }
+      const frame = statsMap[ctr.id];
+      if (!frame) return ctr;
+      return {
+        ...ctr,
+        cpuPercent: frame.cpuPercent,
+        memoryUsedBytes: frame.memoryUsedBytes,
+        memoryLimitBytes: frame.memoryLimitBytes,
+      };
+    });
+  });
 
   const filteredContainers = computed<Container[]>(() => {
     const q = searchQuery.value.trim().toLowerCase();
-    const list = containers.value.filter((c) => {
+    const list = resolvedContainers.value.filter((c) => {
       if (stateFilter.value === 'running' && c.state !== 'running') return false;
       if (stateFilter.value === 'stopped' && c.state === 'running') return false;
       if (!q) return true;
@@ -253,36 +284,16 @@ export function useContainers(serverIdGetter: () => string | null | undefined) {
 
   async function refreshContainers() {
     const serverId = serverIdGetter();
-    const gen = ++refreshGen;
     if (serverId !== lastLoadedServerId) {
       selectedIds.value = new Set();
       lastLoadedServerId = serverId;
     }
-    if (!serverId) {
-      containers.value = [];
-      error.value = null;
-      loading.value = false;
-      return;
-    }
-    loading.value = true;
-    error.value = null;
-    try {
-      const list = await getIpcClient().containerList(serverId);
-      if (gen !== refreshGen) return;
-      containers.value = list;
-      containerStore.setContainersForServer(serverId, list);
-      const validIds = new Set(list.map((c) => c.id));
+    await swrRefresh();
+    if (serverId) {
+      const validIds = new Set(containers.value.map((c) => c.id));
       const pruned = new Set([...selectedIds.value].filter((id) => validIds.has(id)));
       if (pruned.size !== selectedIds.value.size) {
         selectedIds.value = pruned;
-      }
-    } catch (err) {
-      if (gen !== refreshGen) return;
-      error.value = toAppError(err, serverId);
-      containers.value = [];
-    } finally {
-      if (gen === refreshGen) {
-        loading.value = false;
       }
     }
   }
@@ -376,6 +387,7 @@ export function useContainers(serverIdGetter: () => string | null | undefined) {
     viewMode,
     collapsedStacks,
     loading,
+    refreshing,
     error,
     announcement,
     searchQuery,

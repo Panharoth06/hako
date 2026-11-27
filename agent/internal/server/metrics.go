@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -15,7 +15,7 @@ func (s *SystemServer) WithHostHub(hub HostMetricsProvider) *SystemServer {
 	return s
 }
 
-func (s *SystemServer) GetHostMetrics(ctx context.Context, _ *dockviewv1.HostMetricsRequest) (*dockviewv1.HostMetricsResponse, error) {
+func (s *SystemServer) GetHostMetrics(ctx context.Context, _ *hakov1.HostMetricsRequest) (*hakov1.HostMetricsResponse, error) {
 	if s.hostHub == nil {
 		return nil, status.Error(codes.Unavailable, "host metrics collector not configured")
 	}
@@ -26,7 +26,7 @@ func (s *SystemServer) GetHostMetrics(ctx context.Context, _ *dockviewv1.HostMet
 	return snap, nil
 }
 
-func (s *SystemServer) StreamHostMetrics(req *dockviewv1.HostMetricsRequest, stream dockviewv1.SystemService_StreamHostMetricsServer) error {
+func (s *SystemServer) StreamHostMetrics(req *hakov1.HostMetricsRequest, stream hakov1.SystemService_StreamHostMetricsServer) error {
 	if s.hostHub == nil {
 		return status.Error(codes.Unavailable, "host metrics collector not configured")
 	}

@@ -42,7 +42,7 @@ const labelClass = 'text-3xs font-semibold uppercase tracking-widest text-fg-sub
       <p class="text-fg">
         Client ECDSA P-256 private keys and pinned server SHA-256 fingerprints are stored in your OS
         Keychain. Revoke a compromised client identity on the server with
-        <span class="font-mono">dockview-agent revoke &lt;fingerprint&gt;</span>.
+        <span class="font-mono">hako-agent revoke &lt;fingerprint&gt;</span>.
       </p>
     </div>
 

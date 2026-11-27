@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 )
 
 const (
@@ -133,7 +133,7 @@ func (s *Store) RevokeClient(fingerprint string) (bool, error) {
 }
 
 // SaveToken stores a hashed one-time enrollment token.
-func (s *Store) SaveToken(rawToken string, role dockviewv1.ClientRole, ttl time.Duration) error {
+func (s *Store) SaveToken(rawToken string, role hakov1.ClientRole, ttl time.Duration) error {
 	if ttl <= 0 {
 		ttl = 10 * time.Minute
 	}
@@ -165,9 +165,9 @@ func (s *Store) SaveToken(rawToken string, role dockviewv1.ClientRole, ttl time.
 }
 
 // ConsumeToken validates and atomically marks a one-time enrollment token as used.
-func (s *Store) ConsumeToken(rawToken string) (dockviewv1.ClientRole, error) {
+func (s *Store) ConsumeToken(rawToken string) (hakov1.ClientRole, error) {
 	if rawToken == "" {
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("empty enrollment token")
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("empty enrollment token")
 	}
 	candidate := hashToken(rawToken)
 
@@ -176,7 +176,7 @@ func (s *Store) ConsumeToken(rawToken string) (dockviewv1.ClientRole, error) {
 
 	tokens, err := s.readTokensLocked()
 	if err != nil {
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED, err
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED, err
 	}
 
 	now := time.Now().UTC()
@@ -188,20 +188,20 @@ func (s *Store) ConsumeToken(rawToken string) (dockviewv1.ClientRole, error) {
 		}
 	}
 	if matchedIdx < 0 {
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("invalid enrollment token")
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("invalid enrollment token")
 	}
 
 	tok := tokens[matchedIdx]
 	if tok.Used {
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("enrollment token already used")
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("enrollment token already used")
 	}
 	if !tok.ExpiresAt.After(now) {
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("enrollment token expired")
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED, errors.New("enrollment token expired")
 	}
 
 	tokens[matchedIdx].Used = true
 	if err := writeJSONAtomic(s.tokensPath(), tokens); err != nil {
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED, err
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED, err
 	}
 	return ParseRole(tok.Role), nil
 }
@@ -254,15 +254,15 @@ func hashToken(raw string) string {
 }
 
 // RoleToString converts a proto ClientRole to its persisted string name.
-func RoleToString(role dockviewv1.ClientRole) string {
+func RoleToString(role hakov1.ClientRole) string {
 	switch role {
-	case dockviewv1.ClientRole_CLIENT_ROLE_VIEWER:
+	case hakov1.ClientRole_CLIENT_ROLE_VIEWER:
 		return "viewer"
-	case dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR:
+	case hakov1.ClientRole_CLIENT_ROLE_OPERATOR:
 		return "operator"
-	case dockviewv1.ClientRole_CLIENT_ROLE_ADMIN:
+	case hakov1.ClientRole_CLIENT_ROLE_ADMIN:
 		return "admin"
-	case dockviewv1.ClientRole_CLIENT_ROLE_HOST_ADMIN:
+	case hakov1.ClientRole_CLIENT_ROLE_HOST_ADMIN:
 		return "host_admin"
 	default:
 		return "viewer"
@@ -270,17 +270,17 @@ func RoleToString(role dockviewv1.ClientRole) string {
 }
 
 // ParseRole parses a string role name into a proto ClientRole.
-func ParseRole(raw string) dockviewv1.ClientRole {
+func ParseRole(raw string) hakov1.ClientRole {
 	switch raw {
 	case "viewer":
-		return dockviewv1.ClientRole_CLIENT_ROLE_VIEWER
+		return hakov1.ClientRole_CLIENT_ROLE_VIEWER
 	case "operator":
-		return dockviewv1.ClientRole_CLIENT_ROLE_OPERATOR
+		return hakov1.ClientRole_CLIENT_ROLE_OPERATOR
 	case "admin":
-		return dockviewv1.ClientRole_CLIENT_ROLE_ADMIN
+		return hakov1.ClientRole_CLIENT_ROLE_ADMIN
 	case "host_admin":
-		return dockviewv1.ClientRole_CLIENT_ROLE_HOST_ADMIN
+		return hakov1.ClientRole_CLIENT_ROLE_HOST_ADMIN
 	default:
-		return dockviewv1.ClientRole_CLIENT_ROLE_UNSPECIFIED
+		return hakov1.ClientRole_CLIENT_ROLE_UNSPECIFIED
 	}
 }

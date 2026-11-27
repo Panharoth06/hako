@@ -269,7 +269,7 @@ impl SshSession {
         channel.exec(true, command).await.map_err(|e| {
             AppError::new(
                 AppErrorCode::AgentUnavailable,
-                format!("Failed starting remote dockview-agent --stdio: {e}"),
+                format!("Failed starting remote hako-agent --stdio: {e}"),
                 true,
             )
         })?;
@@ -279,7 +279,7 @@ impl SshSession {
     pub async fn disconnect(&self) {
         let _ = self
             .handle
-            .disconnect(russh::Disconnect::ByApplication, "dockview disconnect", "en")
+            .disconnect(russh::Disconnect::ByApplication, "hako disconnect", "en")
             .await;
     }
 }

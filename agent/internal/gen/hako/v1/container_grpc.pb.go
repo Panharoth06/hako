@@ -2,9 +2,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v7.36.2
-// source: dockview/v1/container.proto
+// source: hako/v1/container.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	context "context"
@@ -19,11 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ContainerService_ListContainers_FullMethodName       = "/dockview.v1.ContainerService/ListContainers"
-	ContainerService_InspectContainer_FullMethodName     = "/dockview.v1.ContainerService/InspectContainer"
-	ContainerService_ContainerAction_FullMethodName      = "/dockview.v1.ContainerService/ContainerAction"
-	ContainerService_StreamContainerStats_FullMethodName = "/dockview.v1.ContainerService/StreamContainerStats"
-	ContainerService_StreamContainerLogs_FullMethodName  = "/dockview.v1.ContainerService/StreamContainerLogs"
+	ContainerService_ListContainers_FullMethodName       = "/hako.v1.ContainerService/ListContainers"
+	ContainerService_InspectContainer_FullMethodName     = "/hako.v1.ContainerService/InspectContainer"
+	ContainerService_ContainerAction_FullMethodName      = "/hako.v1.ContainerService/ContainerAction"
+	ContainerService_StreamContainerStats_FullMethodName = "/hako.v1.ContainerService/StreamContainerStats"
+	ContainerService_StreamContainerLogs_FullMethodName  = "/hako.v1.ContainerService/StreamContainerLogs"
 )
 
 // ContainerServiceClient is the client API for ContainerService service.
@@ -248,7 +248,7 @@ type ContainerService_StreamContainerLogsServer = grpc.ServerStreamingServer[Con
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ContainerService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.ContainerService",
+	ServiceName: "hako.v1.ContainerService",
 	HandlerType: (*ContainerServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -276,5 +276,5 @@ var ContainerService_ServiceDesc = grpc.ServiceDesc{
 			ServerStreams: true,
 		},
 	},
-	Metadata: "dockview/v1/container.proto",
+	Metadata: "hako/v1/container.proto",
 }

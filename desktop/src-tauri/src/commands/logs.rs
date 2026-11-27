@@ -1,8 +1,9 @@
 use crate::core::state::AppState;
+use crate::database::repositories::{retention_ms_from_days, Database, DEFAULT_RETENTION_DAYS};
 use crate::models::error::new_request_meta;
 use crate::models::{unix_ms_to_rfc3339, AppError, AppResult, ContainerLogBatch, ContainerLogEntry, LogRequest};
-use crate::proto::dockview::v1::container_service_client::ContainerServiceClient;
-use crate::proto::dockview::v1::{ContainerLogsRequest, LogStreamType};
+use crate::proto::hako::v1::container_service_client::ContainerServiceClient;
+use crate::proto::hako::v1::{ContainerLogsRequest, LogStreamType};
 use std::time::Duration;
 use tauri::ipc::Channel;
 use tauri::State;
@@ -16,6 +17,56 @@ fn map_log_stream(raw: i32) -> String {
         LogStreamType::LogStreamStderr => "stderr".to_string(),
         _ => "stdout".to_string(),
     }
+}
+
+async fn persist_log_batch(
+    db: &Database,
+    server_id: &str,
+    container_id: &str,
+    entries: &[ContainerLogEntry],
+) {
+    if entries.is_empty() {
+        return;
+    }
+    let retention_days = db
+        .get_preferences()
+        .await
+        .map(|p| p.logs_retention_days)
+        .unwrap_or(DEFAULT_RETENTION_DAYS);
+    let recorded_at_ms = chrono::Utc::now().timestamp_millis();
+    let cutoff_ms = recorded_at_ms.saturating_sub(retention_ms_from_days(retention_days));
+    let _ = db
+        .insert_container_logs_and_prune(server_id, container_id, entries, recorded_at_ms, cutoff_ms)
+        .await;
+}
+
+#[tauri::command]
+pub async fn logs_history(
+    state: State<'_, AppState>,
+    server_id: String,
+    container_id: String,
+    limit: Option<u32>,
+) -> AppResult<Vec<ContainerLogEntry>> {
+    if server_id.trim().is_empty() || container_id.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let retention_days = state
+        .db
+        .get_preferences()
+        .await
+        .map(|p| p.logs_retention_days)
+        .unwrap_or(DEFAULT_RETENTION_DAYS);
+    let cutoff_ms = chrono::Utc::now().timestamp_millis() - retention_ms_from_days(retention_days);
+    let entries = state
+        .db
+        .list_container_logs_history(
+            &server_id,
+            &container_id,
+            cutoff_ms,
+            i64::from(limit.unwrap_or(2000)),
+        )
+        .await?;
+    Ok(entries)
 }
 
 #[tauri::command]
@@ -34,7 +85,7 @@ pub async fn logs_start(
     let mut stream = client
         .stream_container_logs(ContainerLogsRequest {
             meta: new_request_meta(),
-            container_id: request.container_id,
+            container_id: request.container_id.clone(),
             tail: request.tail.unwrap_or(200),
             follow: request.follow.unwrap_or(true),
             timestamps: request.timestamps.unwrap_or(true),
@@ -48,6 +99,9 @@ pub async fn logs_start(
     let sid_clone = session_id.clone();
     let cancel = CancellationToken::new();
     let cancel_child = cancel.clone();
+    let db = state.db.clone();
+    let server_id = request.server_id.clone();
+    let container_id = request.container_id.clone();
 
     let handle = tokio::spawn(async move {
         let mut pending_entries: Vec<ContainerLogEntry> = Vec::new();
@@ -59,14 +113,16 @@ pub async fn logs_start(
             tokio::select! {
                 _ = cancel_child.cancelled() => break,
                 _ = flush_tick.tick(), if !pending_entries.is_empty() || pending_dropped > 0 => {
+                    let entries = std::mem::take(&mut pending_entries);
                     let batch = ContainerLogBatch {
                         session_id: sid_clone.clone(),
-                        entries: std::mem::take(&mut pending_entries),
+                        entries: entries.clone(),
                         dropped_count: std::mem::take(&mut pending_dropped),
                     };
                     if channel.send(batch).is_err() {
                         break;
                     }
+                    persist_log_batch(&db, &server_id, &container_id, &entries).await;
                 }
                 msg = stream.message() => {
                     match msg {
@@ -80,23 +136,27 @@ pub async fn logs_start(
                                 });
                             }
                             if pending_entries.len() >= LOG_COALESCE_MAX_ENTRIES {
+                                let entries = std::mem::take(&mut pending_entries);
                                 let out = ContainerLogBatch {
                                     session_id: sid_clone.clone(),
-                                    entries: std::mem::take(&mut pending_entries),
+                                    entries: entries.clone(),
                                     dropped_count: std::mem::take(&mut pending_dropped),
                                 };
                                 if channel.send(out).is_err() {
                                     break;
                                 }
+                                persist_log_batch(&db, &server_id, &container_id, &entries).await;
                             }
                         }
                         Ok(None) => {
                             if !pending_entries.is_empty() || pending_dropped > 0 {
+                                let entries = std::mem::take(&mut pending_entries);
                                 let _ = channel.send(ContainerLogBatch {
                                     session_id: sid_clone.clone(),
-                                    entries: std::mem::take(&mut pending_entries),
+                                    entries: entries.clone(),
                                     dropped_count: std::mem::take(&mut pending_dropped),
                                 });
+                                persist_log_batch(&db, &server_id, &container_id, &entries).await;
                             }
                             break;
                         }

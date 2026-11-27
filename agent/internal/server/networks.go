@@ -3,15 +3,15 @@ package server
 import (
 	"context"
 
-	"github.com/dockview/dockview/agent/internal/docker"
-	dockviewv1 "github.com/dockview/dockview/agent/internal/gen/dockview/v1"
+	"github.com/hako/hako/agent/internal/docker"
+	hakov1 "github.com/hako/hako/agent/internal/gen/hako/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 // NetworkServer implements NetworkService RPCs.
 type NetworkServer struct {
-	dockviewv1.UnimplementedNetworkServiceServer
+	hakov1.UnimplementedNetworkServiceServer
 	docker *docker.Client
 }
 
@@ -20,7 +20,7 @@ func NewNetworkServer(dockerClient *docker.Client) *NetworkServer {
 	return &NetworkServer{docker: dockerClient}
 }
 
-func (s *NetworkServer) ListNetworks(ctx context.Context, _ *dockviewv1.NetworkListRequest) (*dockviewv1.NetworkListResponse, error) {
+func (s *NetworkServer) ListNetworks(ctx context.Context, _ *hakov1.NetworkListRequest) (*hakov1.NetworkListResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -28,10 +28,10 @@ func (s *NetworkServer) ListNetworks(ctx context.Context, _ *dockviewv1.NetworkL
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.NetworkListResponse{Networks: networks}, nil
+	return &hakov1.NetworkListResponse{Networks: networks}, nil
 }
 
-func (s *NetworkServer) InspectNetwork(ctx context.Context, req *dockviewv1.NetworkInspectRequest) (*dockviewv1.NetworkInspectResponse, error) {
+func (s *NetworkServer) InspectNetwork(ctx context.Context, req *hakov1.NetworkInspectRequest) (*hakov1.NetworkInspectResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -39,10 +39,10 @@ func (s *NetworkServer) InspectNetwork(ctx context.Context, req *dockviewv1.Netw
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.NetworkInspectResponse{Network: netSummary}, nil
+	return &hakov1.NetworkInspectResponse{Network: netSummary}, nil
 }
 
-func (s *NetworkServer) CreateNetwork(ctx context.Context, req *dockviewv1.NetworkCreateRequest) (*dockviewv1.NetworkCreateResponse, error) {
+func (s *NetworkServer) CreateNetwork(ctx context.Context, req *hakov1.NetworkCreateRequest) (*hakov1.NetworkCreateResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
@@ -57,35 +57,35 @@ func (s *NetworkServer) CreateNetwork(ctx context.Context, req *dockviewv1.Netwo
 	if err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.NetworkCreateResponse{Network: netSummary}, nil
+	return &hakov1.NetworkCreateResponse{Network: netSummary}, nil
 }
 
-func (s *NetworkServer) RemoveNetwork(ctx context.Context, req *dockviewv1.NetworkRemoveRequest) (*dockviewv1.NetworkRemoveResponse, error) {
+func (s *NetworkServer) RemoveNetwork(ctx context.Context, req *hakov1.NetworkRemoveRequest) (*hakov1.NetworkRemoveResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
 	if err := s.docker.RemoveNetwork(ctx, req.GetNetworkId()); err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.NetworkRemoveResponse{}, nil
+	return &hakov1.NetworkRemoveResponse{}, nil
 }
 
-func (s *NetworkServer) ConnectNetwork(ctx context.Context, req *dockviewv1.NetworkConnectRequest) (*dockviewv1.NetworkConnectResponse, error) {
+func (s *NetworkServer) ConnectNetwork(ctx context.Context, req *hakov1.NetworkConnectRequest) (*hakov1.NetworkConnectResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
 	if err := s.docker.ConnectNetwork(ctx, req.GetNetworkId(), req.GetContainerId()); err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.NetworkConnectResponse{}, nil
+	return &hakov1.NetworkConnectResponse{}, nil
 }
 
-func (s *NetworkServer) DisconnectNetwork(ctx context.Context, req *dockviewv1.NetworkDisconnectRequest) (*dockviewv1.NetworkDisconnectResponse, error) {
+func (s *NetworkServer) DisconnectNetwork(ctx context.Context, req *hakov1.NetworkDisconnectRequest) (*hakov1.NetworkDisconnectResponse, error) {
 	if s.docker == nil {
 		return nil, status.Error(codes.Unavailable, "docker client not configured")
 	}
 	if err := s.docker.DisconnectNetwork(ctx, req.GetNetworkId(), req.GetContainerId()); err != nil {
 		return nil, docker.ToGRPCError(err)
 	}
-	return &dockviewv1.NetworkDisconnectResponse{}, nil
+	return &hakov1.NetworkDisconnectResponse{}, nil
 }

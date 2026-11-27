@@ -2,9 +2,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v7.36.2
-// source: dockview/v1/enrollment.proto
+// source: hako/v1/enrollment.proto
 
-package dockviewv1
+package hakov1
 
 import (
 	context "context"
@@ -19,7 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	EnrollmentService_Enroll_FullMethodName = "/dockview.v1.EnrollmentService/Enroll"
+	EnrollmentService_Enroll_FullMethodName = "/hako.v1.EnrollmentService/Enroll"
 )
 
 // EnrollmentServiceClient is the client API for EnrollmentService service.
@@ -108,7 +108,7 @@ func _EnrollmentService_Enroll_Handler(srv interface{}, ctx context.Context, dec
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var EnrollmentService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "dockview.v1.EnrollmentService",
+	ServiceName: "hako.v1.EnrollmentService",
 	HandlerType: (*EnrollmentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -117,5 +117,5 @@ var EnrollmentService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "dockview/v1/enrollment.proto",
+	Metadata: "hako/v1/enrollment.proto",
 }

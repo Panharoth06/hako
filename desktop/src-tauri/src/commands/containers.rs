@@ -2,8 +2,8 @@ use crate::core::state::AppState;
 use crate::grpc::client::{map_container_details, map_container_summary};
 use crate::models::error::new_request_meta;
 use crate::models::{AppError, AppResult, Container, ContainerDetails, ContainerFilters};
-use crate::proto::dockview::v1::container_service_client::ContainerServiceClient;
-use crate::proto::dockview::v1::{
+use crate::proto::hako::v1::container_service_client::ContainerServiceClient;
+use crate::proto::hako::v1::{
     ContainerActionRequest, ContainerActionType, ContainerInspectRequest, ContainerListRequest,
 };
 use tauri::State;

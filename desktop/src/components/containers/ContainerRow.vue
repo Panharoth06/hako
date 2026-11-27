@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Loader2 } from 'lucide-vue-next';
+import {
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+  TooltipContent,
+  TooltipPortal,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+} from 'reka-ui';
 import ContainerActionMenu from '@/components/containers/ContainerActionMenu.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Checkbox from '@/components/ui/Checkbox.vue';
@@ -102,6 +113,27 @@ const visiblePort = computed(() => formattedPorts.value[0] ?? '—');
 const overflowPortsCount = computed(() => Math.max(0, formattedPorts.value.length - 1));
 const allPortsTooltip = computed(() => formattedPorts.value.join(', '));
 
+const portsPopoverOpen = ref(false);
+const portsTooltipOpen = ref(false);
+
+function handlePortsTooltipOpenChange(next: boolean) {
+  portsTooltipOpen.value = portsPopoverOpen.value ? false : next;
+}
+
+function handlePortsPopoverOpenChange(next: boolean) {
+  portsPopoverOpen.value = next;
+  if (next) {
+    portsTooltipOpen.value = false;
+  }
+}
+
+function handlePortsButtonKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && portsPopoverOpen.value) {
+    event.stopPropagation();
+    portsPopoverOpen.value = false;
+  }
+}
+
 const cpuBarPercent = computed(() => Math.max(0, Math.min(100, props.container.cpuPercent)));
 const hasMemoryLimit = computed(() => props.container.memoryLimitBytes > 0);
 const memoryPercent = computed(() => {
@@ -196,17 +228,75 @@ function memoryUtilizationTone(percent: number): string {
     </div>
 
     <div role="gridcell" class="hidden min-w-0 xl:block">
-      <div class="flex items-center gap-1">
+      <PopoverRoot
+        v-if="overflowPortsCount > 0"
+        :open="portsPopoverOpen"
+        @update:open="handlePortsPopoverOpenChange"
+      >
+        <TooltipProvider :delay-duration="120">
+          <TooltipRoot :open="portsTooltipOpen" @update:open="handlePortsTooltipOpenChange">
+            <TooltipTrigger as-child>
+              <PopoverTrigger as-child>
+                <button
+                  type="button"
+                  :aria-label="`All port bindings: ${allPortsTooltip}`"
+                  :aria-expanded="portsPopoverOpen"
+                  class="group inline-flex max-w-full items-center gap-1 rounded-control px-1 py-0.5 -mx-1 text-left transition-colors hover:bg-surface-muted focus-visible:bg-surface-muted cursor-pointer"
+                  @keydown="handlePortsButtonKeydown"
+                >
+                  <span class="truncate font-mono text-2xs text-fg-muted group-hover:text-fg">
+                    {{ visiblePort }}
+                  </span>
+                  <span
+                    class="shrink-0 rounded-badge border border-border bg-surface-muted px-1 font-mono text-3xs text-fg-muted group-hover:border-border-strong group-hover:text-fg"
+                  >
+                    +{{ overflowPortsCount }}
+                  </span>
+                </button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipPortal>
+              <TooltipContent
+                side="top"
+                :side-offset="6"
+                class="z-50 max-w-xs rounded-control border border-border-strong bg-surface-elevated px-2.5 py-1.5 font-mono text-2xs text-fg shadow-menu"
+              >
+                <ul class="space-y-0.5">
+                  <li v-for="(port, idx) in formattedPorts" :key="`${port}-${idx}`">
+                    {{ port }}
+                  </li>
+                </ul>
+              </TooltipContent>
+            </TooltipPortal>
+          </TooltipRoot>
+        </TooltipProvider>
+
+        <PopoverPortal>
+          <PopoverContent
+            side="bottom"
+            align="start"
+            :side-offset="6"
+            class="z-50 w-56 rounded-panel border border-border-strong bg-surface-elevated p-2.5 text-meta text-fg shadow-menu focus:outline-none"
+          >
+            <p class="mb-1.5 text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
+              Port bindings ({{ formattedPorts.length }})
+            </p>
+            <ul class="max-h-48 space-y-1 overflow-y-auto dv-scroll font-mono text-2xs text-fg">
+              <li
+                v-for="(port, idx) in formattedPorts"
+                :key="`${port}-pop-${idx}`"
+                class="rounded-badge bg-surface-muted px-2 py-0.5 select-all"
+              >
+                {{ port }}
+              </li>
+            </ul>
+          </PopoverContent>
+        </PopoverPortal>
+      </PopoverRoot>
+
+      <div v-else class="flex items-center gap-1">
         <span class="truncate font-mono text-2xs text-fg-muted">
           {{ visiblePort }}
-        </span>
-        <span
-          v-if="overflowPortsCount > 0"
-          :title="allPortsTooltip"
-          :aria-label="`All port bindings: ${allPortsTooltip}`"
-          class="shrink-0 rounded-badge border border-border bg-surface-muted px-1 font-mono text-3xs text-fg-muted"
-        >
-          +{{ overflowPortsCount }}
         </span>
       </div>
     </div>

@@ -2,9 +2,12 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import type { HostMetricsFrame, Server, ServerInfo, SshHostEntry } from '@/types/ipc';
 
+export type OverviewScope = 'all' | 'single';
+
 export const useServerStore = defineStore('server', () => {
   const servers = ref<Server[]>([]);
   const selectedServerId = ref<string | null>(null);
+  const overviewScope = ref<OverviewScope>('all');
   const metadataByServer = ref<Record<string, ServerInfo>>({});
   const latestHostMetricsByServer = ref<Record<string, HostMetricsFrame>>({});
   const sshHosts = ref<SshHostEntry[]>([]);
@@ -59,6 +62,10 @@ export const useServerStore = defineStore('server', () => {
     selectedServerId.value = serverId;
   }
 
+  function setOverviewScope(scope: OverviewScope) {
+    overviewScope.value = scope;
+  }
+
   function setServerInfo(serverId: string, info: ServerInfo) {
     metadataByServer.value = {
       ...metadataByServer.value,
@@ -84,6 +91,7 @@ export const useServerStore = defineStore('server', () => {
   return {
     servers,
     selectedServerId,
+    overviewScope,
     selectedServer,
     selectedServerInfo,
     metadataByServer,
@@ -94,6 +102,7 @@ export const useServerStore = defineStore('server', () => {
     upsertServer,
     removeServer,
     selectServer,
+    setOverviewScope,
     setServerInfo,
     setHostMetricsFrame,
     setSshHosts,

@@ -1,78 +1,207 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import {
+  computed,
+  onActivated,
+  onDeactivated,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
 import { useRouter } from 'vue-router';
 import {
   Activity,
   ArrowUpRight,
+  Box,
   HardDrive,
   Loader2,
   Plug,
   Server as ServerIcon,
 } from 'lucide-vue-next';
 import MetricSummaryCard from '@/components/dashboard/MetricSummaryCard.vue';
+import ServerDisconnectedState from '@/components/servers/ServerDisconnectedState.vue';
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
 import StatusDot, { type StatusTone } from '@/components/ui/StatusDot.vue';
+import {
+  getLatestContainerStatsMap,
+  isServerBackgroundStatsActive,
+} from '@/composables/useMetrics';
 import { useServers } from '@/composables/useServers';
 import { IpcChannel } from '@/services/tauri/channel';
 import { getIpcClient } from '@/services/tauri/client';
 import { useConnectionStore } from '@/stores/connection';
 import { useServerStore } from '@/stores/server';
-import type { Container, DockerEvent } from '@/types/ipc';
-import { formatBytes, formatCpuPercent, formatTimeShort } from '@/utils/formatters';
+import type { Container, ContainerStatsFrame, DockerEvent } from '@/types/ipc';
+import { formatBytes, formatCpuPercent, formatTimeShort, formatUptime } from '@/utils/formatters';
+
+defineOptions({ name: 'OverviewView' });
 
 const router = useRouter();
 const serverStore = useServerStore();
 const connectionStore = useConnectionStore();
 const { loadServers, connectServer } = useServers();
 
+const overviewScope = computed(() => serverStore.overviewScope);
 const loadingData = ref(true);
 const containersByServer = shallowRef<Record<string, Container[]>>({});
+const liveStatsByServer = shallowRef<Record<string, Record<string, ContainerStatsFrame>>>({});
 const recentEvents = shallowRef<DockerEvent[]>([]);
 const eventSessions: Array<{ sessionId: string; channel: IpcChannel<DockerEvent> }> = [];
+const statsSessions: Array<{ sessionId: string; channel: IpcChannel<ContainerStatsFrame> }> = [];
 let isUnmounted = false;
+let isViewActive = true;
 let streamGen = 0;
+let statsGen = 0;
+
+const selectedSingleServer = computed(() =>
+  overviewScope.value === 'single' ? serverStore.selectedServer : null,
+);
+
+const selectedSingleInfo = computed(() =>
+  selectedSingleServer.value
+    ? (serverStore.metadataByServer[selectedSingleServer.value.id] ?? null)
+    : null,
+);
+
+const selectedSingleMeta = computed(() =>
+  selectedSingleServer.value ? connectionStore.getDisplayMeta(selectedSingleServer.value.id) : null,
+);
+
+const AGENT_HARD_CEILING_BYTES = 50 * 1024 * 1024;
+
+function agentMetricsForServer(serverId: string) {
+  const frame = serverStore.latestHostMetricsByServer[serverId];
+  if (frame?.agentRssBytes !== undefined) {
+    return {
+      rssBytes: frame.agentRssBytes,
+      cpuPercent: frame.agentCpuPercent ?? 0,
+      memoryLimitBytes: frame.agentMemoryLimitBytes ?? 36 * 1024 * 1024,
+      goroutines: frame.agentGoroutines ?? 0,
+    };
+  }
+  return connectionStore.healthByServer[serverId]?.agentMetrics ?? null;
+}
+
+const selectedSingleAgentMetrics = computed(() =>
+  selectedSingleServer.value ? agentMetricsForServer(selectedSingleServer.value.id) : null,
+);
+
+const selectedSingleHostSubtitle = computed(() => {
+  const base = selectedSingleInfo.value
+    ? `Docker ${selectedSingleInfo.value.dockerVersion} · ${selectedSingleInfo.value.architecture}`
+    : (selectedSingleServer.value?.host ?? '');
+  if (!selectedSingleAgentMetrics.value) return base;
+  return `${base} · Agent ${formatBytes(selectedSingleAgentMetrics.value.rssBytes)} / 50 MiB`;
+});
+
+const selectedSingleHostInfoText = computed(() => {
+  const m = selectedSingleAgentMetrics.value;
+  if (!m) return undefined;
+  const softLimit = m.memoryLimitBytes > 0 ? formatBytes(m.memoryLimitBytes) : '36 MiB';
+  return `hako-agent RSS is ${formatBytes(m.rssBytes)} (50 MiB systemd ceiling, ${softLimit} Go soft limit), ${formatCpuPercent(m.cpuPercent)} CPU, ${m.goroutines} goroutines.`;
+});
+
+function agentRssPercent(rssBytes: number): number {
+  return Math.min(100, Number(((rssBytes / AGENT_HARD_CEILING_BYTES) * 100).toFixed(1)));
+}
+
+function agentRssToneClass(rssBytes: number): string {
+  const pct = agentRssPercent(rssBytes);
+  if (pct >= 85) return 'text-danger';
+  if (pct >= 70) return 'text-warning';
+  return 'text-fg-muted';
+}
+
+const isSelectedSingleDisconnected = computed(() => {
+  const srv = selectedSingleServer.value;
+  if (!srv) return false;
+  const state = connectionStore.statusByServer[srv.id] ?? 'DISCONNECTED';
+  return (
+    state === 'DISCONNECTED' ||
+    state === 'CONNECTING' ||
+    state === 'AUTHENTICATING' ||
+    state === 'RECONNECTING'
+  );
+});
+
+const headerDescription = computed(() => {
+  if (overviewScope.value === 'single' && selectedSingleServer.value) {
+    const srv = selectedSingleServer.value;
+    return `${srv.name} · ${srv.host}:${srv.port} · ${srv.transportMode.toUpperCase()}`;
+  }
+  return 'Fleet health, container counts, and live Docker lifecycle events.';
+});
 
 const totalServers = computed(() => serverStore.servers.length);
 const connectedServers = computed(() =>
   serverStore.servers.filter((s) => connectionStore.isConnected(s.id)),
 );
+const scopedConnectedServers = computed(() => {
+  if (overviewScope.value === 'single') {
+    const srv = selectedSingleServer.value;
+    if (!srv || !connectionStore.isConnected(srv.id)) return [];
+    return [srv];
+  }
+  return connectedServers.value;
+});
 const disconnectedServersCount = computed(() => totalServers.value - connectedServers.value.length);
 
 const excludedNote = computed(() => {
+  if (overviewScope.value === 'single') return undefined;
   if (disconnectedServersCount.value <= 0) return undefined;
   return `${disconnectedServersCount.value} unavailable excluded`;
 });
 
-const allConnectedContainers = computed(() =>
-  connectedServers.value.flatMap((s) => containersByServer.value[s.id] ?? []),
+const scopedContainers = computed(() =>
+  scopedConnectedServers.value.flatMap((s) => {
+    const list = containersByServer.value[s.id] ?? [];
+    const statsMap = isServerBackgroundStatsActive(s.id)
+      ? getLatestContainerStatsMap(s.id)
+      : liveStatsByServer.value[s.id];
+    if (!statsMap) return list;
+    return list.map((ctr) => {
+      if (ctr.state !== 'running' && ctr.state !== 'paused') {
+        return ctr;
+      }
+      const frame = statsMap[ctr.id];
+      if (!frame) return ctr;
+      return {
+        ...ctr,
+        cpuPercent: frame.cpuPercent,
+        memoryUsedBytes: frame.memoryUsedBytes,
+        memoryLimitBytes: frame.memoryLimitBytes,
+      };
+    });
+  }),
 );
 
 const runningContainersCount = computed(
-  () => allConnectedContainers.value.filter((c) => c.state === 'running').length,
+  () => scopedContainers.value.filter((c) => c.state === 'running').length,
 );
 
 const stoppedContainersCount = computed(
-  () => allConnectedContainers.value.filter((c) => c.state !== 'running').length,
+  () => scopedContainers.value.filter((c) => c.state !== 'running').length,
 );
 
-const totalContainerCount = computed(() => allConnectedContainers.value.length);
+const totalContainerCount = computed(() => scopedContainers.value.length);
 
 const aggregateCpuPercent = computed(() => {
-  if (connectedServers.value.length === 0) return '0.0%';
-  const totalCpu = allConnectedContainers.value.reduce((acc, c) => acc + c.cpuPercent, 0);
+  if (scopedConnectedServers.value.length === 0) return '0.0%';
+  const totalCpu = scopedContainers.value.reduce((acc, c) => acc + c.cpuPercent, 0);
   return formatCpuPercent(totalCpu);
 });
 
 const aggregateCpuValue = computed(() =>
-  allConnectedContainers.value.reduce((acc, c) => acc + c.cpuPercent, 0),
+  scopedContainers.value.reduce((acc, c) => acc + c.cpuPercent, 0),
 );
 
 const totalHostCpuCores = computed(() =>
-  connectedServers.value.reduce(
+  scopedConnectedServers.value.reduce(
     (acc, s) => acc + (serverStore.metadataByServer[s.id]?.cpuCores ?? 0),
     0,
   ),
@@ -85,18 +214,19 @@ const aggregateCpuBarPercent = computed(() => {
   return Math.min(100, (aggregateCpuValue.value / (totalHostCpuCores.value * 100)) * 100);
 });
 
-const aggregateCpuSubtitle = computed(() =>
-  totalHostCpuCores.value > 0
-    ? `Across ${totalHostCpuCores.value} host cores`
-    : 'Across reachable hosts',
-);
+const aggregateCpuSubtitle = computed(() => {
+  if (totalHostCpuCores.value > 0) {
+    return `Across ${totalHostCpuCores.value} host cores`;
+  }
+  return overviewScope.value === 'single' ? 'Across host cores' : 'Across reachable hosts';
+});
 
 const memoryUsedBytes = computed(() =>
-  allConnectedContainers.value.reduce((acc, c) => acc + c.memoryUsedBytes, 0),
+  scopedContainers.value.reduce((acc, c) => acc + c.memoryUsedBytes, 0),
 );
 
 const totalHostMemoryBytes = computed(() =>
-  connectedServers.value.reduce(
+  scopedConnectedServers.value.reduce(
     (acc, s) => acc + (serverStore.metadataByServer[s.id]?.memoryTotalBytes ?? 0),
     0,
   ),
@@ -110,6 +240,12 @@ const serversBarPercent = computed(() =>
   totalServers.value > 0 ? (connectedServers.value.length / totalServers.value) * 100 : 0,
 );
 
+const singleHostBarPercent = computed(() => {
+  const srv = selectedSingleServer.value;
+  if (!srv) return 0;
+  return connectionStore.isConnected(srv.id) ? 100 : 0;
+});
+
 const containersBarPercent = computed(() =>
   totalContainerCount.value > 0
     ? (runningContainersCount.value / totalContainerCount.value) * 100
@@ -117,7 +253,7 @@ const containersBarPercent = computed(() =>
 );
 
 const sampledHostDiskEntries = computed(() =>
-  connectedServers.value
+  scopedConnectedServers.value
     .map((srv) => {
       const frame = serverStore.latestHostMetricsByServer[srv.id];
       if (!frame || frame.diskTotalBytes <= 0) return null;
@@ -136,6 +272,21 @@ const sampledHostDiskEntries = computed(() =>
     .filter((item): item is NonNullable<typeof item> => item !== null)
     .sort((a, b) => b.percent - a.percent),
 );
+
+const topWorkloads = computed(() =>
+  scopedContainers.value
+    .filter((c) => c.state === 'running')
+    .sort((a, b) => b.cpuPercent - a.cpuPercent || b.memoryUsedBytes - a.memoryUsedBytes)
+    .slice(0, 6),
+);
+
+const scopedEvents = computed(() => {
+  if (overviewScope.value === 'single' && selectedSingleServer.value) {
+    const sid = selectedSingleServer.value.id;
+    return recentEvents.value.filter((evt) => evt.serverId === sid);
+  }
+  return recentEvents.value;
+});
 
 function diskPercentForServer(serverId: string): number | null {
   const frame = serverStore.latestHostMetricsByServer[serverId];
@@ -185,6 +336,20 @@ function openServerContainers(serverId: string) {
 function openServerMonitoring(serverId: string) {
   serverStore.selectServer(serverId);
   void router.push('/monitoring');
+}
+
+function openContainerDetail(serverId: string, containerId: string) {
+  serverStore.selectServer(serverId);
+  void router.push(
+    `/containers/${encodeURIComponent(serverId)}/${encodeURIComponent(containerId)}`,
+  );
+}
+
+async function handleSelectedConnected() {
+  await refreshOverviewData();
+  if (!isUnmounted) {
+    await Promise.all([startEventStreams(), startStatsStreams()]);
+  }
 }
 
 function openEventLogs(evt: DockerEvent) {
@@ -241,6 +406,35 @@ async function stopEventStreams() {
   );
 }
 
+function mergeDockerEvents(
+  existing: DockerEvent[],
+  incoming: DockerEvent[],
+  limit = 20,
+): DockerEvent[] {
+  const seen = new Set<string>();
+  const merged: DockerEvent[] = [];
+  for (const evt of [...existing, ...incoming]) {
+    const key = evt.id
+      ? `${evt.serverId}:${evt.id}`
+      : `${evt.serverId}:${evt.timestamp}:${evt.action}:${evt.actorId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(evt);
+    if (merged.length >= limit) break;
+  }
+  return merged;
+}
+
+async function loadEventHistory() {
+  try {
+    const persisted = await getIpcClient().dockerEventsHistory();
+    if (isUnmounted || persisted.length === 0) return;
+    recentEvents.value = mergeDockerEvents(recentEvents.value, persisted);
+  } catch {
+    // Ignore persisted event history errors
+  }
+}
+
 async function startEventStreams() {
   const gen = ++streamGen;
   await stopEventStreams();
@@ -250,7 +444,7 @@ async function startEventStreams() {
     if (isUnmounted || gen !== streamGen) return;
     const channel = new IpcChannel<DockerEvent>();
     channel.onmessage = (evt) => {
-      recentEvents.value = [evt, ...recentEvents.value].slice(0, 20);
+      recentEvents.value = mergeDockerEvents([evt], recentEvents.value);
     };
     try {
       const sessionId = await client.dockerEventsStart(srv.id, channel);
@@ -270,11 +464,96 @@ async function startEventStreams() {
   }
 }
 
-onMounted(async () => {
-  await refreshOverviewData();
-  if (!isUnmounted) {
-    await startEventStreams();
+async function stopStatsStreams() {
+  const client = getIpcClient();
+  const sessions = [...statsSessions];
+  statsSessions.length = 0;
+  await Promise.all(
+    sessions.map(async ({ sessionId, channel }) => {
+      channel.close();
+      try {
+        await client.containerStatsStop(sessionId);
+      } catch {
+        // Ignore cleanup failures
+      }
+    }),
+  );
+}
+
+async function startStatsStreams() {
+  const gen = ++statsGen;
+  await stopStatsStreams();
+  if (isUnmounted || gen !== statsGen) return;
+  const client = getIpcClient();
+  const nextLive: Record<string, Record<string, ContainerStatsFrame>> = {};
+  for (const srv of connectedServers.value) {
+    if (liveStatsByServer.value[srv.id]) {
+      nextLive[srv.id] = liveStatsByServer.value[srv.id]!;
+    }
   }
+  liveStatsByServer.value = nextLive;
+
+  for (const srv of connectedServers.value) {
+    if (isUnmounted || gen !== statsGen) return;
+    if (isServerBackgroundStatsActive(srv.id)) continue;
+    const activeIds = (containersByServer.value[srv.id] ?? [])
+      .filter((c) => c.state === 'running' || c.state === 'paused')
+      .map((c) => c.id);
+    if (activeIds.length === 0) continue;
+
+    const channel = new IpcChannel<ContainerStatsFrame>();
+    channel.onmessage = (frame) => {
+      const currentServerStats = liveStatsByServer.value[srv.id] ?? {};
+      liveStatsByServer.value = {
+        ...liveStatsByServer.value,
+        [srv.id]: {
+          ...currentServerStats,
+          [frame.containerId]: frame,
+        },
+      };
+    };
+    try {
+      const sessionId = await client.containerStatsStart(srv.id, activeIds, channel);
+      if (isUnmounted || gen !== statsGen || channel.isClosed) {
+        channel.close();
+        try {
+          await client.containerStatsStop(sessionId);
+        } catch {
+          // Ignore cleanup failures
+        }
+        return;
+      }
+      statsSessions.push({ sessionId, channel });
+    } catch {
+      channel.close();
+    }
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([refreshOverviewData(), loadEventHistory()]);
+  if (!isUnmounted) {
+    const tasks: Array<Promise<void>> = [startEventStreams()];
+    if (isViewActive) {
+      tasks.push(startStatsStreams());
+    }
+    await Promise.all(tasks);
+  }
+});
+
+onActivated(async () => {
+  if (isViewActive) return;
+  isViewActive = true;
+  await refreshOverviewData();
+  if (!isUnmounted && isViewActive) {
+    await startStatsStreams();
+  }
+});
+
+onDeactivated(() => {
+  isViewActive = false;
+  statsGen += 1;
+  void stopStatsStreams();
 });
 
 watch(
@@ -282,24 +561,28 @@ watch(
   async () => {
     await refreshOverviewData();
     if (!isUnmounted) {
-      await startEventStreams();
+      const tasks: Array<Promise<void>> = [startEventStreams()];
+      if (isViewActive) {
+        tasks.push(startStatsStreams());
+      }
+      await Promise.all(tasks);
     }
   },
 );
 
 onUnmounted(() => {
   isUnmounted = true;
+  isViewActive = false;
   streamGen += 1;
+  statsGen += 1;
   void stopEventStreams();
+  void stopStatsStreams();
 });
 </script>
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      title="Overview"
-      description="Fleet health, container counts, and live Docker lifecycle events."
-    >
+    <PageHeader title="Overview" :description="headerDescription">
       <template #actions>
         <Button variant="outline" size="sm" @click="router.push('/servers')">
           <ServerIcon class="h-3.5 w-3.5" aria-hidden="true" />
@@ -308,244 +591,406 @@ onUnmounted(() => {
       </template>
     </PageHeader>
 
-    <section
-      aria-label="Fleet summary"
-      class="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
+    <div
+      v-if="overviewScope === 'single' && !selectedSingleServer"
+      class="rounded-card border border-border bg-surface"
     >
-      <MetricSummaryCard
-        class="bg-surface"
-        title="Servers"
-        :value="`${connectedServers.length} / ${totalServers}`"
-        :subtitle="`${disconnectedServersCount} disconnected`"
-        :bar-percent="serversBarPercent"
-        bar-tone="success"
-        :loading="loadingData"
-      />
-      <MetricSummaryCard
-        class="bg-surface"
-        title="Containers"
-        :value="`${runningContainersCount} running`"
-        :subtitle="`${stoppedContainersCount} stopped or paused`"
-        :excluded-note="excludedNote"
-        :bar-percent="containersBarPercent"
-        bar-tone="success"
-        :loading="loadingData"
-      />
-      <MetricSummaryCard
-        class="bg-surface"
-        title="Aggregate CPU"
-        :value="aggregateCpuPercent"
-        :subtitle="aggregateCpuSubtitle"
-        :excluded-note="excludedNote"
-        info-text="Sum of active container CPU percentages normalized against total connected host CPU cores."
-        :bar-percent="aggregateCpuBarPercent"
-        :loading="loadingData"
-      />
-      <MetricSummaryCard
-        class="bg-surface"
-        title="Container Memory"
-        :value="formatBytes(memoryUsedBytes)"
-        :value-detail="
-          totalHostMemoryBytes > 0 ? `/ ${formatBytes(totalHostMemoryBytes)}` : undefined
-        "
-        subtitle="Active workload footprint"
-        :excluded-note="excludedNote"
-        :bar-percent="aggregateMemoryPercent"
-        :loading="loadingData"
-      />
-    </section>
+      <EmptyState
+        title="No servers configured"
+        description="Add an SSH or mTLS server to inspect individual host status."
+        :icon="ServerIcon"
+      >
+        <Button size="sm" @click="router.push('/servers')">Add Server</Button>
+      </EmptyState>
+    </div>
 
-    <section
-      v-if="!loadingData && connectedServers.length > 0"
-      aria-label="Host disk pressure"
-      class="rounded-card border border-border bg-surface px-4 py-3"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <HardDrive class="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden="true" />
-          <span class="text-meta font-semibold text-fg">Host Disk Pressure</span>
-        </div>
+    <ServerDisconnectedState
+      v-else-if="overviewScope === 'single' && selectedSingleServer && isSelectedSingleDisconnected"
+      :server="selectedSingleServer"
+      @connected="handleSelectedConnected"
+    />
 
-        <Button
-          v-if="sampledHostDiskEntries.length === 0"
-          variant="outline"
-          size="xs"
-          @click="openServerMonitoring(connectedServers[0]!.id)"
-        >
-          Sample in Monitoring
-          <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
-        </Button>
-      </div>
+    <template v-else>
+      <section
+        :aria-label="overviewScope === 'single' ? 'Server summary' : 'Fleet summary'"
+        class="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <MetricSummaryCard
+          v-if="overviewScope === 'all'"
+          class="bg-surface"
+          title="Servers"
+          :value="`${connectedServers.length} / ${totalServers}`"
+          :subtitle="`${disconnectedServersCount} disconnected`"
+          :bar-percent="serversBarPercent"
+          bar-tone="success"
+          :loading="loadingData"
+        />
+        <MetricSummaryCard
+          v-else
+          class="bg-surface"
+          title="Host Status"
+          :value="selectedSingleMeta?.label ?? 'Connected'"
+          :value-detail="
+            selectedSingleInfo ? `up ${formatUptime(selectedSingleInfo.uptimeSeconds)}` : undefined
+          "
+          :subtitle="selectedSingleHostSubtitle"
+          :info-text="selectedSingleHostInfoText"
+          :bar-percent="singleHostBarPercent"
+          :bar-tone="selectedSingleMeta?.severity === 'warning' ? 'warning' : 'success'"
+          :loading="loadingData"
+        />
+        <MetricSummaryCard
+          class="bg-surface"
+          title="Containers"
+          :value="`${runningContainersCount} running`"
+          :subtitle="`${stoppedContainersCount} stopped or paused`"
+          :excluded-note="excludedNote"
+          :bar-percent="containersBarPercent"
+          bar-tone="success"
+          :loading="loadingData"
+        />
+        <MetricSummaryCard
+          class="bg-surface"
+          :title="overviewScope === 'single' ? 'Container CPU' : 'Aggregate CPU'"
+          :value="aggregateCpuPercent"
+          :subtitle="aggregateCpuSubtitle"
+          :excluded-note="excludedNote"
+          info-text="Sum of active container CPU percentages normalized against connected host CPU cores."
+          :bar-percent="aggregateCpuBarPercent"
+          :loading="loadingData"
+        />
+        <MetricSummaryCard
+          class="bg-surface"
+          title="Container Memory"
+          :value="formatBytes(memoryUsedBytes)"
+          :value-detail="
+            totalHostMemoryBytes > 0 ? `/ ${formatBytes(totalHostMemoryBytes)}` : undefined
+          "
+          subtitle="Active workload footprint"
+          :excluded-note="excludedNote"
+          :bar-percent="aggregateMemoryPercent"
+          :loading="loadingData"
+        />
+      </section>
 
-      <p v-if="sampledHostDiskEntries.length === 0" class="mt-1.5 text-2xs text-fg-muted">
-        Open Monitoring for a connected host to sample root filesystem capacity without background
-        polling.
-      </p>
-
-      <div v-else class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <button
-          v-for="entry in sampledHostDiskEntries"
-          :key="entry.serverId"
-          type="button"
-          class="flex flex-col gap-1.5 rounded-control border border-border bg-surface-muted/40 px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-muted cursor-pointer"
-          @click="openServerMonitoring(entry.serverId)"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="truncate text-meta font-medium text-fg">{{ entry.serverName }}</span>
-            <span
-              :class="[
-                'font-mono text-2xs font-semibold tabular-nums',
-                diskToneClass(entry.percent),
-              ]"
-            >
-              {{ entry.percent }}%
-            </span>
+      <section
+        v-if="!loadingData && scopedConnectedServers.length > 0"
+        aria-label="Host disk pressure"
+        class="rounded-card border border-border bg-surface px-4 py-3"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <HardDrive class="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+            <span class="text-meta font-semibold text-fg">Host Disk Pressure</span>
           </div>
-          <div class="h-1 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
-            <div
-              :class="['h-full rounded-full', diskBarToneClass(entry.percent)]"
-              :style="{ width: `${entry.percent}%` }"
-            />
-          </div>
-          <span class="font-mono text-3xs text-fg-subtle tabular-nums">
-            {{ formatBytes(entry.usedBytes) }} / {{ formatBytes(entry.totalBytes) }}
-          </span>
-        </button>
-      </div>
-    </section>
 
-    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-      <section class="flex flex-col overflow-hidden rounded-card border border-border bg-surface">
-        <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <h2 class="text-section font-semibold text-fg">Server Health</h2>
-          <span class="font-mono text-2xs text-fg-subtle">{{ totalServers }} registered</span>
-        </div>
-
-        <div v-if="loadingData" class="space-y-2 p-4">
-          <Skeleton v-for="n in 3" :key="n" class="h-12 w-full" />
-        </div>
-
-        <EmptyState
-          v-else-if="serverStore.servers.length === 0"
-          title="No servers configured"
-          description="Add an SSH or mTLS server to start monitoring containers."
-          :icon="ServerIcon"
-        >
-          <Button size="sm" @click="router.push('/servers')">Add Server</Button>
-        </EmptyState>
-
-        <ul v-else class="max-h-80 divide-y divide-border overflow-y-auto dv-scroll" role="list">
-          <li
-            v-for="srv in serverStore.servers"
-            :key="srv.id"
-            class="flex items-center justify-between gap-2 px-3 py-2 transition-colors hover:bg-surface-muted/60"
+          <Button
+            v-if="sampledHostDiskEntries.length === 0"
+            variant="outline"
+            size="xs"
+            @click="openServerMonitoring(scopedConnectedServers[0]!.id)"
           >
-            <button
-              type="button"
-              class="flex min-w-0 flex-1 items-center gap-3 rounded-control px-1 py-0.5 text-left cursor-pointer"
-              :aria-label="`Open containers for ${srv.name}`"
-              @click="openServerContainers(srv.id)"
-            >
-              <div
-                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-surface-muted text-fg-subtle"
-              >
-                <ServerIcon class="h-3.5 w-3.5" aria-hidden="true" />
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="truncate text-body font-medium text-fg">{{ srv.name }}</span>
-                  <Badge variant="outline" class="font-mono uppercase">
-                    {{ srv.transportMode }}
-                  </Badge>
-                </div>
-                <p class="mt-0.5 truncate font-mono text-2xs text-fg-subtle">
-                  {{ srv.host }}:{{ srv.port }}
-                </p>
-              </div>
-            </button>
+            Sample in Monitoring
+            <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
+          </Button>
+        </div>
 
-            <div class="flex shrink-0 items-center gap-2">
+        <p v-if="sampledHostDiskEntries.length === 0" class="mt-1.5 text-2xs text-fg-muted">
+          Open Monitoring for
+          {{
+            overviewScope === 'single' && selectedSingleServer
+              ? selectedSingleServer.name
+              : 'a connected host'
+          }}
+          to sample root filesystem capacity without background polling.
+        </p>
+
+        <div v-else class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <button
+            v-for="entry in sampledHostDiskEntries"
+            :key="entry.serverId"
+            type="button"
+            class="flex flex-col gap-1.5 rounded-control border border-border bg-surface-muted/40 px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-muted cursor-pointer"
+            @click="openServerMonitoring(entry.serverId)"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-meta font-medium text-fg">{{ entry.serverName }}</span>
               <span
-                v-if="diskPercentForServer(srv.id) !== null"
                 :class="[
-                  'hidden rounded-badge bg-surface-muted px-1.5 py-0.5 font-mono text-3xs tabular-nums sm:inline-block',
-                  diskToneClass(diskPercentForServer(srv.id)!),
+                  'font-mono text-2xs font-semibold tabular-nums',
+                  diskToneClass(entry.percent),
                 ]"
               >
-                Disk {{ diskPercentForServer(srv.id) }}%
+                {{ entry.percent }}%
               </span>
+            </div>
+            <div
+              class="h-1 w-full overflow-hidden rounded-full bg-surface-muted"
+              aria-hidden="true"
+            >
+              <div
+                :class="['h-full rounded-full', diskBarToneClass(entry.percent)]"
+                :style="{ width: `${entry.percent}%` }"
+              />
+            </div>
+            <span class="font-mono text-3xs text-fg-subtle tabular-nums">
+              {{ formatBytes(entry.usedBytes) }} / {{ formatBytes(entry.totalBytes) }}
+            </span>
+          </button>
+        </div>
+      </section>
 
-              <Button
-                v-if="isServerDisconnected(srv.id)"
-                variant="outline"
-                size="xs"
-                :aria-label="`Connect to ${srv.name}`"
-                @click="handleInlineConnect(srv.id)"
-              >
-                <Plug class="h-3 w-3" aria-hidden="true" />
-                Connect
-              </Button>
+      <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <section
+          v-if="overviewScope === 'all'"
+          class="flex flex-col overflow-hidden rounded-card border border-border bg-surface"
+        >
+          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <h2 class="text-section font-semibold text-fg">Server Health</h2>
+            <span class="font-mono text-2xs text-fg-subtle">{{ totalServers }} registered</span>
+          </div>
 
-              <StatusDot
-                v-else
-                :tone="toneForServer(srv.id)"
-                :pulse="pulseForServer(srv.id)"
-                class="shrink-0 text-2xs text-fg-muted"
+          <div v-if="loadingData" class="space-y-2 p-4">
+            <Skeleton v-for="n in 3" :key="n" class="h-12 w-full" />
+          </div>
+
+          <EmptyState
+            v-else-if="serverStore.servers.length === 0"
+            title="No servers configured"
+            description="Add an SSH or mTLS server to start monitoring containers."
+            :icon="ServerIcon"
+          >
+            <Button size="sm" @click="router.push('/servers')">Add Server</Button>
+          </EmptyState>
+
+          <ul v-else class="max-h-80 divide-y divide-border overflow-y-auto dv-scroll" role="list">
+            <li
+              v-for="srv in serverStore.servers"
+              :key="srv.id"
+              class="flex items-center justify-between gap-2 px-3 py-2 transition-colors hover:bg-surface-muted/60"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-3 rounded-control px-1 py-0.5 text-left cursor-pointer"
+                :aria-label="`Open containers for ${srv.name}`"
+                @click="openServerContainers(srv.id)"
               >
-                <Loader2
-                  v-if="pulseForServer(srv.id)"
-                  class="mr-1 inline h-3 w-3 animate-spin"
+                <div
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-surface-muted text-fg-subtle"
+                >
+                  <ServerIcon class="h-3.5 w-3.5" aria-hidden="true" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="truncate text-body font-medium text-fg">{{ srv.name }}</span>
+                    <Badge variant="outline" class="font-mono uppercase">
+                      {{ srv.transportMode }}
+                    </Badge>
+                  </div>
+                  <p class="mt-0.5 truncate font-mono text-2xs text-fg-subtle">
+                    {{ srv.host }}:{{ srv.port }}
+                  </p>
+                </div>
+              </button>
+
+              <div class="flex shrink-0 items-center gap-2">
+                <span
+                  v-if="agentMetricsForServer(srv.id)"
+                  :class="[
+                    'hidden rounded-badge bg-surface-muted px-1.5 py-0.5 font-mono text-3xs tabular-nums md:inline-block',
+                    agentRssToneClass(agentMetricsForServer(srv.id)!.rssBytes),
+                  ]"
+                >
+                  Agent {{ formatBytes(agentMetricsForServer(srv.id)!.rssBytes) }}
+                </span>
+
+                <span
+                  v-if="diskPercentForServer(srv.id) !== null"
+                  :class="[
+                    'hidden rounded-badge bg-surface-muted px-1.5 py-0.5 font-mono text-3xs tabular-nums sm:inline-block',
+                    diskToneClass(diskPercentForServer(srv.id)!),
+                  ]"
+                >
+                  Disk {{ diskPercentForServer(srv.id) }}%
+                </span>
+
+                <Button
+                  v-if="isServerDisconnected(srv.id)"
+                  variant="outline"
+                  size="xs"
+                  :aria-label="`Connect to ${srv.name}`"
+                  @click="handleInlineConnect(srv.id)"
+                >
+                  <Plug class="h-3 w-3" aria-hidden="true" />
+                  Connect
+                </Button>
+
+                <StatusDot
+                  v-else
+                  :tone="toneForServer(srv.id)"
+                  :pulse="pulseForServer(srv.id)"
+                  class="shrink-0 text-2xs text-fg-muted"
+                >
+                  <Loader2
+                    v-if="pulseForServer(srv.id)"
+                    class="mr-1 inline h-3 w-3 animate-spin"
+                    aria-hidden="true"
+                  />
+                  {{ connectionStore.getDisplayMeta(srv.id).label }}
+                </StatusDot>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section
+          v-else-if="selectedSingleServer"
+          class="flex flex-col overflow-hidden rounded-card border border-border bg-surface"
+        >
+          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <h2 class="text-section font-semibold text-fg">Host & Workloads</h2>
+            <Button
+              variant="ghost"
+              size="xs"
+              @click="openServerContainers(selectedSingleServer.id)"
+            >
+              All Containers
+              <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
+            </Button>
+          </div>
+
+          <div v-if="loadingData" class="space-y-2 p-4">
+            <Skeleton v-for="n in 3" :key="n" class="h-11 w-full" />
+          </div>
+
+          <template v-else>
+            <dl
+              v-if="selectedSingleInfo"
+              class="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-border bg-surface-muted/30 px-4 py-2.5 text-2xs sm:grid-cols-4"
+            >
+              <div>
+                <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">OS</dt>
+                <dd class="mt-0.5 truncate text-fg" :title="selectedSingleInfo.osName">
+                  {{ selectedSingleInfo.osName }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
+                  Docker
+                </dt>
+                <dd class="mt-0.5 font-mono text-fg">{{ selectedSingleInfo.dockerVersion }}</dd>
+              </div>
+              <div>
+                <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
+                  Capacity
+                </dt>
+                <dd class="mt-0.5 font-mono text-fg tabular-nums">
+                  {{ selectedSingleInfo.cpuCores }}c ·
+                  {{ formatBytes(selectedSingleInfo.memoryTotalBytes) }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
+                  Agent
+                </dt>
+                <dd class="mt-0.5 font-mono text-fg tabular-nums">
+                  v{{ selectedSingleInfo.agentVersion }}
+                  <span v-if="selectedSingleAgentMetrics" class="text-fg-muted">
+                    · {{ formatBytes(selectedSingleAgentMetrics.rssBytes) }} ·
+                    {{ formatCpuPercent(selectedSingleAgentMetrics.cpuPercent) }}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            <EmptyState
+              v-if="topWorkloads.length === 0"
+              title="No running containers"
+              description="Start a container on this host to view live resource workloads."
+              :icon="Box"
+            />
+
+            <ul
+              v-else
+              class="max-h-72 divide-y divide-border overflow-y-auto dv-scroll"
+              role="list"
+            >
+              <li v-for="ctr in topWorkloads" :key="ctr.id">
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
+                  :aria-label="`Inspect container ${ctr.name}`"
+                  @click="openContainerDetail(selectedSingleServer.id, ctr.id)"
+                >
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <StatusDot tone="success" />
+                      <span class="truncate text-body font-medium text-fg">{{ ctr.name }}</span>
+                    </div>
+                    <p class="mt-0.5 truncate pl-4 font-mono text-2xs text-fg-subtle">
+                      {{ ctr.image }}
+                    </p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-3 font-mono text-2xs tabular-nums">
+                    <span class="text-fg">{{ formatCpuPercent(ctr.cpuPercent) }}</span>
+                    <span class="text-fg-muted">{{ formatBytes(ctr.memoryUsedBytes) }}</span>
+                  </div>
+                </button>
+              </li>
+            </ul>
+          </template>
+        </section>
+
+        <section class="flex flex-col overflow-hidden rounded-card border border-border bg-surface">
+          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <h2 class="text-section font-semibold text-fg">Recent Docker Events</h2>
+            <Activity class="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+          </div>
+
+          <div v-if="loadingData" class="space-y-2 p-4">
+            <Skeleton v-for="n in 3" :key="n" class="h-11 w-full" />
+          </div>
+
+          <EmptyState
+            v-else-if="scopedEvents.length === 0"
+            title="No recent events"
+            :description="
+              overviewScope === 'single' && selectedSingleServer
+                ? `Lifecycle events from ${selectedSingleServer.name} will appear here.`
+                : 'Lifecycle events from connected hosts will appear here.'
+            "
+            :icon="Activity"
+          />
+
+          <ul v-else class="max-h-80 divide-y divide-border overflow-y-auto dv-scroll" role="list">
+            <li v-for="evt in scopedEvents" :key="evt.id">
+              <button
+                type="button"
+                class="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
+                :aria-label="`Inspect logs for ${evt.actorName} on ${evt.serverName}`"
+                @click="openEventLogs(evt)"
+              >
+                <span
+                  class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                   aria-hidden="true"
                 />
-                {{ connectionStore.getDisplayMeta(srv.id).label }}
-              </StatusDot>
-            </div>
-          </li>
-        </ul>
-      </section>
-
-      <section class="flex flex-col overflow-hidden rounded-card border border-border bg-surface">
-        <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <h2 class="text-section font-semibold text-fg">Recent Docker Events</h2>
-          <Activity class="h-4 w-4 text-fg-subtle" aria-hidden="true" />
-        </div>
-
-        <div v-if="loadingData" class="space-y-2 p-4">
-          <Skeleton v-for="n in 3" :key="n" class="h-11 w-full" />
-        </div>
-
-        <EmptyState
-          v-else-if="recentEvents.length === 0"
-          title="No recent events"
-          description="Lifecycle events from connected hosts will appear here."
-          :icon="Activity"
-        />
-
-        <ul v-else class="max-h-80 divide-y divide-border overflow-y-auto dv-scroll" role="list">
-          <li v-for="evt in recentEvents" :key="evt.id">
-            <button
-              type="button"
-              class="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
-              :aria-label="`Inspect logs for ${evt.actorName} on ${evt.serverName}`"
-              @click="openEventLogs(evt)"
-            >
-              <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="truncate text-body font-medium text-fg">{{ evt.actorName }}</span>
-                  <Badge class="font-mono">{{ evt.action }}</Badge>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="truncate text-body font-medium text-fg">{{ evt.actorName }}</span>
+                    <Badge class="font-mono">{{ evt.action }}</Badge>
+                  </div>
+                  <p class="mt-0.5 truncate font-mono text-2xs text-fg-subtle">
+                    {{ evt.serverName }} · {{ evt.actorId.slice(0, 12) }}
+                  </p>
                 </div>
-                <p class="mt-0.5 truncate font-mono text-2xs text-fg-subtle">
-                  {{ evt.serverName }} · {{ evt.actorId.slice(0, 12) }}
-                </p>
-              </div>
-              <span class="shrink-0 font-mono text-2xs text-fg-subtle">
-                {{ formatTimeShort(evt.timestamp) }}
-              </span>
-            </button>
-          </li>
-        </ul>
-      </section>
-    </div>
+                <span class="shrink-0 font-mono text-2xs text-fg-subtle">
+                  {{ formatTimeShort(evt.timestamp) }}
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </template>
   </div>
 </template>

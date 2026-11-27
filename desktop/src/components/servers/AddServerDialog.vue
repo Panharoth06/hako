@@ -170,7 +170,7 @@ async function handleEnrollMtls() {
         <InfoDisclosure
           label="Compare SSH and Direct mTLS"
           short-text="SSH needs zero server setup; Direct mTLS uses a persistent systemd daemon on :9443."
-          long-text="Use SSH Host when your VM is already reachable via ~/.ssh/config or ssh-agent—dockview streams the agent over stdio automatically. Choose Direct mTLS when SSH is restricted or you want pinned client/server TLS certificates."
+          long-text="Use SSH Host when your VM is already reachable via ~/.ssh/config or ssh-agent—Hako streams the agent over stdio automatically. Choose Direct mTLS when SSH is restricted or you want pinned client/server TLS certificates."
         />
       </div>
 
@@ -182,7 +182,7 @@ async function handleEnrollMtls() {
               <InfoDisclosure
                 label="About SSH host and key discovery"
                 short-text="Reads ~/.ssh/config aliases, ProxyJump, and keys from your local ssh-agent."
-                long-text="dockview reads ~/.ssh/config automatically and authenticates through your running ssh-agent or configured IdentityFile without storing passphrases in SQLite."
+                long-text="Hako reads ~/.ssh/config automatically and authenticates through your running ssh-agent or configured IdentityFile without storing passphrases in SQLite."
               />
             </div>
             <Button variant="ghost" size="xs" :disabled="discoveringSsh" @click="discoverSshHosts">
@@ -281,7 +281,7 @@ async function handleEnrollMtls() {
           <ShieldAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p class="text-fg">
             Verify the server SHA-256 fingerprint out-of-band from
-            <span class="font-mono">dockview-agent enroll</span> before trusting.
+            <span class="font-mono">hako-agent enroll</span> before trusting.
           </p>
         </div>
 
@@ -330,8 +330,8 @@ async function handleEnrollMtls() {
               </label>
               <InfoDisclosure
                 label="About SHA-256 certificate pinning"
-                short-text="dockview pins the agent server certificate fingerprint in your OS Keychain."
-                long-text="Run 'dockview-agent enroll --role Administrator' on the target host and paste the printed SHA-256 hex digest. Mismatches fail closed to block MITM attacks."
+                short-text="Hako pins the agent server certificate fingerprint in your OS Keychain."
+                long-text="Run 'hako-agent enroll --role Administrator' on the target host and paste the printed SHA-256 hex digest. Mismatches fail closed to block MITM attacks."
               />
             </div>
             <Input

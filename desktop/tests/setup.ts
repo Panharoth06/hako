@@ -1,5 +1,6 @@
 import { afterEach, beforeEach } from 'vitest';
 import { clearHostMetricsHistory } from '@/composables/useMetrics';
+import { resetUpdaterState, setUpdaterTransport } from '@/composables/useAppUpdater';
 import { setIpcClient } from '@/services/tauri/client';
 
 function createMemoryStorage(): Storage {
@@ -96,8 +97,12 @@ beforeEach(() => {
   delete root.dataset.contrast;
   root.style.removeProperty('--dv-font-scale');
   setIpcClient(null);
+  setUpdaterTransport(null);
+  resetUpdaterState();
 });
 
 afterEach(() => {
   setIpcClient(null);
+  setUpdaterTransport(null);
+  resetUpdaterState();
 });

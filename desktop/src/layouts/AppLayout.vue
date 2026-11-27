@@ -4,12 +4,17 @@ import { useRoute } from 'vue-router';
 import AppHeader from '@/components/layout/AppHeader.vue';
 import AppSidebar from '@/components/layout/AppSidebar.vue';
 import CommandPaletteDialog from '@/components/layout/CommandPaletteDialog.vue';
+import UpdateBanner from '@/components/layout/UpdateBanner.vue';
+import { useAppUpdater } from '@/composables/useAppUpdater';
 import { usePlatformShortcuts } from '@/composables/usePlatformShortcuts';
 
 const route = useRoute();
 const isFullHeightRoute = computed(() => Boolean(route?.meta?.fullHeight));
 const commandPaletteOpen = ref(false);
 const { isCommandShortcut } = usePlatformShortcuts();
+const { maybeCheckOnStartup } = useAppUpdater();
+
+let startupTimer: ReturnType<typeof setTimeout> | null = null;
 
 function handleGlobalKeydown(event: KeyboardEvent) {
   if (isCommandShortcut(event, 'k')) {
@@ -20,10 +25,17 @@ function handleGlobalKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown);
+  startupTimer = setTimeout(() => {
+    maybeCheckOnStartup();
+  }, 2500);
 });
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleGlobalKeydown);
+  if (startupTimer !== null) {
+    clearTimeout(startupTimer);
+    startupTimer = null;
+  }
 });
 </script>
 
@@ -40,6 +52,7 @@ onUnmounted(() => {
 
     <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
       <AppHeader @open-command-palette="commandPaletteOpen = true" />
+      <UpdateBanner />
 
       <main
         id="main-content"

@@ -4,6 +4,8 @@
   "description": "Default desktop capabilities for Hako",
   "windows": ["main"],
   "permissions": [
-    "core:default"
+    "core:default",
+    "updater:default",
+    "process:allow-restart"
   ]
 }

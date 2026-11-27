@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import {
   AlertTriangle,
@@ -23,6 +23,7 @@ import TabsTrigger from '@/components/ui/TabsTrigger.vue';
 import { useLogs } from '@/composables/useLogs';
 import { getXtermThemePalette } from '@/lib/themeTokens';
 import { usePreferencesStore } from '@/stores/preferences';
+import type { ContainerLogEntry } from '@/types/ipc';
 import {
   isStyledAnsiSegment,
   parseAnsi,
@@ -58,7 +59,7 @@ const {
 } = useLogs(() => preferencesStore.logTailCap);
 
 const scrollParentRef = ref<HTMLElement | null>(null);
-const lastStderrCursor = ref(-1);
+const activeStderrEntry = shallowRef<ContainerLogEntry | null>(null);
 const copiedVisible = ref(false);
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -139,6 +140,17 @@ const visibleStderrIndices = computed(() => {
   return indices;
 });
 
+const activeStderrIndex = computed(() => {
+  if (!activeStderrEntry.value) return -1;
+  return filteredEntries.value.indexOf(activeStderrEntry.value);
+});
+
+const activeStderrOrdinal = computed(() => {
+  const idx = activeStderrIndex.value;
+  if (idx < 0) return 0;
+  return visibleStderrIndices.value.indexOf(idx) + 1;
+});
+
 function measureRow(el: unknown) {
   if (el instanceof HTMLElement) {
     virtualizer.value.measureElement(el);
@@ -146,16 +158,23 @@ function measureRow(el: unknown) {
 }
 
 function resetFilters() {
+  activeStderrEntry.value = null;
   streamFilter.value = 'all';
   searchQuery.value = '';
+}
+
+function handleClearLogs() {
+  activeStderrEntry.value = null;
+  clearLogs();
 }
 
 function jumpToNextStderr() {
   const indices = visibleStderrIndices.value;
   if (indices.length === 0) return;
   followTail.value = false;
-  const next = indices.find((idx) => idx > lastStderrCursor.value) ?? indices[0]!;
-  lastStderrCursor.value = next;
+  const current = activeStderrIndex.value;
+  const next = indices.find((idx) => idx > current) ?? indices[0]!;
+  activeStderrEntry.value = filteredEntries.value[next] ?? null;
   virtualizer.value.scrollToIndex(next, { align: 'center' });
 }
 
@@ -184,10 +203,16 @@ watch(lineWrap, async (wrapped) => {
   virtualizer.value.measure();
 });
 
+watch(followTail, (following) => {
+  if (following) {
+    activeStderrEntry.value = null;
+  }
+});
+
 watch(
   [() => props.serverId, () => props.containerId],
   ([srvId, ctrId]) => {
-    lastStderrCursor.value = -1;
+    activeStderrEntry.value = null;
     void start(srvId, ctrId);
   },
   { immediate: true },
@@ -256,7 +281,13 @@ onUnmounted(() => {
           @click="jumpToNextStderr"
         >
           <ChevronDown class="h-3.5 w-3.5 text-danger" aria-hidden="true" />
-          Next stderr
+          <span>Next stderr</span>
+          <span
+            v-if="activeStderrOrdinal > 0"
+            class="rounded-badge bg-danger-soft px-1 font-mono text-3xs text-danger tabular-nums"
+          >
+            {{ activeStderrOrdinal }}/{{ visibleStderrIndices.length }}
+          </span>
         </Button>
 
         <Button
@@ -298,7 +329,7 @@ onUnmounted(() => {
           {{ paused ? 'Resume' : 'Pause' }}
         </Button>
 
-        <Button variant="ghost" size="xs" aria-label="Clear logs" @click="clearLogs">
+        <Button variant="ghost" size="xs" aria-label="Clear logs" @click="handleClearLogs">
           <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
           Clear
         </Button>
@@ -382,6 +413,8 @@ onUnmounted(() => {
             :key="vRow.index"
             :ref="measureRow"
             :data-index="vRow.index"
+            :data-stderr-active="vRow.index === activeStderrIndex ? 'true' : undefined"
+            :aria-current="vRow.index === activeStderrIndex ? 'true' : undefined"
             :style="{
               position: 'absolute',
               top: 0,
@@ -390,7 +423,12 @@ onUnmounted(() => {
               width: lineWrap ? '100%' : 'max-content',
               transform: `translateY(${vRow.start}px)`,
             }"
-            class="flex items-start gap-2.5 px-2 py-0.5 leading-5 transition-colors hover:bg-surface-muted/50"
+            :class="[
+              'flex items-start gap-2.5 border-l-2 px-2 py-0.5 leading-5 transition-colors',
+              vRow.index === activeStderrIndex
+                ? 'border-l-danger bg-danger-soft/55 hover:bg-danger-soft/70'
+                : 'border-l-transparent hover:bg-surface-muted/50',
+            ]"
           >
             <span class="shrink-0 text-2xs text-console-subtle">
               {{ formatTimeShort(filteredEntries[vRow.index]!.timestamp) }}

@@ -342,4 +342,64 @@ describe('useLogs & LogViewer', () => {
 
     wrapper.unmount();
   });
+
+  it('highlights the active stderr line when stepping with Next stderr and wraps cleanly', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    mock.logsStart = vi.fn(async (_req, ch) => {
+      ch.emit({
+        sessionId: 'logs-stderr-nav',
+        entries: [
+          { timestamp: '2026-11-27T12:00:00Z', stream: 'stdout', message: 'info line' },
+          { timestamp: '2026-11-27T12:00:01Z', stream: 'stderr', message: 'first error' },
+          { timestamp: '2026-11-27T12:00:02Z', stream: 'stdout', message: 'middle info' },
+          { timestamp: '2026-11-27T12:00:03Z', stream: 'stderr', message: 'second error' },
+        ],
+        droppedCount: 0,
+      });
+      return 'logs-stderr-nav';
+    });
+    setIpcClient(mock);
+
+    const wrapper = mount(LogViewer, {
+      props: {
+        serverId: 'srv-prod-eu-1',
+        containerId: 'a1f92c84d110',
+      },
+    });
+    await flushPromises();
+
+    const nextStderrBtn = wrapper.find('button[aria-label="Jump to next stderr"]');
+    expect(wrapper.findAll('[data-stderr-active="true"]')).toHaveLength(0);
+
+    // First click highlights row 1 ("first error") and shows 1/2
+    await nextStderrBtn.trigger('click');
+    await flushPromises();
+    expect(nextStderrBtn.text()).toContain('1/2');
+    expect(wrapper.find('[data-index="1"]').attributes('data-stderr-active')).toBe('true');
+    expect(wrapper.find('[data-index="1"]').classes()).toContain('border-l-danger');
+    expect(wrapper.find('[data-index="3"]').attributes('data-stderr-active')).toBeUndefined();
+
+    // Second click advances highlight to row 3 ("second error") and shows 2/2
+    await nextStderrBtn.trigger('click');
+    await flushPromises();
+    expect(nextStderrBtn.text()).toContain('2/2');
+    expect(wrapper.find('[data-index="1"]').attributes('data-stderr-active')).toBeUndefined();
+    expect(wrapper.find('[data-index="3"]').attributes('data-stderr-active')).toBe('true');
+
+    // Third click wraps back to row 1 (1/2)
+    await nextStderrBtn.trigger('click');
+    await flushPromises();
+    expect(nextStderrBtn.text()).toContain('1/2');
+    expect(wrapper.find('[data-index="1"]').attributes('data-stderr-active')).toBe('true');
+
+    // Enabling Follow clears the active highlight
+    const followBtn = wrapper.findAll('button').find((b) => b.text().trim() === 'Follow');
+    await followBtn!.trigger('click');
+    await flushPromises();
+    expect(wrapper.findAll('[data-stderr-active="true"]')).toHaveLength(0);
+    expect(nextStderrBtn.text()).not.toContain('1/2');
+
+    wrapper.unmount();
+  });
 });

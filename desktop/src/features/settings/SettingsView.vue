@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { Check } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
+import { Check, Download, RefreshCw, RotateCw } from 'lucide-vue-next';
 import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import SteppedResizeSlider, {
   type ResizeStepOption,
 } from '@/components/settings/SteppedResizeSlider.vue';
 import TextResizeControl from '@/components/settings/TextResizeControl.vue';
+import Badge from '@/components/ui/Badge.vue';
 import BrandMark from '@/components/ui/BrandMark.vue';
 import Button from '@/components/ui/Button.vue';
 import InfoDisclosure from '@/components/ui/InfoDisclosure.vue';
@@ -18,6 +19,7 @@ import TabsContent from '@/components/ui/TabsContent.vue';
 import TabsList from '@/components/ui/TabsList.vue';
 import TabsTrigger from '@/components/ui/TabsTrigger.vue';
 import ThemePreview from '@/components/ui/ThemePreview.vue';
+import { useAppUpdater } from '@/composables/useAppUpdater';
 import CertificatesTab from '@/features/settings/CertificatesTab.vue';
 import StorageTab from '@/features/settings/StorageTab.vue';
 import { getXtermThemePalette } from '@/lib/themeTokens';
@@ -43,6 +45,23 @@ import type { ThemePreference } from '@/types/ipc';
 
 const preferencesStore = usePreferencesStore();
 const activeTab = ref<'general' | 'appearance' | 'storage' | 'security' | 'about'>('general');
+
+const {
+  status: updateStatus,
+  currentVersion,
+  availableVersion,
+  releaseNotes,
+  errorMessage: updateErrorMessage,
+  progressPercent,
+  isSupported: isUpdaterSupported,
+  loadCurrentVersion,
+  checkForUpdates,
+  installUpdateAndRelaunch,
+} = useAppUpdater();
+
+onMounted(() => {
+  void loadCurrentVersion();
+});
 
 const intervalOptions: SelectOption[] = [
   { value: '1', label: '1 second' },
@@ -611,8 +630,102 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
             </div>
             <div>
               <h2 class="text-section font-semibold text-fg">Hako Desktop</h2>
-              <p class="mt-0.5 font-mono text-2xs text-fg-muted">v0.1.0 · protocol hako.v1</p>
+              <p class="mt-0.5 font-mono text-2xs text-fg-muted">
+                v{{ currentVersion }} · protocol hako.v1
+              </p>
             </div>
+          </div>
+
+          <div class="border-t border-border pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span :class="labelClass">Software Updates</span>
+                  <Badge v-if="updateStatus === 'available'" variant="info">
+                    v{{ availableVersion }} available
+                  </Badge>
+                  <Badge v-else-if="updateStatus === 'up-to-date'" variant="success">
+                    Up to date
+                  </Badge>
+                  <Badge v-else-if="updateStatus === 'ready'" variant="success">
+                    Ready to restart
+                  </Badge>
+                </div>
+                <p class="mt-0.5 text-2xs text-fg-muted" aria-live="polite">
+                  <template v-if="updateStatus === 'checking'">
+                    Checking GitHub Releases for updates...
+                  </template>
+                  <template v-else-if="updateStatus === 'downloading'">
+                    Downloading update
+                    <span v-if="progressPercent !== null" class="font-mono">
+                      ({{ progressPercent }}%)
+                    </span>
+                    ...
+                  </template>
+                  <template v-else-if="updateStatus === 'ready'">
+                    Update downloaded and verified. Restart Hako to apply.
+                  </template>
+                  <template v-else-if="updateStatus === 'available'">
+                    Hako v{{ availableVersion }} is ready to download and install.
+                  </template>
+                  <template v-else-if="updateStatus === 'error'">
+                    {{ updateErrorMessage }}
+                  </template>
+                  <template v-else-if="updateStatus === 'up-to-date'">
+                    You are running the latest version (v{{ currentVersion }}).
+                  </template>
+                  <template v-else-if="!isUpdaterSupported">
+                    In-app updates are available in the native desktop app.
+                  </template>
+                  <template v-else>
+                    Updates are signed and verified against GitHub Releases.
+                  </template>
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <Button
+                  v-if="
+                    updateStatus === 'available' ||
+                    updateStatus === 'downloading' ||
+                    updateStatus === 'ready'
+                  "
+                  variant="default"
+                  size="sm"
+                  :disabled="updateStatus === 'downloading'"
+                  @click="installUpdateAndRelaunch"
+                >
+                  <RotateCw v-if="updateStatus === 'ready'" class="h-3.5 w-3.5" aria-hidden="true" />
+                  <Download v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                  {{
+                    updateStatus === 'downloading'
+                      ? 'Installing...'
+                      : updateStatus === 'ready'
+                        ? 'Restart to Apply'
+                        : 'Install & Restart'
+                  }}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="updateStatus === 'checking' || updateStatus === 'downloading'"
+                  @click="checkForUpdates()"
+                >
+                  <RefreshCw
+                    class="h-3.5 w-3.5"
+                    :class="{ 'animate-spin': updateStatus === 'checking' }"
+                    aria-hidden="true"
+                  />
+                  Check for Updates
+                </Button>
+              </div>
+            </div>
+
+            <pre
+              v-if="releaseNotes && (updateStatus === 'available' || updateStatus === 'downloading')"
+              class="mt-3 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-control border border-border bg-surface-muted p-3 font-mono text-2xs text-fg-muted"
+              >{{ releaseNotes }}</pre
+            >
           </div>
 
           <dl class="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">

@@ -1,0 +1,31 @@
+{
+  "version": "{{VERSION}}",
+  "description": "Local-first desktop app for managing Docker on remote Linux servers",
+  "homepage": "https://github.com/Panharoth06/hako",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/Panharoth06/hako/releases/download/v{{VERSION}}/Hako_{{VERSION}}_windows-x64-portable.zip",
+      "hash": "{{SHA256_WINDOWS_ZIP}}"
+    }
+  },
+  "bin": "Hako.exe",
+  "shortcuts": [
+    [
+      "Hako.exe",
+      "Hako"
+    ]
+  ],
+  "notes": [
+    "Scoop installs Hako as a portable package. To upgrade via Scoop run: scoop update hako",
+    "Hako also supports in-app updates, which install to %LOCALAPPDATA%\\Hako."
+  ],
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/Panharoth06/hako/releases/download/v$version/Hako_$version_windows-x64-portable.zip"
+      }
+    }
+  }
+}

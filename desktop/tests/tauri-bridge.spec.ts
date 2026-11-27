@@ -116,6 +116,9 @@ describe('Tauri IPC Channel bridge', () => {
     await client.hostMetricsHistory('srv-1');
     expect(invokeSpy).toHaveBeenCalledWith('host_metrics_history', { serverId: 'srv-1' });
 
+    await client.hostMetricsSample('srv-1');
+    expect(invokeSpy).toHaveBeenCalledWith('host_metrics_sample', { serverId: 'srv-1' });
+
     await client.dockerEventsHistory();
     expect(invokeSpy).toHaveBeenCalledWith('docker_events_history', { serverId: null });
 

@@ -9,14 +9,14 @@
 ## Overview
 
 Deliver two related observability improvements across `proto/`, `agent/`, `desktop/src-tauri/`, and `desktop/src/`:
-1. **Lightweight `dockview-agent` Self-Telemetry:** Expose agent process RSS, process CPU%, configured memory limit (`GOMEMLIMIT` / 36 MiB soft default under the 50 MB hard ceiling), and goroutine count on both `HostMetricsResponse` (2s stream in Monitoring) and `HealthCheckResponse` (20s supervisor health check in Overview & Servers), using lazy `/proc/self/statm` and `/proc/self/stat` reads with zero background goroutines.
+1. **Lightweight `hako-agent` Self-Telemetry:** Expose agent process RSS, process CPU%, configured memory limit (`GOMEMLIMIT` / 36 MiB soft default under the 50 MB hard ceiling), and goroutine count on both `HostMetricsResponse` (2s stream in Monitoring) and `HealthCheckResponse` (20s supervisor health check in Overview & Servers), using lazy `/proc/self/statm` and `/proc/self/stat` reads with zero background goroutines.
 2. **Continuous, Reliable Container Statistics:** Fix the root causes making container stats appear only after clicking into a container's Statistics tab (`ContainersView` unmount stopping streams, `OverviewView` `onDeactivated` stopping streams, `hydratedStatsKeys` skipping SQLite history on revisit, and `ContainerStatsPool` cold/stale `prev` counters + 1s-per-container blocking `stream=false` calls). Replace view-bound polling with an app-level, event-aware container stats coordinator for connected servers backed by a shared in-memory + SQLite rolling cache and non-blocking Docker `one-shot=true` polling.
 
 ---
 
 ## Architecture Decisions
 
-- **Backwards-Compatible Proto (`proto/dockview/v1/system.proto`):**
+- **Backwards-Compatible Proto (`proto/hako/v1/system.proto`):**
   - Add `message AgentProcessMetrics { uint64 rss_bytes = 1; double cpu_percent = 2; uint64 memory_limit_bytes = 3; uint32 goroutines = 4; }` and attach `AgentProcessMetrics agent_metrics = 7;` to `HealthCheckResponse`.
   - Add optional `uint64 agent_rss_bytes = 14;`, `double agent_cpu_percent = 15;`, `uint64 agent_memory_limit_bytes = 16;`, and `uint32 agent_goroutines = 17;` to `HostMetricsResponse` so existing DB/chart flows remain backwards-compatible.
 - **Lazy, Zero-Bloat Self-Telemetry (`agent/internal/metrics/`):**

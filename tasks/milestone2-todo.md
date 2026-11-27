@@ -41,7 +41,7 @@
 ## Phase 3: Frontend `imagePullCancel` Bridge & Tests
 
 - [x] **Task 6: Frontend `imagePullCancel` Integration**
-  - [x] `desktop/src/services/tauri/client.ts`: Add `imagePullCancel(sessionId)` to `DockviewIpcClient` and `createTauriBridgeClient` (`invoke('image_pull_cancel', { sessionId })`)
+  - [x] `desktop/src/services/tauri/client.ts`: Add `imagePullCancel(sessionId)` to `HakoIpcClient` and `createTauriBridgeClient` (`invoke('image_pull_cancel', { sessionId })`)
   - [x] `desktop/src/services/tauri/mockAdapter.ts`: Implement `imagePullCancel(sessionId)`
   - [x] `desktop/src/composables/useImages.ts`: Track `activePullSessionId` and call `imagePullCancel` on cancellation (including early cancellation before `imagePull` resolves)
   - [x] `desktop/tests/tauri-bridge.spec.ts` & `desktop/tests/images-view.spec.ts`: Verify `imagePullCancel` bridge invocation and early/active pull cancellation

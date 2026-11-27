@@ -1,4 +1,4 @@
-# Implementation Plan: dockview Rust Core (`desktop/src-tauri/`) & Tauri IPC Integration (MVP)
+# Implementation Plan: hako Rust Core (`desktop/src-tauri/`) & Tauri IPC Integration (MVP)
 
 > Task checklist: [tasks/rust-todo.md](./rust-todo.md)  
 > Architecture specification: [TechincalArchitecture.md](../TechincalArchitecture.md) (v1.2)  
@@ -8,11 +8,11 @@
 
 ## Overview
 
-Build the Tauri 2 Rust desktop core (`desktop/src-tauri/`) and wire it to both the completed Vue 3 frontend (`desktop/src/`) and the Milestone 1 Go agent (`agent/` + `proto/dockview/v1/`). Rust acts as the local control plane: managing SQLite persistence (`sqlx`), OS Keychain secrets (`keyring`), `~/.ssh/config` discovery (`ssh2-config`), pure-Rust SSH tunneling and compressed agent auto-bootstrap (`russh`), TLS 1.3 mTLS enrollment/pinning (`rustls` + `rcgen`), per-server `tokio` Connection Supervisors over `tonic`, and coalesced Tauri v2 `Channel<T>` streams.
+Build the Tauri 2 Rust desktop core (`desktop/src-tauri/`) and wire it to both the completed Vue 3 frontend (`desktop/src/`) and the Milestone 1 Go agent (`agent/` + `proto/hako/v1/`). Rust acts as the local control plane: managing SQLite persistence (`sqlx`), OS Keychain secrets (`keyring`), `~/.ssh/config` discovery (`ssh2-config`), pure-Rust SSH tunneling and compressed agent auto-bootstrap (`russh`), TLS 1.3 mTLS enrollment/pinning (`rustls` + `rcgen`), per-server `tokio` Connection Supervisors over `tonic`, and coalesced Tauri v2 `Channel<T>` streams.
 
 Per agreed planning decisions:
 - **MVP Scope First:** Implement all MVP Rust capabilities (Servers, SSH auto-bootstrap, mTLS enrollment, Connection Supervisor, Containers, Host Metrics, Container Stats, Logs, Terminal, Preferences, Certificates). Defer Milestone 2 Go agent handlers (`ImageService`, `VolumeService`, `NetworkService`, `StreamDockerEvents`) and `HostCommandService`; expose clean `OPERATION_FAILED` (`Unimplemented`) responses from those deferred Tauri commands until Milestone 2.
-- **Compressed Agent Packaging:** Bundle `agent/dist/dockview-agent-linux-{amd64,arm64}.xz` (`< 4 MB` each) as Tauri resources; stream via SSH `stdin` (`xz -dc` remotely when available, or local Rust `.xz` decompression fallback) with SHA-256 verification and `chmod 700 ~/.cache/dockview/dockview-agent`.
+- **Compressed Agent Packaging:** Bundle `agent/dist/hako-agent-linux-{amd64,arm64}.xz` (`< 4 MB` each) as Tauri resources; stream via SSH `stdin` (`xz -dc` remotely when available, or local Rust `.xz` decompression fallback) with SHA-256 verification and `chmod 700 ~/.cache/hako/hako-agent`.
 - **SSH `known_hosts` Policy:** Trust-on-First-Use (TOFU) — auto-append unknown host keys to `~/.ssh/known_hosts` on first connect and hard-fail with `CERTIFICATE_INVALID` on key mismatch.
 - **Per-Server mTLS Client Identity:** Generate a dedicated ECDSA P-256 client keypair/certificate per enrolled mTLS server in the OS Keychain, mapped 1:1 to `servers.certificate_id` and deleted cleanly on `server_remove`.
 - **Full Frontend Bridge Wiring:** Install `@tauri-apps/api`, bridge `IpcChannel<T>` to real Tauri v2 `Channel<T>` (including `Uint8Array` normalization for terminal streams), and subscribe to `server:connection-status` events while preserving `mockAdapter` for Vitest and browser-only dev.
@@ -21,9 +21,9 @@ Per agreed planning decisions:
 
 ## Architecture Decisions
 
-- **Proto-First Single Source of Truth:** `desktop/src-tauri/build.rs` compiles `proto/dockview/v1/*.proto` via `tonic-build` + `prost-build` (`protoc` already installed) so Rust stubs never drift from Go (`agent/internal/gen/`) or `desktop/src/types/ipc.ts`.
+- **Proto-First Single Source of Truth:** `desktop/src-tauri/build.rs` compiles `proto/hako/v1/*.proto` via `tonic-build` + `prost-build` (`protoc` already installed) so Rust stubs never drift from Go (`agent/internal/gen/`) or `desktop/src/types/ipc.ts`.
 - **Dual-Transport `tonic` Channels:**
-  - *SSH Mode (`--stdio`):* `russh` opens a session (using `ssh-agent`, `IdentityFile`, and optional `ProxyJump` `direct-tcpip` forwarding), bootstraps `~/.cache/dockview/dockview-agent` if missing/outdated, runs `dockview-agent --stdio`, and adapts the SSH channel into `tokio::io::{AsyncRead, AsyncWrite}` for `tonic::transport::Endpoint::connect_with_connector`.
+  - *SSH Mode (`--stdio`):* `russh` opens a session (using `ssh-agent`, `IdentityFile`, and optional `ProxyJump` `direct-tcpip` forwarding), bootstraps `~/.cache/hako/hako-agent` if missing/outdated, runs `hako-agent --stdio`, and adapts the SSH channel into `tokio::io::{AsyncRead, AsyncWrite}` for `tonic::transport::Endpoint::connect_with_connector`.
   - *Direct mTLS Mode (`:9443`):* `rustls` TLS 1.3 connector verifies the server leaf certificate's SHA-256 fingerprint against the expected or Keychain-pinned digest (failing closed on mismatch) and presents the server's Keychain-stored ECDSA P-256 client cert/key.
 - **Connection Supervisor Actor:** One `tokio` task per registered server owns its `tonic::transport::Channel`, runs periodic/triggered `SystemService.HealthCheck`, distinguishes `AGENT_UNAVAILABLE` from `DOCKER_UNAVAILABLE`, performs exponential backoff with jitter on transient drops, and emits `server:connection-status` events.
 - **Persistence & Secret Isolation:** SQLite (`sqlx`, WAL mode, foreign keys enabled, UTC timestamps, versioned migrations) stores server profiles, metadata, preferences, and certificate references (`certificate_id`). Private keys, passphrases, and pinned server SHA-256 fingerprints live exclusively in the OS Keychain (`keyring`).
@@ -40,7 +40,7 @@ Per agreed planning decisions:
 
 ### Checkpoint: Foundation
 - [x] `cargo check` and `cargo test` pass for `desktop/src-tauri/`
-- [x] SQLite migrations, WAL/FK enforcement, Keychain trait abstraction, and `proto/dockview/v1/` Rust codegen verified
+- [x] SQLite migrations, WAL/FK enforcement, Keychain trait abstraction, and `proto/hako/v1/` Rust codegen verified
 
 ### Phase 2: Frontend Tauri Bridge, Preferences, Certificates & Error Model
 - [x] Task 4: Implement Rust `AppError` mapping, `RequestMeta`, and `preferences_*` / `certificates_list` commands

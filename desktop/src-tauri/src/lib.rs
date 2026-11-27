@@ -103,6 +103,7 @@ pub fn run() {
             commands::containers::container_remove,
             // Metrics & Stats streams
             commands::metrics::host_metrics_history,
+            commands::metrics::host_metrics_sample,
             commands::metrics::host_metrics_start,
             commands::metrics::host_metrics_stop,
             commands::metrics::container_stats_history,

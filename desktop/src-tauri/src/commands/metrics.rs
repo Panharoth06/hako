@@ -23,6 +23,28 @@ pub async fn host_metrics_history(
     Ok(frames)
 }
 
+/// Fetches a single on-demand host metrics snapshot (including root disk usage) without starting a stream.
+#[tauri::command]
+pub async fn host_metrics_sample(
+    state: State<'_, AppState>,
+    server_id: String,
+) -> AppResult<HostMetricsFrame> {
+    if server_id.trim().is_empty() {
+        return Err(AppError::invalid_request("server_id is required"));
+    }
+    let grpc_channel = state.supervisors.get_channel(&server_id).await?;
+    let mut client = SystemServiceClient::new(grpc_channel);
+    let frame = client
+        .get_host_metrics(HostMetricsRequest {
+            meta: new_request_meta(),
+            interval_seconds: 1,
+        })
+        .await
+        .map_err(|s| AppError::from_tonic(s, Some(&server_id)))?
+        .into_inner();
+    Ok(map_host_metrics(&server_id, frame))
+}
+
 #[tauri::command]
 pub async fn host_metrics_start(
     state: State<'_, AppState>,

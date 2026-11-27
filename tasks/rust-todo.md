@@ -7,16 +7,16 @@
 
 ## Task 1: Scaffold `desktop/src-tauri/` Tauri 2 workspace, `tonic-build` proto codegen, and brand icons
 
-**Description:** Initialize `desktop/src-tauri/` with `Cargo.toml` (`tauri`, `tokio`, `tonic`, `prost`, `sqlx`, `keyring`, `russh`, `ssh2-config`, `rustls`, `rcgen`, `serde`, `tracing`, `uuid`, `sha2`), `build.rs` compiling `../../proto/dockview/v1/*.proto` via `tonic-build`, `tauri.conf.json` (window title `dockview`, CSP, bundled `agent/dist/*.xz` resources), default Tauri v2 capabilities, generated icons from `dockview-symbol-hexagon-eye.png`, and `@tauri-apps/cli` dev tool setup.
+**Description:** Initialize `desktop/src-tauri/` with `Cargo.toml` (`tauri`, `tokio`, `tonic`, `prost`, `sqlx`, `keyring`, `russh`, `ssh2-config`, `rustls`, `rcgen`, `serde`, `tracing`, `uuid`, `sha2`), `build.rs` compiling `../../proto/hako/v1/*.proto` via `tonic-build`, `tauri.conf.json` (window title `hako`, CSP, bundled `agent/dist/*.xz` resources), default Tauri v2 capabilities, generated icons from `hako-symbol-hexagon-eye.png`, and `@tauri-apps/cli` dev tool setup.
 
 **Acceptance criteria:**
-- [x] `desktop/src-tauri/build.rs` compiles all 6 `proto/dockview/v1/*.proto` files cleanly with `tonic-build` into `OUT_DIR`.
-- [x] `tauri.conf.json` configures `frontendDist: "../dist"`, `devUrl: "http://localhost:5173"`, and bundles `agent/dist/dockview-agent-linux-*.xz` as resources.
-- [x] `cargo check` succeeds on `desktop/src-tauri/` with generated Rust protobuf types accessible via `tonic::include_proto!("dockview.v1")`.
+- [x] `desktop/src-tauri/build.rs` compiles all 6 `proto/hako/v1/*.proto` files cleanly with `tonic-build` into `OUT_DIR`.
+- [x] `tauri.conf.json` configures `frontendDist: "../dist"`, `devUrl: "http://localhost:5173"`, and bundles `agent/dist/hako-agent-linux-*.xz` as resources.
+- [x] `cargo check` succeeds on `desktop/src-tauri/` with generated Rust protobuf types accessible via `tonic::include_proto!("hako.v1")`.
 
 **Verification:**
 - [x] Build succeeds: `cd desktop/src-tauri && cargo check`
-- [x] Manual check: Verify `cargo tauri icon` generated macOS/Windows/Linux icons from `dockview-symbol-hexagon-eye.png`.
+- [x] Manual check: Verify `cargo tauri icon` generated macOS/Windows/Linux icons from `hako-symbol-hexagon-eye.png`.
 
 **Dependencies:** None
 
@@ -93,7 +93,7 @@
 **Description:** Create `desktop/src-tauri/src/models/error.rs` implementing `AppError` and `AppErrorCode` serialized to match `desktop/src/types/ipc.ts` (`CONNECTION_FAILED`, `AUTHENTICATION_FAILED`, `CERTIFICATE_INVALID`, `PERMISSION_DENIED`, `DOCKER_UNAVAILABLE`, `AGENT_UNAVAILABLE`, `RESOURCE_NOT_FOUND`, `OPERATION_FAILED`, `OPERATION_TIMEOUT`, `STREAM_INTERRUPTED`, `INVALID_REQUEST`), plus `tonic::Status` / `AgentError` translation and `RequestMeta` generation. Implement and register `preferences_get`, `preferences_set`, and `certificates_list` Tauri commands.
 
 **Acceptance criteria:**
-- [x] Every `tonic::Code` and embedded `dockview.v1.AgentError` maps deterministically to `AppError` (preserving `AGENT_UNAVAILABLE` vs `DOCKER_UNAVAILABLE`).
+- [x] Every `tonic::Code` and embedded `hako.v1.AgentError` maps deterministically to `AppError` (preserving `AGENT_UNAVAILABLE` vs `DOCKER_UNAVAILABLE`).
 - [x] `preferences_get` returns `UserPreferences` defaults matching `desktop/src/stores/preferences.ts` and persists updates via SQLite.
 - [x] `certificates_list` returns `PinnedCertificate[]` combining SQLite metadata with verified Keychain existence.
 
@@ -195,11 +195,11 @@
 
 ## Task 8: Implement SSH remote agent probe, `.xz` upload + SHA-256 verification, and auto-bootstrap
 
-**Description:** Implement `desktop/src-tauri/src/ssh/bootstrap.rs` to inspect remote architecture (`uname -m` -> `amd64` / `arm64`) and check `~/.cache/dockview/dockview-agent --version` against the bundled agent version. If missing or outdated, locate the bundled `dockview-agent-linux-<arch>.xz` resource, upload it safely to `~/.cache/dockview/dockview-agent.tmp` via SSH exec `stdin` (`xz -dc` on remote if `command -v xz` succeeds, or local Rust `.xz` decompression fallback), verify the remote SHA-256 against the local digest, set `chmod 700`, and atomically `mv` into place before launching `~/.cache/dockview/dockview-agent --stdio`.
+**Description:** Implement `desktop/src-tauri/src/ssh/bootstrap.rs` to inspect remote architecture (`uname -m` -> `amd64` / `arm64`) and check `~/.cache/hako/hako-agent --version` against the bundled agent version. If missing or outdated, locate the bundled `hako-agent-linux-<arch>.xz` resource, upload it safely to `~/.cache/hako/hako-agent.tmp` via SSH exec `stdin` (`xz -dc` on remote if `command -v xz` succeeds, or local Rust `.xz` decompression fallback), verify the remote SHA-256 against the local digest, set `chmod 700`, and atomically `mv` into place before launching `~/.cache/hako/hako-agent --stdio`.
 
 **Acceptance criteria:**
 - [x] Maps `x86_64` -> `amd64` and `aarch64`/`arm64` -> `arm64`, returning structured `OPERATION_FAILED` for unsupported architectures.
-- [x] Skips upload when remote `~/.cache/dockview/dockview-agent --version` already matches the bundled version.
+- [x] Skips upload when remote `~/.cache/hako/hako-agent --version` already matches the bundled version.
 - [x] Upload verifies SHA-256 checksum before `mv` and falls back to local Rust decompression if remote lacks `xz`.
 
 **Verification:**

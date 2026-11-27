@@ -1,22 +1,22 @@
 # Proto & Go Agent Task Breakdown (`tasks/agent-todo.md`)
 
 > Plan reference: [tasks/agent-plan.md](./agent-plan.md)  
-> Scope: Proto-first contracts (`proto/dockview/v1/`) + Milestone 1 Go agent (`agent/`) per [AGENTS.md](../AGENTS.md) and [TechincalArchitecture.md](../TechincalArchitecture.md).
+> Scope: Proto-first contracts (`proto/hako/v1/`) + Milestone 1 Go agent (`agent/`) per [AGENTS.md](../AGENTS.md) and [TechincalArchitecture.md](../TechincalArchitecture.md).
 
 ---
 
-## Task 1: Define `dockview.v1` Protobuf contracts and root `Makefile` codegen
+## Task 1: Define `hako.v1` Protobuf contracts and root `Makefile` codegen
 
-**Description:** Create the proto-first `proto/dockview/v1/` contract files covering `EnrollmentService`, `SystemService`, `ContainerService`, `TerminalService`, and Milestone 2 contracts (`ImageService`, `VolumeService`, `NetworkService`, `HostCommandService`), aligning message fields with [desktop/src/types/ipc.ts](../desktop/src/types/ipc.ts) and [TechincalArchitecture.md](../TechincalArchitecture.md) Section 6. Create the root `Makefile` with `proto`, `agent-test`, and `agent-build` targets and generate initial Go protobuf/gRPC stubs into `agent/internal/gen/dockview/v1/`.
+**Description:** Create the proto-first `proto/hako/v1/` contract files covering `EnrollmentService`, `SystemService`, `ContainerService`, `TerminalService`, and Milestone 2 contracts (`ImageService`, `VolumeService`, `NetworkService`, `HostCommandService`), aligning message fields with [desktop/src/types/ipc.ts](../desktop/src/types/ipc.ts) and [TechincalArchitecture.md](../TechincalArchitecture.md) Section 6. Create the root `Makefile` with `proto`, `agent-test`, and `agent-build` targets and generate initial Go protobuf/gRPC stubs into `agent/internal/gen/hako/v1/`.
 
 **Acceptance criteria:**
-- [x] `proto/dockview/v1/*.proto` compiles cleanly with `protoc` (`--go_out` and `--go-grpc_out`, `paths=source_relative`) into `agent/internal/gen/dockview/v1/`.
+- [x] `proto/hako/v1/*.proto` compiles cleanly with `protoc` (`--go_out` and `--go-grpc_out`, `paths=source_relative`) into `agent/internal/gen/hako/v1/`.
 - [x] All RPCs include `RequestMeta` and structured error mapping aligned with Section 13.5 (`AppErrorCode`), and `HostMetricsResponse` / `Container` / `ContainerDetails` / `ContainerStatsFrame` / `ContainerLogBatch` / `Terminal*` messages cover all fields used by `desktop/src/types/ipc.ts`.
 - [x] `make proto` is idempotent and exits `0`.
 
 **Verification:**
 - [x] Build succeeds: `make proto`
-- [x] Manual check: Inspected generated `*.pb.go` and `*_grpc.pb.go` files in `agent/internal/gen/dockview/v1/`.
+- [x] Manual check: Inspected generated `*.pb.go` and `*_grpc.pb.go` files in `agent/internal/gen/hako/v1/`.
 
 **Dependencies:** None
 
@@ -29,7 +29,7 @@
 **Acceptance criteria:**
 - [x] `agent/go.mod` contains no heavy Docker SDK (`github.com/docker/docker/client`) or cross-OS metrics dependencies (`gopsutil`).
 - [x] `configureRuntimeMemory()` applies `36 MiB` soft limit and `GOGC=50` by default while honoring explicit `GOMEMLIMIT` and `GOGC` env vars.
-- [x] `go run ./cmd/agent --version` prints agent version and `dockview.v1` protocol version.
+- [x] `go run ./cmd/agent --version` prints agent version and `hako.v1` protocol version.
 
 **Verification:**
 - [x] Tests pass: `cd agent && go test ./internal/config/... ./cmd/agent/...`
@@ -224,7 +224,7 @@
 **Acceptance criteria:**
 - [x] Unauthenticated mTLS client can call `EnrollmentService.Enroll` with a valid one-time token, which pins its client cert SHA-256 + role in `authorized_clients.json` and immediately invalidates the token.
 - [x] Reusing an expired/consumed token fails; > 5 failed enrollment attempts/minute from a peer IP triggers `codes.ResourceExhausted`.
-- [x] `dockview-agent revoke <fingerprint>` removes/revokes the client identity immediately and `fingerprint` prints the server cert SHA-256.
+- [x] `hako-agent revoke <fingerprint>` removes/revokes the client identity immediately and `fingerprint` prints the server cert SHA-256.
 
 **Verification:**
 - [x] Tests pass: `cd agent && go test -race ./internal/security/... ./internal/server/...`
@@ -236,7 +236,7 @@
 
 ## Task 13: Implement gRPC RBAC interceptors and structured `slog` audit logger
 
-**Description:** Build `agent/internal/security/authorization.go` mapping every `dockview.v1` RPC and `ContainerActionType` to minimum required roles (`viewer`, `operator`, `admin`, `host_admin`), `agent/internal/server/interceptors.go` enforcing verified leaf cert lookup on `serve` mode (allowing only `EnrollmentService.Enroll` without a pinned client cert, and bypassing mTLS in `--stdio` mode), and `agent/internal/audit/logger.go` writing structured `slog` audit records omitting sensitive credentials or terminal data.
+**Description:** Build `agent/internal/security/authorization.go` mapping every `hako.v1` RPC and `ContainerActionType` to minimum required roles (`viewer`, `operator`, `admin`, `host_admin`), `agent/internal/server/interceptors.go` enforcing verified leaf cert lookup on `serve` mode (allowing only `EnrollmentService.Enroll` without a pinned client cert, and bypassing mTLS in `--stdio` mode), and `agent/internal/audit/logger.go` writing structured `slog` audit records omitting sensitive credentials or terminal data.
 
 **Acceptance criteria:**
 - [x] In `serve` mode, requests without a verified, non-revoked leaf cert in `authorized_clients.json` are rejected with `codes.Unauthenticated` on every RPC except `EnrollmentService.Enroll`.
@@ -253,11 +253,11 @@
 
 ## Task 14: Add hardened `systemd` unit, static cross-build size checks, and Linux container E2E test
 
-**Description:** Create `agent/deployments/dockview-agent.service` (`MemoryMax=50M`, `NoNewPrivileges=true`, `ProtectSystem=strict`, `PrivateTmp=true`, `ReadWritePaths=/var/lib/dockview-agent`), finalize `make agent-build` cross-compilation (`linux/amd64` and `linux/arm64` static binaries), and add `agent/scripts/e2e-linux.sh` to verify the compiled Linux agent binary inside a local Docker container against `/var/run/docker.sock`.
+**Description:** Create `agent/deployments/hako-agent.service` (`MemoryMax=50M`, `NoNewPrivileges=true`, `ProtectSystem=strict`, `PrivateTmp=true`, `ReadWritePaths=/var/lib/hako-agent`), finalize `make agent-build` cross-compilation (`linux/amd64` and `linux/arm64` static binaries), and add `agent/scripts/e2e-linux.sh` to verify the compiled Linux agent binary inside a local Docker container against `/var/run/docker.sock`.
 
 **Acceptance criteria:**
 - [ ] `make agent-build` produces `linux/amd64` and `linux/arm64` binaries both `< 10 MB` uncompressed and `< 4 MB` gzipped — **Blocked by Go 1.27.4 + `google.golang.org/grpc v1.71.0` baseline size (`9.87 MB` for empty `grpc.NewServer()`):** measured `linux/amd64` `12,726,432` bytes raw (`4,857,118` `.gz`, `3,736,692` `.xz`) and `linux/arm64` `11,862,176` bytes raw (`4,378,694` `.gz`, `3,179,604` `.xz`). `.xz` compressed artifacts are `< 4 MB` for SSH upload.
-- [x] `dockview-agent.service` includes `MemoryMax=50M` and all required `systemd` hardening directives.
+- [x] `hako-agent.service` includes `MemoryMax=50M` and all required `systemd` hardening directives.
 - [x] `agent/scripts/e2e-linux.sh` validates `--version` and `--stdio` EOF shutdown inside `alpine:3.21` with `/var/run/docker.sock` mounted.
 
 **Verification:**

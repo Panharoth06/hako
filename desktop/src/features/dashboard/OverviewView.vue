@@ -367,6 +367,29 @@ async function handleInlineConnect(serverId: string) {
   await connectServer(serverId);
 }
 
+async function sampleServerHostDisk(serverId: string) {
+  const client = getIpcClient();
+  if (!serverStore.latestHostMetricsByServer[serverId]) {
+    try {
+      const persisted = await client.hostMetricsHistory(serverId);
+      const newest = persisted.length > 0 ? persisted[persisted.length - 1] : undefined;
+      if (!isUnmounted && newest && !serverStore.latestHostMetricsByServer[serverId]) {
+        serverStore.setHostMetricsFrame(serverId, newest);
+      }
+    } catch {
+      // Ignore history hydration errors on overview
+    }
+  }
+  try {
+    const sample = await client.hostMetricsSample(serverId);
+    if (!isUnmounted && sample.diskTotalBytes > 0) {
+      serverStore.setHostMetricsFrame(serverId, sample);
+    }
+  } catch {
+    // Keep existing frame or fallback Monitoring prompt if agent is unreachable
+  }
+}
+
 async function refreshOverviewData() {
   loadingData.value = true;
   try {
@@ -377,11 +400,11 @@ async function refreshOverviewData() {
     const nextContainers: Record<string, Container[]> = {};
     await Promise.all(
       connectedServers.value.map(async (srv) => {
-        try {
-          nextContainers[srv.id] = await client.containerList(srv.id);
-        } catch {
-          nextContainers[srv.id] = [];
-        }
+        const [containers] = await Promise.all([
+          client.containerList(srv.id).catch(() => [] as Container[]),
+          sampleServerHostDisk(srv.id),
+        ]);
+        nextContainers[srv.id] = containers;
       }),
     );
     containersByServer.value = nextContainers;
@@ -743,7 +766,7 @@ onUnmounted(() => {
       <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <section
           v-if="overviewScope === 'all'"
-          class="flex flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
           <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <h2 class="text-section font-semibold text-fg">Server Health</h2>
@@ -763,7 +786,11 @@ onUnmounted(() => {
             <Button size="sm" @click="router.push('/servers')">Add Server</Button>
           </EmptyState>
 
-          <ul v-else class="max-h-80 divide-y divide-border overflow-y-auto dv-scroll" role="list">
+          <ul
+            v-else
+            class="max-h-80 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+            role="list"
+          >
             <li
               v-for="srv in serverStore.servers"
               :key="srv.id"
@@ -845,7 +872,7 @@ onUnmounted(() => {
 
         <section
           v-else-if="selectedSingleServer"
-          class="flex flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
           <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <h2 class="text-section font-semibold text-fg">Host & Workloads</h2>
@@ -912,7 +939,7 @@ onUnmounted(() => {
 
             <ul
               v-else
-              class="max-h-72 divide-y divide-border overflow-y-auto dv-scroll"
+              class="max-h-72 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
               role="list"
             >
               <li v-for="ctr in topWorkloads" :key="ctr.id">
@@ -941,7 +968,9 @@ onUnmounted(() => {
           </template>
         </section>
 
-        <section class="flex flex-col overflow-hidden rounded-card border border-border bg-surface">
+        <section
+          class="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+        >
           <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <h2 class="text-section font-semibold text-fg">Recent Docker Events</h2>
             <Activity class="h-4 w-4 text-fg-subtle" aria-hidden="true" />
@@ -962,11 +991,15 @@ onUnmounted(() => {
             :icon="Activity"
           />
 
-          <ul v-else class="max-h-80 divide-y divide-border overflow-y-auto dv-scroll" role="list">
-            <li v-for="evt in scopedEvents" :key="evt.id">
+          <ul
+            v-else
+            class="max-h-80 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+            role="list"
+          >
+            <li v-for="evt in scopedEvents" :key="evt.id" class="min-w-0">
               <button
                 type="button"
-                class="flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
+                class="flex w-full min-w-0 items-start gap-3 overflow-hidden px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
                 :aria-label="`Inspect logs for ${evt.actorName} on ${evt.serverName}`"
                 @click="openEventLogs(evt)"
               >
@@ -974,10 +1007,17 @@ onUnmounted(() => {
                   class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                   aria-hidden="true"
                 />
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="truncate text-body font-medium text-fg">{{ evt.actorName }}</span>
-                    <Badge class="font-mono">{{ evt.action }}</Badge>
+                <div class="min-w-0 flex-1 overflow-hidden">
+                  <div class="flex min-w-0 flex-wrap items-center gap-2">
+                    <span class="min-w-0 max-w-full truncate text-body font-medium text-fg">
+                      {{ evt.actorName }}
+                    </span>
+                    <Badge
+                      class="max-w-full min-w-0 overflow-hidden font-mono"
+                      :title="evt.action"
+                    >
+                      <span class="min-w-0 truncate">{{ evt.action }}</span>
+                    </Badge>
                   </div>
                   <p class="mt-0.5 truncate font-mono text-2xs text-fg-subtle">
                     {{ evt.serverName }} · {{ evt.actorId.slice(0, 12) }}

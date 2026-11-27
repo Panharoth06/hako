@@ -7,11 +7,11 @@
 
 ## Task 1: Extend `system.proto` with agent self-telemetry fields and regenerate bindings
 
-**Description:** Add an `AgentProcessMetrics` message (`rss_bytes`, `cpu_percent`, `memory_limit_bytes`, `goroutines`) to `HealthCheckResponse` and optional `agent_rss_bytes`, `agent_cpu_percent`, `agent_memory_limit_bytes`, and `agent_goroutines` fields to `HostMetricsResponse` in `proto/dockview/v1/system.proto`. Regenerate Go and Rust protobuf bindings via `make proto` and `cargo check`.
+**Description:** Add an `AgentProcessMetrics` message (`rss_bytes`, `cpu_percent`, `memory_limit_bytes`, `goroutines`) to `HealthCheckResponse` and optional `agent_rss_bytes`, `agent_cpu_percent`, `agent_memory_limit_bytes`, and `agent_goroutines` fields to `HostMetricsResponse` in `proto/hako/v1/system.proto`. Regenerate Go and Rust protobuf bindings via `make proto` and `cargo check`.
 
 **Acceptance criteria:**
 - [x] `AgentProcessMetrics` and new fields on `HealthCheckResponse` and `HostMetricsResponse` are backwards-compatible (`proto3` optional/default-zero semantics).
-- [x] `make proto` regenerates `agent/internal/gen/dockview/v1/system.pb.go` cleanly.
+- [x] `make proto` regenerates `agent/internal/gen/hako/v1/system.pb.go` cleanly.
 - [x] Both `agent/` and `desktop/src-tauri/` compile with the updated generated types.
 
 **Verification:**
@@ -22,8 +22,8 @@
 **Dependencies:** None
 
 **Files likely touched:**
-- `proto/dockview/v1/system.proto`
-- `agent/internal/gen/dockview/v1/system.pb.go`
+- `proto/hako/v1/system.proto`
+- `agent/internal/gen/hako/v1/system.pb.go`
 
 **Estimated scope:** Small (2 files)
 

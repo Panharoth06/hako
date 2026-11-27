@@ -7,7 +7,7 @@
 
 ## Task 1: Scaffold `desktop/` Vue 3 + Vite + Tailwind + Vitest workspace and brand assets
 
-**Description:** Initialize the `desktop/` frontend workspace using `pnpm`, Vue 3 (`<script setup lang="ts">`), strict TypeScript (`"strict": true`, no `any`), Vite, Tailwind CSS, ESLint, Prettier, Vitest, and font assets (`Inter` and `JetBrains Mono`). Copy `dockview-symbol-hexagon-eye.svg` and `dockview-symbol-hexagon-eye.png` into `desktop/src/assets/brand/` (and configure SVG usage with `currentColor`).
+**Description:** Initialize the `desktop/` frontend workspace using `pnpm`, Vue 3 (`<script setup lang="ts">`), strict TypeScript (`"strict": true`, no `any`), Vite, Tailwind CSS, ESLint, Prettier, Vitest, and font assets (`Inter` and `JetBrains Mono`). Copy `hako-symbol-hexagon-eye.svg` and `hako-symbol-hexagon-eye.png` into `desktop/src/assets/brand/` (and configure SVG usage with `currentColor`).
 
 **Acceptance criteria:**
 - [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` scripts exist in `desktop/package.json` and succeed on the starter shell.
@@ -25,7 +25,7 @@
 - `desktop/package.json`
 - `desktop/tsconfig.json`
 - `desktop/vite.config.ts`
-- `desktop/src/assets/brand/dockview-symbol-hexagon-eye.svg`
+- `desktop/src/assets/brand/hako-symbol-hexagon-eye.svg`
 - `desktop/src/main.ts`
 
 **Estimated scope:** Medium (3–5 files)
@@ -94,7 +94,7 @@
 
 ## Task 4: Build desktop App Shell (`AppLayout`, sidebar, header, command trigger)
 
-**Description:** Create the responsive desktop layout (`AppLayout`, `AppSidebar`, `AppHeader`) featuring the `dockview-symbol-hexagon-eye.svg` mark (`currentColor`), server switcher dropdown (`Select`/popover primitive), MVP navigation (`Overview`, `Servers`, `Containers`, `Monitoring`, `Logs`, `Terminal`, `Settings`) with roving tabindex, and a command/search trigger displaying dynamic `usePlatformShortcuts()` hints and `aria-keyshortcuts="Meta+K Control+K"`.
+**Description:** Create the responsive desktop layout (`AppLayout`, `AppSidebar`, `AppHeader`) featuring the `hako-symbol-hexagon-eye.svg` mark (`currentColor`), server switcher dropdown (`Select`/popover primitive), MVP navigation (`Overview`, `Servers`, `Containers`, `Monitoring`, `Logs`, `Terminal`, `Settings`) with roving tabindex, and a command/search trigger displaying dynamic `usePlatformShortcuts()` hints and `aria-keyshortcuts="Meta+K Control+K"`.
 
 **Acceptance criteria:**
 - [x] Sidebar navigation uses roving tabindex (ArrowUp/ArrowDown moves focus; single Tab stop for nav list).

@@ -13,7 +13,7 @@ Complete Milestone 2 across the Go remote agent (`agent/`), Rust Tauri desktop c
 2. **Volume Management (`VolumeService`):** `ListVolumes`, `InspectVolume`, `CreateVolume`, `RemoveVolume`, `PruneVolumes`.
 3. **Network Management (`NetworkService`):** `ListNetworks`, `InspectNetwork`, `CreateNetwork`, `RemoveNetwork`, `ConnectNetwork`, `DisconnectNetwork`.
 4. **Docker Events (`SystemService.StreamDockerEvents`):** Live NDJSON Docker Engine event streaming (`container`, `image`, `volume`, `network`) over `Channel<DockerEvent>`.
-5. **Frontend Pull Cancellation Bridge (`imagePullCancel`):** Wire `image_pull_cancel` from `useImages.ts` -> `DockviewIpcClient.imagePullCancel` -> Rust `StreamManager` -> gRPC stream cancellation.
+5. **Frontend Pull Cancellation Bridge (`imagePullCancel`):** Wire `image_pull_cancel` from `useImages.ts` -> `HakoIpcClient.imagePullCancel` -> Rust `StreamManager` -> gRPC stream cancellation.
 
 `HostCommandService` remains deferred and disabled by default (`codes.PermissionDenied`).
 
@@ -21,7 +21,7 @@ Complete Milestone 2 across the Go remote agent (`agent/`), Rust Tauri desktop c
 
 ## Architecture Decisions
 
-- **No `.proto` Breaking Changes:** `proto/dockview/v1/resources.proto` and `proto/dockview/v1/system.proto` already define the full Milestone 2 RPC and message surface aligned with `desktop/src/types/ipc.ts`.
+- **No `.proto` Breaking Changes:** `proto/hako/v1/resources.proto` and `proto/hako/v1/system.proto` already define the full Milestone 2 RPC and message surface aligned with `desktop/src/types/ipc.ts`.
 - **Slim Unix-Socket Docker REST Decoding (`agent/internal/docker/`):**
   - Decode only required fields into fixed structs (zero `map[string]any`).
   - Correlate `containers_count` / `container_names` for images and `in_use_by` (`VolumeContainerRef`) for volumes via one slim `/containers/json?all=1` fetch per list/inspect call.
@@ -39,7 +39,7 @@ Complete Milestone 2 across the Go remote agent (`agent/`), Rust Tauri desktop c
 - **SSH Bootstrap Cache Invalidation (`0.2.0`):**
   - Bump `AgentVersion` in `agent/internal/config/config.go` and `EXPECTED_AGENT_VERSION` in `desktop/src-tauri/src/ssh/bootstrap.rs` from `"0.1.0"` to `"0.2.0"` so SSH auto-bootstrap replaces cached Milestone 1 binaries on remote hosts.
 - **Frontend `imagePullCancel` Bridge:**
-  - Add `imagePullCancel(sessionId: string): Promise<void>` to `DockviewIpcClient`, `createTauriBridgeClient`, and `createMockIpcAdapter`.
+  - Add `imagePullCancel(sessionId: string): Promise<void>` to `HakoIpcClient`, `createTauriBridgeClient`, and `createMockIpcAdapter`.
   - Track `activePullSessionId` in `useImages.ts`, handling both active cancellation and early cancellation before `imagePull(...)` resolves.
 
 ---

@@ -34,11 +34,13 @@ describe('OverviewView', () => {
     // Normalized against 8 + 16 = 24 connected host cores
     expect(wrapper.text()).toContain('Across 24 host cores');
 
-    // Before /monitoring is visited, guides toward Monitoring without spawning extra streams
+    // Samples host disk pressure automatically on load via one-shot get_host_metrics (84 GiB / 200 GiB = 42%)
     expect(wrapper.text()).toContain('Host Disk Pressure');
-    expect(wrapper.text()).toContain('Sample in Monitoring');
+    expect(wrapper.text()).toContain('42%');
+    expect(wrapper.text()).toContain('Disk 42%');
+    expect(wrapper.text()).not.toContain('Sample in Monitoring');
 
-    // Once host metrics are cached in serverStore, displays disk utilization
+    // Subsequent store updates immediately reflect updated disk utilization
     const serverStore = useServerStore();
     serverStore.setHostMetricsFrame('srv-prod-eu-1', {
       serverId: 'srv-prod-eu-1',
@@ -264,6 +266,102 @@ describe('OverviewView', () => {
     expect(text).toContain('persisted-api');
     expect(text).toContain('live-worker');
     expect(text.match(/persisted-api/g)?.length).toBe(1);
+    wrapper.unmount();
+  });
+
+  it('hydrates disk pressure from persisted history and falls back to Monitoring prompt when one-shot sampling fails', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const failSampleClient: typeof baseClient = {
+      ...baseClient,
+      hostMetricsHistory: vi.fn(async (srvId: string) =>
+        srvId === 'srv-prod-eu-1'
+          ? [
+              {
+                serverId: 'srv-prod-eu-1',
+                timestamp: '2026-11-27T07:55:00Z',
+                cpuPercent: 18,
+                loadAvg1: 0.7,
+                loadAvg5: 0.6,
+                loadAvg15: 0.5,
+                memoryUsedBytes: 4 * 1024 * 1024 * 1024,
+                memoryTotalBytes: 16 * 1024 * 1024 * 1024,
+                swapUsedBytes: 0,
+                swapTotalBytes: 0,
+                diskUsedBytes: 120 * 1024 * 1024 * 1024,
+                diskTotalBytes: 200 * 1024 * 1024 * 1024,
+                networkRxBytesPerSec: 0,
+                networkTxBytesPerSec: 0,
+              },
+            ]
+          : [],
+      ),
+      hostMetricsSample: vi.fn(async () => {
+        throw new Error('temporary rpc error');
+      }),
+    };
+    setIpcClient(failSampleClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    // Hydrated srv-prod-eu-1 from persisted history (60%) even though sample RPC failed
+    expect(wrapper.text()).toContain('60%');
+    expect(wrapper.text()).not.toContain('Sample in Monitoring');
+
+    // When neither history nor sample has disk bytes, falls back cleanly to Sample in Monitoring
+    const serverStore = useServerStore();
+    serverStore.latestHostMetricsByServer = {};
+    await flushPromises();
+    expect(wrapper.text()).toContain('Sample in Monitoring');
+    wrapper.unmount();
+  });
+
+  it('constrains long Docker event actions inside the event list without horizontal overflow', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const longAction =
+      'exec_start: /bin/sh -c wget -qO- http://127.0.0.1:8088/api/status >/dev/null || exit 1';
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      dockerEventsHistory: vi.fn(async () => [
+        {
+          id: 'evt-long-1',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: longAction,
+          actorName: 'webmail',
+          actorId: '33adad24b530',
+          timestamp: '2026-11-27T08:05:00Z',
+        },
+      ]),
+    };
+    setIpcClient(spyClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const evtBtn = wrapper.find('button[aria-label="Inspect logs for webmail on prod-eu-1"]');
+    expect(evtBtn.exists()).toBe(true);
+    const badge = evtBtn.find('[title="' + longAction + '"]');
+    expect(badge.exists()).toBe(true);
+    expect(badge.classes()).toContain('max-w-full');
+    expect(badge.find('span.truncate').text()).toBe(longAction);
+    const list = evtBtn.element.closest('ul');
+    expect(list?.className).toContain('overflow-x-hidden');
     wrapper.unmount();
   });
 });

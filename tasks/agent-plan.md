@@ -8,10 +8,10 @@
 
 ## Overview
 
-Build the proto-first `dockview.v1` contract layer (`proto/dockview/v1/` + root `Makefile`) and the ultra-lightweight static Go agent (`agent/`) for remote Linux Docker hosts. The agent runs from a single static binary (`-tags grpcnotrace -ldflags="-s -w" -trimpath`) in either ephemeral SSH `--stdio` mode or persistent `systemd` TLS 1.3 / mTLS `serve` mode (`:9443`), communicating with Docker Engine exclusively over the local Unix socket and reading host metrics directly from Linux `/proc` and `syscall.Statfs`.
+Build the proto-first `hako.v1` contract layer (`proto/hako/v1/` + root `Makefile`) and the ultra-lightweight static Go agent (`agent/`) for remote Linux Docker hosts. The agent runs from a single static binary (`-tags grpcnotrace -ldflags="-s -w" -trimpath`) in either ephemeral SSH `--stdio` mode or persistent `systemd` TLS 1.3 / mTLS `serve` mode (`:9443`), communicating with Docker Engine exclusively over the local Unix socket and reading host metrics directly from Linux `/proc` and `syscall.Statfs`.
 
 Per project scope decisions, this Milestone 1 plan:
-- Defines the full `dockview.v1` `.proto` surface up front (aligned with [desktop/src/types/ipc.ts](../desktop/src/types/ipc.ts)) so Rust (`desktop/src-tauri/`) and Go (`agent/`) never drift.
+- Defines the full `hako.v1` `.proto` surface up front (aligned with [desktop/src/types/ipc.ts](../desktop/src/types/ipc.ts)) so Rust (`desktop/src-tauri/`) and Go (`agent/`) never drift.
 - Implements **MVP-first handlers** in `agent/`: `EnrollmentService`, `SystemService` (info, health, host metrics), `ContainerService` (list, inspect, lifecycle actions, live logs, and bounded `StreamContainerStats`), and `TerminalService` (interactive PTY exec).
 - Stubs `ImageService`, `VolumeService`, `NetworkService`, `StreamDockerEvents`, and `HostCommandService` (disabled by default) as `codes.Unimplemented` / `PermissionDenied` until Milestone 2.
 
@@ -19,7 +19,7 @@ Per project scope decisions, this Milestone 1 plan:
 
 ## Architecture Decisions
 
-- **Proto-First Single Source of Truth:** All Go (`agent/internal/gen/`) and future Rust (`desktop/src-tauri/` via `tonic-build`) stubs compile from `proto/dockview/v1/*.proto` via `make proto` (`protoc` + `protoc-gen-go` + `protoc-gen-go-grpc`; never `buf`).
+- **Proto-First Single Source of Truth:** All Go (`agent/internal/gen/`) and future Rust (`desktop/src-tauri/` via `tonic-build`) stubs compile from `proto/hako/v1/*.proto` via `make proto` (`protoc` + `protoc-gen-go` + `protoc-gen-go-grpc`; never `buf`).
 - **Zero Heavy SDK Bloat:** Exclude `github.com/docker/docker/client` and `gopsutil`. Implement a slim typed Docker Engine REST client using Go stdlib `net/http` over `net.Dial("unix", socketPath)` (supporting `/var/run/docker.sock` and rootless `$XDG_RUNTIME_DIR/docker.sock`) plus raw `Upgrade: tcp` for interactive exec TTY attachment.
 - **Strict Memory & Binary Budget:** Enforce `debug.SetMemoryLimit(36 << 20)` and `GOGC=50` defaults (respecting `GOMEMLIMIT`/`GOGC` overrides), `MemoryMax=50M` in `systemd`, tuned gRPC HTTP/2 window/buffer sizes (`64 KB` windows, `8 KB` read/write buffers), `sync.Pool` 8 KB buffers, minimal fixed JSON structs (zero `map[string]any`), and zero in-memory log/metric ring buffers.
 - **Lazy Telemetry & Coalesced Fan-Out:** A central Metrics & Stats Hub starts `/proc` sampling only while at least one subscriber is active, runs `StreamContainerStats` through a bounded worker pool (max 8 concurrent Docker stats calls), and delivers frames over size-1 coalescing (drop-oldest) channels.
@@ -33,11 +33,11 @@ Per project scope decisions, this Milestone 1 plan:
 ## Task List
 
 ### Phase 1: Proto-First Contracts & Agent Foundation
-- [x] Task 1: Define `dockview.v1` Protobuf contracts and root `Makefile` codegen
+- [x] Task 1: Define `hako.v1` Protobuf contracts and root `Makefile` codegen
 - [x] Task 2: Scaffold `agent/` Go module, config, memory guardrails, and CLI skeleton
 
 ### Checkpoint: Proto & Agent Skeleton (After Tasks 1–2)
-- [x] `make proto` regenerates `agent/internal/gen/dockview/v1/` cleanly with zero drift
+- [x] `make proto` regenerates `agent/internal/gen/hako/v1/` cleanly with zero drift
 - [x] `cd agent && go vet ./... && go test ./...` passes
 
 ### Phase 2: Dual Transport, Slim Docker Client & Health

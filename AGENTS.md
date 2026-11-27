@@ -111,3 +111,10 @@ Before finishing any task, run the checks scoped to the modified components (do 
   - `cargo check` and `cargo test`
 - **Frontend (`desktop/`):**
   - `pnpm typecheck` (or `vue-tsc --noEmit`), `pnpm lint`, and `pnpm test` (when configured)
+
+---
+
+## 5. Git Workflow (Commit Every Patch or Feature)
+
+- **Always commit completed work:** After finishing any patch (`fix:`), feature (`feat:`), or refactor (`refactor:`) and passing the Verification Gates above, stage and create a clean conventional commit before concluding (unless the user explicitly asks to keep changes uncommitted).
+- **Keep commits clean and safe:** Check `git status -s` before committing to ensure no secrets, keys/certificates, local SQLite databases, `.env*` files, or build artifacts are staged.

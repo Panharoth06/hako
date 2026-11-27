@@ -133,6 +133,7 @@ export interface HakoIpcClient {
   containerStatsStop(sessionId: string): Promise<void>;
 
   hostMetricsHistory(serverId: string): Promise<HostMetricsFrame[]>;
+  hostMetricsSample(serverId: string): Promise<HostMetricsFrame>;
   hostMetricsStart(
     serverId: string,
     intervalSeconds: number,
@@ -284,6 +285,8 @@ export function createTauriBridgeClient(
     containerStatsStop: (sessionId) => invoke<void>('container_stats_stop', { sessionId }),
     hostMetricsHistory: (serverId) =>
       invoke<HostMetricsFrame[]>('host_metrics_history', { serverId }),
+    hostMetricsSample: (serverId) =>
+      invoke<HostMetricsFrame>('host_metrics_sample', { serverId }),
     hostMetricsStart: (serverId, intervalSeconds, channel) =>
       invoke<string>('host_metrics_start', {
         serverId,

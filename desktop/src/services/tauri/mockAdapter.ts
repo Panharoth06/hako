@@ -759,6 +759,70 @@ export function createMockIpcAdapter(): HakoIpcClient {
     }
   }
 
+  function buildHostMetricsFrame(serverId: string, tsMs: number, seq: number): HostMetricsFrame {
+    const info = serverInfoMap.get(serverId);
+    const totalMem = info?.memoryTotalBytes ?? 16 * 1024 * 1024 * 1024;
+    const serverOffset = serverId.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 17;
+
+    // Multi-scale waves over minutes + seconds so 5m / 15m / 30m / 1h show distinct patterns
+    const tMin = seq * (10 / 60);
+    const macroWave = Math.sin((tMin + serverOffset) * 0.14) * 11;
+    const midWave = Math.cos((tMin + serverOffset) * 0.42) * 5.5;
+    const microWave = Math.sin(seq * 0.27) * 2.1;
+    const cpu = Number(
+      Math.max(6, Math.min(84, 28 + macroWave + midWave + microWave)).toFixed(1),
+    );
+
+    const memRatio = Math.max(
+      0.32,
+      Math.min(
+        0.86,
+        0.5 + Math.sin((tMin + serverOffset) * 0.08) * 0.055 + Math.cos(seq * 0.12) * 0.015,
+      ),
+    );
+
+    const load1 = Number(
+      Math.max(
+        0.35,
+        Math.min(
+          3.2,
+          1.18 + Math.sin((tMin + serverOffset) * 0.16) * 0.36 + Math.cos(seq * 0.18) * 0.06,
+        ),
+      ).toFixed(2),
+    );
+    const load5 = Number(
+      Math.max(0.4, 1.12 + Math.sin((tMin + serverOffset - 2) * 0.12) * 0.22).toFixed(2),
+    );
+    const load15 = Number(
+      Math.max(0.45, 1.02 + Math.sin((tMin + serverOffset - 6) * 0.07) * 0.12).toFixed(2),
+    );
+
+    const burst = Math.max(0, Math.sin((tMin + serverOffset) * 0.26 - 0.8)) * 180;
+    const rxKiB = 190 + burst + Math.sin(seq * 0.31) * 38 + Math.cos(seq * 0.14) * 22;
+    const txKiB = 110 + burst * 0.55 + Math.cos(seq * 0.25) * 24 + Math.sin(seq * 0.11) * 14;
+
+    return {
+      serverId,
+      timestamp: new Date(tsMs).toISOString(),
+      cpuPercent: cpu,
+      loadAvg1: load1,
+      loadAvg5: load5,
+      loadAvg15: load15,
+      memoryUsedBytes: Math.round(totalMem * memRatio),
+      memoryTotalBytes: totalMem,
+      swapUsedBytes: 256 * 1024 * 1024,
+      swapTotalBytes: 2 * 1024 * 1024 * 1024,
+      diskUsedBytes: 84 * 1024 * 1024 * 1024,
+      diskTotalBytes: 200 * 1024 * 1024 * 1024,
+      networkRxBytesPerSec: Math.round(Math.max(24, rxKiB) * 1024),
+      networkTxBytesPerSec: Math.round(Math.max(12, txKiB) * 1024),
+      agentRssBytes: Math.round((17.8 + Math.sin(seq * 0.21) * 1.4) * 1024 * 1024),
+      agentCpuPercent: Number((0.35 + Math.abs(Math.sin(seq * 0.19)) * 0.45).toFixed(2)),
+      agentMemoryLimitBytes: 36 * 1024 * 1024,
+      agentGoroutines: 14 + (seq % 3),
+    };
+  }
+
   function cloneImage(img: DockerImage): DockerImage {
     return {
       ...img,
@@ -1216,75 +1280,19 @@ export function createMockIpcAdapter(): HakoIpcClient {
       });
     },
 
+    async hostMetricsSample(serverId: string) {
+      assertDockerReachable(serverId);
+      const seq = (hostMetricsSeqByServer.get(serverId) ?? 0) + 1;
+      hostMetricsSeqByServer.set(serverId, seq);
+      return buildHostMetricsFrame(serverId, Date.now(), seq);
+    },
+
     async hostMetricsStart(
       serverId: string,
       intervalSeconds: number,
       channel: IpcChannel<HostMetricsFrame>,
     ) {
       const sessionId = makeId('host-metrics');
-      const info = serverInfoMap.get(serverId);
-      const totalMem = info?.memoryTotalBytes ?? 16 * 1024 * 1024 * 1024;
-      const serverOffset = serverId.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 17;
-
-      const buildFrame = (tsMs: number, seq: number): HostMetricsFrame => {
-        // Multi-scale waves over minutes + seconds so 5m / 15m / 30m / 1h show distinct patterns
-        const tMin = seq * (10 / 60);
-        const macroWave = Math.sin((tMin + serverOffset) * 0.14) * 11;
-        const midWave = Math.cos((tMin + serverOffset) * 0.42) * 5.5;
-        const microWave = Math.sin(seq * 0.27) * 2.1;
-        const cpu = Number(
-          Math.max(6, Math.min(84, 28 + macroWave + midWave + microWave)).toFixed(1),
-        );
-
-        const memRatio = Math.max(
-          0.32,
-          Math.min(
-            0.86,
-            0.5 + Math.sin((tMin + serverOffset) * 0.08) * 0.055 + Math.cos(seq * 0.12) * 0.015,
-          ),
-        );
-
-        const load1 = Number(
-          Math.max(
-            0.35,
-            Math.min(
-              3.2,
-              1.18 + Math.sin((tMin + serverOffset) * 0.16) * 0.36 + Math.cos(seq * 0.18) * 0.06,
-            ),
-          ).toFixed(2),
-        );
-        const load5 = Number(
-          Math.max(0.4, 1.12 + Math.sin((tMin + serverOffset - 2) * 0.12) * 0.22).toFixed(2),
-        );
-        const load15 = Number(
-          Math.max(0.45, 1.02 + Math.sin((tMin + serverOffset - 6) * 0.07) * 0.12).toFixed(2),
-        );
-
-        const burst = Math.max(0, Math.sin((tMin + serverOffset) * 0.26 - 0.8)) * 180;
-        const rxKiB = 190 + burst + Math.sin(seq * 0.31) * 38 + Math.cos(seq * 0.14) * 22;
-        const txKiB = 110 + burst * 0.55 + Math.cos(seq * 0.25) * 24 + Math.sin(seq * 0.11) * 14;
-
-        return {
-          serverId,
-          timestamp: new Date(tsMs).toISOString(),
-          cpuPercent: cpu,
-          loadAvg1: load1,
-          loadAvg5: load5,
-          loadAvg15: load15,
-          memoryUsedBytes: Math.round(totalMem * memRatio),
-          memoryTotalBytes: totalMem,
-          swapUsedBytes: 256 * 1024 * 1024,
-          swapTotalBytes: 2 * 1024 * 1024 * 1024,
-          diskUsedBytes: 84 * 1024 * 1024 * 1024,
-          diskTotalBytes: 200 * 1024 * 1024 * 1024,
-          networkRxBytesPerSec: Math.round(Math.max(24, rxKiB) * 1024),
-          networkTxBytesPerSec: Math.round(Math.max(12, txKiB) * 1024),
-          agentRssBytes: Math.round((17.8 + Math.sin(seq * 0.21) * 1.4) * 1024 * 1024),
-          agentCpuPercent: Number((0.35 + Math.abs(Math.sin(seq * 0.19)) * 0.45).toFixed(2)),
-          agentMemoryLimitBytes: 36 * 1024 * 1024,
-          agentGoroutines: 14 + (seq % 3),
-        };
-      };
 
       const nowMs = Date.now();
       let seq = hostMetricsSeqByServer.get(serverId) ?? 0;
@@ -1308,7 +1316,7 @@ export function createMockIpcAdapter(): HakoIpcClient {
         for (let i = totalHistoryPoints; i >= 1; i -= 1) {
           if (channel.isClosed) break;
           seq += 1;
-          recordAndEmit(buildFrame(nowMs - i * historyStepMs, seq));
+          recordAndEmit(buildHostMetricsFrame(serverId, nowMs - i * historyStepMs, seq));
         }
       }
 
@@ -1316,7 +1324,7 @@ export function createMockIpcAdapter(): HakoIpcClient {
         if (channel.isClosed) return;
         seq += 1;
         hostMetricsSeqByServer.set(serverId, seq);
-        recordAndEmit(buildFrame(Date.now(), seq));
+        recordAndEmit(buildHostMetricsFrame(serverId, Date.now(), seq));
       };
       emitFrame();
       const timer = setInterval(emitFrame, Math.max(500, intervalSeconds * 1000));

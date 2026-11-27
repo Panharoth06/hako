@@ -1,8 +1,8 @@
-# Implementation Plan: dockview Desktop UI (MVP)
+# Implementation Plan: hako Desktop UI (MVP)
 
 ## Overview
 
-Build the `dockview` desktop frontend in `desktop/src/` (Tauri 2 + Vue 3 + TypeScript + Vite + Tailwind CSS + `shadcn-vue` / Reka UI + Pinia + Apache ECharts + `xterm.js`) strictly aligned with **MVP Scope** ([TechincalArchitecture.md Section 18](../TechincalArchitecture.md#18-mvp-scope)) and the UI, brand, and performance guardrails in [AGENTS.md](../AGENTS.md).
+Build the `hako` desktop frontend in `desktop/src/` (Tauri 2 + Vue 3 + TypeScript + Vite + Tailwind CSS + `shadcn-vue` / Reka UI + Pinia + Apache ECharts + `xterm.js`) strictly aligned with **MVP Scope** ([TechincalArchitecture.md Section 18](../TechincalArchitecture.md#18-mvp-scope)) and the UI, brand, and performance guardrails in [AGENTS.md](../AGENTS.md).
 
 Because the Rust core (`desktop/src-tauri/`) is not yet scaffolded, the UI plan introduces a typed Tauri IPC service boundary (`desktop/src/services/tauri/`) with an in-memory test/dev adapter so every UI slice can be built, tested in Vitest, and verified independently before wiring live Rust commands and `tauri::ipc::Channel<T>` streams.
 
@@ -10,7 +10,7 @@ Because the Rust core (`desktop/src-tauri/`) is not yet scaffolded, the UI plan 
 
 ## Architecture Decisions
 
-- **Design Tokens & Brand:** Neutral cool-slate light/dark palettes (customizing `shadcn-vue` defaults away from warm gray), one restrained technical blue/steel accent, semantic `green`/`amber`/`red` status tokens, `Inter` + `JetBrains Mono` typography, and `dockview-symbol-hexagon-eye.svg` rendered with `currentColor` (zero gradients, zero glassmorphism, zero hover-scale animations).
+- **Design Tokens & Brand:** Neutral cool-slate light/dark palettes (customizing `shadcn-vue` defaults away from warm gray), one restrained technical blue/steel accent, semantic `green`/`amber`/`red` status tokens, `Inter` + `JetBrains Mono` typography, and `hako-symbol-hexagon-eye.svg` rendered with `currentColor` (zero gradients, zero glassmorphism, zero hover-scale animations).
 - **Primitive Reuse (`shadcn-vue` / Reka UI):** All interactive controls (selects, checkboxes, radios, dialogs, popovers, tooltips, tabs, scroll areas) live in `desktop/src/components/ui/` built on Reka UI + CVA. Default native browser controls are prohibited.
 - **Minimal Copy & `!` Progressive Disclosure:** Short labels and one-line empty states everywhere; non-critical explanations live inside a focusable `!` `<button>` (`InfoDisclosure`: hover/focus tooltip for 1–2 sentences, click popover for longer details). Critical security warnings (cert mismatch, `AGENT_UNAVAILABLE` vs `DOCKER_UNAVAILABLE`), errors, and destructive confirmations remain visibly inline.
 - **Stream & Memory Discipline:** Pinia stores (`servers`, `connection`, `preferences`) hold low-frequency state only. High-frequency streams (metrics, logs, `xterm.js` terminal bytes) flow through scoped Tauri v2 `Channel<T>` subscriptions inside `composables/` using bounded non-reactive ring buffers and virtualized lists (`@tanstack/vue-virtual`), cancelled on unmount.

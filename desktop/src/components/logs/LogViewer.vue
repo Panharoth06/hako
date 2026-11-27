@@ -21,7 +21,15 @@ import Tabs from '@/components/ui/Tabs.vue';
 import TabsList from '@/components/ui/TabsList.vue';
 import TabsTrigger from '@/components/ui/TabsTrigger.vue';
 import { useLogs } from '@/composables/useLogs';
+import { getXtermThemePalette } from '@/lib/themeTokens';
 import { usePreferencesStore } from '@/stores/preferences';
+import {
+  isStyledAnsiSegment,
+  parseAnsi,
+  resolveAnsiSegmentStyle,
+  stripAnsi,
+  type AnsiSegment,
+} from '@/utils/ansi';
 import { formatTimeShort } from '@/utils/formatters';
 
 const props = defineProps<{
@@ -53,6 +61,35 @@ const scrollParentRef = ref<HTMLElement | null>(null);
 const lastStderrCursor = ref(-1);
 const copiedVisible = ref(false);
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+const ansiPalette = computed(() => getXtermThemePalette(preferencesStore.resolvedTheme, 'auto'));
+
+function parseRowSegments(message: string): AnsiSegment[] {
+  return parseAnsi(message);
+}
+
+function isPlainRow(segments: AnsiSegment[]): boolean {
+  return segments.length === 0 || (segments.length === 1 && !isStyledAnsiSegment(segments[0]));
+}
+
+function segmentClass(seg: AnsiSegment): string[] {
+  const classes: string[] = [];
+  if (seg.bold) classes.push('font-semibold');
+  if (seg.dim) classes.push('opacity-70');
+  if (seg.italic) classes.push('italic');
+  if (seg.underline && seg.strikethrough) {
+    classes.push('underline line-through');
+  } else if (seg.underline) {
+    classes.push('underline');
+  } else if (seg.strikethrough) {
+    classes.push('line-through');
+  }
+  return classes;
+}
+
+function segmentStyle(seg: AnsiSegment): Record<string, string> {
+  return resolveAnsiSegmentStyle(seg, ansiPalette.value);
+}
 
 const virtualizer = useVirtualizer(
   computed(() => ({
@@ -125,7 +162,7 @@ function jumpToNextStderr() {
 async function copyVisibleLogs() {
   if (filteredEntries.value.length === 0) return;
   const payload = filteredEntries.value
-    .map((entry) => `${entry.timestamp} [${entry.stream}] ${entry.message}`)
+    .map((entry) => `${entry.timestamp} [${entry.stream}] ${stripAnsi(entry.message)}`)
     .join('\n');
   try {
     await navigator.clipboard?.writeText(payload);
@@ -372,7 +409,25 @@ onUnmounted(() => {
               class="text-console-fg"
               :class="lineWrap ? 'min-w-0 flex-1 whitespace-pre-wrap break-all' : 'whitespace-pre'"
             >
-              {{ filteredEntries[vRow.index]!.message }}
+              <template
+                v-for="(segments, segGroupIdx) in [
+                  parseRowSegments(filteredEntries[vRow.index]!.message),
+                ]"
+                :key="segGroupIdx"
+              >
+                <template v-if="isPlainRow(segments)">
+                  {{ segments[0]?.text ?? '' }}
+                </template>
+                <template v-else>
+                  <span
+                    v-for="(seg, sIdx) in segments"
+                    :key="sIdx"
+                    :class="segmentClass(seg)"
+                    :style="segmentStyle(seg)"
+                    >{{ seg.text }}</span
+                  >
+                </template>
+              </template>
             </span>
           </div>
         </div>

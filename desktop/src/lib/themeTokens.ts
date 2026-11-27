@@ -190,7 +190,7 @@ export function getXtermThemePalette(
     magenta: isDark ? '#a78bfa' : '#7c3aed',
     cyan: isDark ? '#22d3ee' : '#0891b2',
     white: foreground,
-    brightBlack: isDark ? '#737373' : '#525252',
+    brightBlack: isDark ? '#8b95a5' : '#525252',
     brightRed: isDark ? '#fca5a5' : '#dc2626',
     brightGreen: isDark ? '#86efac' : '#16a34a',
     brightYellow: isDark ? '#fcd34d' : '#d97706',

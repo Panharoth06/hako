@@ -2,6 +2,7 @@ import { computed, getCurrentInstance, onUnmounted, ref, shallowRef } from 'vue'
 import { IpcChannel } from '@/services/tauri/channel';
 import { getIpcClient, toAppError } from '@/services/tauri/client';
 import type { AppError, ContainerLogBatch, ContainerLogEntry } from '@/types/ipc';
+import { stripAnsi } from '@/utils/ansi';
 
 export type LogStreamFilter = 'all' | 'stdout' | 'stderr';
 
@@ -34,7 +35,10 @@ export function useLogs(maxLinesGetter: () => number = () => 2000) {
         return false;
       }
       if (!q) return true;
-      return entry.message.toLowerCase().includes(q) || entry.timestamp.toLowerCase().includes(q);
+      return (
+        stripAnsi(entry.message).toLowerCase().includes(q) ||
+        entry.timestamp.toLowerCase().includes(q)
+      );
     });
   });
 

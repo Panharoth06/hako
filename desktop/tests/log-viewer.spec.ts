@@ -270,4 +270,76 @@ describe('useLogs & LogViewer', () => {
     expect(wrapper.text().match(/persisted line once/g)?.length).toBe(1);
     wrapper.unmount();
   });
+
+  it('renders ANSI-colored log segments cleanly, filters on visible text, and strips ANSI on copy', async () => {
+    setActivePinia(createPinia());
+    const mock = createMockIpcAdapter();
+    mock.logsStart = vi.fn(async (_req, ch) => {
+      ch.emit({
+        sessionId: 'logs-ansi-1',
+        entries: [
+          {
+            timestamp: '2026-11-27T12:11:12Z',
+            stream: 'stdout',
+            message:
+              '\u001b[90m2026-11-27T12:11:12Z\u001b[0m \u001b[33mWRN\u001b[0m \u001b[1maliasHeadersStrategy\u001b[0m',
+          },
+          {
+            timestamp: '2026-11-27T12:11:13Z',
+            stream: 'stdout',
+            message: 'plain access log 200',
+          },
+        ],
+        droppedCount: 0,
+      });
+      return 'logs-ansi-1';
+    });
+    setIpcClient(mock);
+
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const wrapper = mount(LogViewer, {
+      props: {
+        serverId: 'srv-prod-eu-1',
+        containerId: 'a1f92c84d110',
+      },
+    });
+    await flushPromises();
+
+    // Literal escape brackets are stripped and styled spans exist
+    expect(wrapper.text()).toContain('2026-11-27T12:11:12Z WRN aliasHeadersStrategy');
+    expect(wrapper.text()).not.toContain('[90m');
+    expect(wrapper.text()).not.toContain('[33m');
+
+    const row0 = wrapper.find('[data-index="0"]');
+    const coloredWrn = row0.findAll('span').find((s) => s.text() === 'WRN');
+    expect(coloredWrn).toBeDefined();
+    expect(coloredWrn!.attributes('style')).toContain('color:');
+    const boldMsg = row0.findAll('span').find((s) => s.text() === 'aliasHeadersStrategy');
+    expect(boldMsg?.classes()).toContain('font-semibold');
+
+    // Copy visible outputs clean plain text without ANSI escapes
+    await wrapper.find('button[aria-label="Copy visible logs"]').trigger('click');
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith(
+      '2026-11-27T12:11:12Z [stdout] 2026-11-27T12:11:12Z WRN aliasHeadersStrategy\n2026-11-27T12:11:13Z [stdout] plain access log 200',
+    );
+
+    // Search ignores invisible ANSI code digits ("33") and matches visible text across ANSI boundaries
+    const filterInput = wrapper.find('input[aria-label="Filter log lines"]');
+    await filterInput.setValue('33');
+    await flushPromises();
+    expect(wrapper.text()).toContain('No log lines match the current filter.');
+
+    await filterInput.setValue('WRN aliasHeadersStrategy');
+    await flushPromises();
+    expect(wrapper.text()).toContain('aliasHeadersStrategy');
+    expect(wrapper.text()).not.toContain('plain access log 200');
+
+    wrapper.unmount();
+  });
 });

@@ -1,0 +1,259 @@
+syntax = "proto3";
+
+package dockview.v1;
+
+option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+
+import "dockview/v1/common.proto";
+
+service ImageService {
+  rpc ListImages(ImageListRequest) returns (ImageListResponse);
+  rpc InspectImage(ImageInspectRequest) returns (ImageInspectResponse);
+  rpc PullImage(ImagePullRequest) returns (stream ImagePullProgress);
+  rpc TagImage(ImageTagRequest) returns (ImageTagResponse);
+  rpc RemoveImage(ImageRemoveRequest) returns (ImageRemoveResponse);
+  rpc PruneImages(ImagePruneRequest) returns (ImagePruneResponse);
+}
+
+service VolumeService {
+  rpc ListVolumes(VolumeListRequest) returns (VolumeListResponse);
+  rpc InspectVolume(VolumeInspectRequest) returns (VolumeInspectResponse);
+  rpc CreateVolume(VolumeCreateRequest) returns (VolumeCreateResponse);
+  rpc RemoveVolume(VolumeRemoveRequest) returns (VolumeRemoveResponse);
+  rpc PruneVolumes(VolumePruneRequest) returns (VolumePruneResponse);
+}
+
+service NetworkService {
+  rpc ListNetworks(NetworkListRequest) returns (NetworkListResponse);
+  rpc InspectNetwork(NetworkInspectRequest) returns (NetworkInspectResponse);
+  rpc CreateNetwork(NetworkCreateRequest) returns (NetworkCreateResponse);
+  rpc RemoveNetwork(NetworkRemoveRequest) returns (NetworkRemoveResponse);
+  rpc ConnectNetwork(NetworkConnectRequest) returns (NetworkConnectResponse);
+  rpc DisconnectNetwork(NetworkDisconnectRequest) returns (NetworkDisconnectResponse);
+}
+
+service HostCommandService {
+  rpc ExecuteHostCommand(HostCommandRequest) returns (HostCommandResponse);
+}
+
+message ImageSummary {
+  string id = 1;
+  repeated string repo_tags = 2;
+  repeated string repo_digests = 3;
+  uint64 size_bytes = 4;
+  int64 created_at_unix_ms = 5;
+  uint32 containers_count = 6;
+  repeated string container_names = 7;
+  bool dangling = 8;
+  string architecture = 9;
+  string os = 10;
+  map<string, string> labels = 11;
+}
+
+message ImageListRequest {
+  RequestMeta meta = 1;
+}
+
+message ImageListResponse {
+  repeated ImageSummary images = 1;
+}
+
+message ImageInspectRequest {
+  RequestMeta meta = 1;
+  string image_id = 2;
+}
+
+message ImageInspectResponse {
+  ImageSummary image = 1;
+}
+
+message ImagePullRequest {
+  RequestMeta meta = 1;
+  string reference = 2;
+}
+
+message ImagePullProgress {
+  string status = 1;
+  string id = 2;
+  uint64 current = 3;
+  uint64 total = 4;
+  bool done = 5;
+  AgentError error = 6;
+}
+
+message ImageTagRequest {
+  RequestMeta meta = 1;
+  string image_id = 2;
+  string repo = 3;
+  string tag = 4;
+}
+
+message ImageTagResponse {}
+
+message ImageRemoveRequest {
+  RequestMeta meta = 1;
+  string image_id = 2;
+  bool force = 3;
+}
+
+message ImageRemoveResponse {}
+
+message ImagePruneRequest {
+  RequestMeta meta = 1;
+  bool all_unused = 2;
+}
+
+message ImagePruneResponse {
+  repeated string deleted_ids = 1;
+  uint64 reclaimed_bytes = 2;
+}
+
+message VolumeContainerRef {
+  string id = 1;
+  string name = 2;
+  string destination = 3;
+  bool rw = 4;
+}
+
+message VolumeSummary {
+  string name = 1;
+  string driver = 2;
+  string mountpoint = 3;
+  string scope = 4;
+  int64 created_at_unix_ms = 5;
+  repeated VolumeContainerRef in_use_by = 6;
+  uint64 size_bytes = 7;
+  map<string, string> labels = 8;
+}
+
+message VolumeListRequest {
+  RequestMeta meta = 1;
+}
+
+message VolumeListResponse {
+  repeated VolumeSummary volumes = 1;
+}
+
+message VolumeInspectRequest {
+  RequestMeta meta = 1;
+  string name = 2;
+}
+
+message VolumeInspectResponse {
+  VolumeSummary volume = 1;
+}
+
+message VolumeCreateRequest {
+  RequestMeta meta = 1;
+  string name = 2;
+  string driver = 3;
+  map<string, string> labels = 4;
+}
+
+message VolumeCreateResponse {
+  VolumeSummary volume = 1;
+}
+
+message VolumeRemoveRequest {
+  RequestMeta meta = 1;
+  string name = 2;
+  bool force = 3;
+}
+
+message VolumeRemoveResponse {}
+
+message VolumePruneRequest {
+  RequestMeta meta = 1;
+}
+
+message VolumePruneResponse {
+  repeated string deleted_names = 1;
+  uint64 reclaimed_bytes = 2;
+}
+
+message NetworkContainer {
+  string container_id = 1;
+  string container_name = 2;
+  string ipv4_address = 3;
+  string mac_address = 4;
+}
+
+message NetworkSummary {
+  string id = 1;
+  string name = 2;
+  string driver = 3;
+  string scope = 4;
+  bool internal = 5;
+  bool is_built_in = 6;
+  string subnet = 7;
+  string gateway = 8;
+  int64 created_at_unix_ms = 9;
+  repeated NetworkContainer containers = 10;
+  map<string, string> labels = 11;
+}
+
+message NetworkListRequest {
+  RequestMeta meta = 1;
+}
+
+message NetworkListResponse {
+  repeated NetworkSummary networks = 1;
+}
+
+message NetworkInspectRequest {
+  RequestMeta meta = 1;
+  string network_id = 2;
+}
+
+message NetworkInspectResponse {
+  NetworkSummary network = 1;
+}
+
+message NetworkCreateRequest {
+  RequestMeta meta = 1;
+  string name = 2;
+  string driver = 3;
+  string subnet = 4;
+  string gateway = 5;
+  bool internal = 6;
+}
+
+message NetworkCreateResponse {
+  NetworkSummary network = 1;
+}
+
+message NetworkRemoveRequest {
+  RequestMeta meta = 1;
+  string network_id = 2;
+}
+
+message NetworkRemoveResponse {}
+
+message NetworkConnectRequest {
+  RequestMeta meta = 1;
+  string network_id = 2;
+  string container_id = 3;
+}
+
+message NetworkConnectResponse {}
+
+message NetworkDisconnectRequest {
+  RequestMeta meta = 1;
+  string network_id = 2;
+  string container_id = 3;
+}
+
+message NetworkDisconnectResponse {}
+
+message HostCommandRequest {
+  RequestMeta meta = 1;
+  string executable = 2;
+  repeated string args = 3;
+  uint32 timeout_seconds = 4;
+}
+
+message HostCommandResponse {
+  int32 exit_code = 1;
+  string stdout = 2;
+  string stderr = 3;
+}

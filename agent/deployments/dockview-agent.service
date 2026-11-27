@@ -1,0 +1,29 @@
+[Unit]
+Description=Dockview Remote Docker Management Agent
+Documentation=https://github.com/dockview/dockview
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/dockview-agent serve --listen :9443 --data-dir /var/lib/dockview-agent
+Restart=on-failure
+RestartSec=3s
+
+# Hard memory ceiling per TechincalArchitecture.md & AGENTS.md
+Environment=GOMEMLIMIT=36MiB
+Environment=GOGC=50
+MemoryMax=50M
+
+# Systemd sandboxing
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/dockview-agent
+
+[Install]
+WantedBy=multi-user.target

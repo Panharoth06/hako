@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package dockview.v1;
+
+option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+
+import "dockview/v1/common.proto";
+
+enum ClientRole {
+  CLIENT_ROLE_UNSPECIFIED = 0;
+  CLIENT_ROLE_VIEWER = 1;
+  CLIENT_ROLE_OPERATOR = 2;
+  CLIENT_ROLE_ADMIN = 3;
+  CLIENT_ROLE_HOST_ADMIN = 4;
+}
+
+service EnrollmentService {
+  rpc Enroll(EnrollRequest) returns (EnrollResponse);
+}
+
+message EnrollRequest {
+  RequestMeta meta = 1;
+  string token = 2;
+  bytes client_cert_pem = 3;
+  string client_name = 4;
+}
+
+message EnrollResponse {
+  string client_fingerprint_sha256 = 1;
+  string server_fingerprint_sha256 = 2;
+  ClientRole role = 3;
+  int64 enrolled_at_unix_ms = 4;
+}

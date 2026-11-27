@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>dockview</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('dockview:theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved =
+            stored === 'dark' || (stored !== 'light' && prefersDark)
+              ? 'dark'
+              : 'light';
+          var root = document.documentElement;
+          root.classList.toggle('dark', resolved === 'dark');
+          root.style.colorScheme = resolved;
+          root.dataset.theme = resolved;
+
+          var rawAppearance = localStorage.getItem('dockview:appearance');
+          if (rawAppearance) {
+            var parsed = JSON.parse(rawAppearance);
+            if (parsed && typeof parsed === 'object') {
+              if (typeof parsed.uiFontScale === 'number' && parsed.uiFontScale >= 85 && parsed.uiFontScale <= 125) {
+                root.style.setProperty('--dv-font-scale', String(parsed.uiFontScale / 100));
+              }
+              if (
+                parsed.accent === 'monochrome' ||
+                parsed.accent === 'steel' ||
+                parsed.accent === 'teal' ||
+                parsed.accent === 'amber'
+              ) {
+                root.dataset.accent = parsed.accent;
+              }
+              if (
+                parsed.density === 'compact' ||
+                parsed.density === 'default' ||
+                parsed.density === 'comfortable'
+              ) {
+                root.dataset.density = parsed.density;
+              }
+              if (typeof parsed.reducedMotion === 'boolean') {
+                root.dataset.reducedMotion = String(parsed.reducedMotion);
+              }
+              if (parsed.highContrast === true) {
+                root.dataset.contrast = 'high';
+              }
+            }
+          }
+        } catch (_) {
+          // Ignore storage access errors in restricted contexts
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-fg antialiased selection:bg-accent/20 selection:text-fg">
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

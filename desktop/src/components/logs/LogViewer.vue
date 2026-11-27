@@ -1,0 +1,368 @@
+<script setup lang="ts">
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
+import { useVirtualizer } from '@tanstack/vue-virtual';
+import {
+  AlertTriangle,
+  ArrowDownToLine,
+  Check,
+  ChevronDown,
+  Copy,
+  Pause,
+  Play,
+  Trash2,
+  WrapText,
+} from 'lucide-vue-next';
+import Badge from '@/components/ui/Badge.vue';
+import Button from '@/components/ui/Button.vue';
+import ErrorBanner from '@/components/ui/ErrorBanner.vue';
+import SearchInput from '@/components/ui/SearchInput.vue';
+import StatusDot, { type StatusTone } from '@/components/ui/StatusDot.vue';
+import Tabs from '@/components/ui/Tabs.vue';
+import TabsList from '@/components/ui/TabsList.vue';
+import TabsTrigger from '@/components/ui/TabsTrigger.vue';
+import { useLogs } from '@/composables/useLogs';
+import { usePreferencesStore } from '@/stores/preferences';
+import { formatTimeShort } from '@/utils/formatters';
+
+const props = defineProps<{
+  serverId?: string | null;
+  containerId?: string | null;
+}>();
+
+const preferencesStore = usePreferencesStore();
+const {
+  entries,
+  filteredEntries,
+  stderrCount,
+  droppedCount,
+  paused,
+  followTail,
+  lineWrap,
+  streamFilter,
+  searchQuery,
+  error,
+  activeSessionId,
+  connecting,
+  start,
+  togglePause,
+  clearLogs,
+} = useLogs(() => preferencesStore.logTailCap);
+
+const scrollParentRef = ref<HTMLElement | null>(null);
+const lastStderrCursor = ref(-1);
+const copiedVisible = ref(false);
+let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+const virtualizer = useVirtualizer(
+  computed(() => ({
+    count: filteredEntries.value.length,
+    getScrollElement: () => scrollParentRef.value,
+    estimateSize: () =>
+      Math.round((lineWrap.value ? 36 : 24) * (preferencesStore.uiFontScale / 100)),
+    overscan: 12,
+    initialRect: { width: 900, height: 460 },
+  })),
+);
+
+watch(
+  () => preferencesStore.uiFontScale,
+  () => {
+    virtualizer.value.measure();
+  },
+);
+
+const virtualRows = computed(() => virtualizer.value.getVirtualItems());
+const totalSize = computed(() => virtualizer.value.getTotalSize());
+
+const statusMeta = computed<{ label: string; tone: StatusTone; pulse: boolean }>(() => {
+  if (error.value) {
+    return { label: 'Error', tone: 'danger', pulse: false };
+  }
+  if (paused.value) {
+    return { label: 'Paused', tone: 'warning', pulse: false };
+  }
+  if (connecting.value) {
+    return { label: 'Connecting', tone: 'warning', pulse: true };
+  }
+  if (!activeSessionId.value) {
+    return { label: 'Disconnected', tone: 'neutral', pulse: false };
+  }
+  if (followTail.value) {
+    return { label: 'Live', tone: 'success', pulse: true };
+  }
+  return { label: 'Pinned', tone: 'neutral', pulse: false };
+});
+
+const visibleStderrIndices = computed(() => {
+  const indices: number[] = [];
+  filteredEntries.value.forEach((entry, idx) => {
+    if (entry.stream === 'stderr') indices.push(idx);
+  });
+  return indices;
+});
+
+function measureRow(el: unknown) {
+  if (el instanceof HTMLElement) {
+    virtualizer.value.measureElement(el);
+  }
+}
+
+function resetFilters() {
+  streamFilter.value = 'all';
+  searchQuery.value = '';
+}
+
+function jumpToNextStderr() {
+  const indices = visibleStderrIndices.value;
+  if (indices.length === 0) return;
+  followTail.value = false;
+  const next = indices.find((idx) => idx > lastStderrCursor.value) ?? indices[0]!;
+  lastStderrCursor.value = next;
+  virtualizer.value.scrollToIndex(next, { align: 'center' });
+}
+
+async function copyVisibleLogs() {
+  if (filteredEntries.value.length === 0) return;
+  const payload = filteredEntries.value
+    .map((entry) => `${entry.timestamp} [${entry.stream}] ${entry.message}`)
+    .join('\n');
+  try {
+    await navigator.clipboard?.writeText(payload);
+    copiedVisible.value = true;
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      copiedVisible.value = false;
+    }, 1800);
+  } catch {
+    // Ignore clipboard access errors
+  }
+}
+
+watch(lineWrap, async () => {
+  await nextTick();
+  virtualizer.value.measure();
+});
+
+watch(
+  [() => props.serverId, () => props.containerId],
+  ([srvId, ctrId]) => {
+    lastStderrCursor.value = -1;
+    void start(srvId, ctrId);
+  },
+  { immediate: true },
+);
+
+watch(
+  () => filteredEntries.value.length,
+  async (len) => {
+    if (followTail.value && len > 0) {
+      await nextTick();
+      virtualizer.value.scrollToIndex(len - 1, { align: 'end' });
+    }
+  },
+);
+
+onUnmounted(() => {
+  if (copyResetTimer) {
+    clearTimeout(copyResetTimer);
+    copyResetTimer = null;
+  }
+});
+</script>
+
+<template>
+  <div class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <Tabs v-model="streamFilter">
+          <TabsList aria-label="Filter log stream">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="stdout">stdout</TabsTrigger>
+            <TabsTrigger value="stderr">
+              <span>stderr</span>
+              <span
+                v-if="stderrCount > 0"
+                class="rounded-badge bg-danger-soft px-1 font-mono text-3xs text-danger tabular-nums"
+              >
+                {{ stderrCount }}
+              </span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <SearchInput
+          v-model="searchQuery"
+          placeholder="Filter log lines..."
+          aria-label="Filter log lines"
+          :match-count="filteredEntries.length"
+          :total-count="entries.length"
+          input-class="h-8 text-meta"
+          class="w-60"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <Badge v-if="droppedCount > 0" variant="warning">
+          <AlertTriangle class="h-3 w-3" aria-hidden="true" />
+          {{ droppedCount }} dropped
+        </Badge>
+
+        <Button
+          variant="ghost"
+          size="xs"
+          :disabled="visibleStderrIndices.length === 0"
+          aria-label="Jump to next stderr"
+          @click="jumpToNextStderr"
+        >
+          <ChevronDown class="h-3.5 w-3.5 text-danger" aria-hidden="true" />
+          Next stderr
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="xs"
+          :disabled="filteredEntries.length === 0"
+          aria-label="Copy visible logs"
+          @click="copyVisibleLogs"
+        >
+          <Check v-if="copiedVisible" class="h-3.5 w-3.5 text-success" aria-hidden="true" />
+          <Copy v-else class="h-3.5 w-3.5" aria-hidden="true" />
+          {{ copiedVisible ? 'Copied' : 'Copy visible' }}
+        </Button>
+
+        <Button
+          :variant="followTail ? 'secondary' : 'ghost'"
+          size="xs"
+          :aria-pressed="followTail"
+          :class="followTail ? 'text-accent' : ''"
+          @click="followTail = !followTail"
+        >
+          <ArrowDownToLine class="h-3.5 w-3.5" aria-hidden="true" />
+          Follow
+        </Button>
+
+        <Button
+          :variant="lineWrap ? 'secondary' : 'ghost'"
+          size="xs"
+          :aria-pressed="lineWrap"
+          @click="lineWrap = !lineWrap"
+        >
+          <WrapText class="h-3.5 w-3.5" aria-hidden="true" />
+          Wrap
+        </Button>
+
+        <Button variant="outline" size="xs" @click="togglePause">
+          <Play v-if="paused" class="h-3.5 w-3.5" aria-hidden="true" />
+          <Pause v-else class="h-3.5 w-3.5" aria-hidden="true" />
+          {{ paused ? 'Resume' : 'Pause' }}
+        </Button>
+
+        <Button variant="ghost" size="xs" aria-label="Clear logs" @click="clearLogs">
+          <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+          Clear
+        </Button>
+      </div>
+    </div>
+
+    <ErrorBanner v-if="error" :error="error" @retry="start(props.serverId, props.containerId)" />
+
+    <div class="overflow-hidden rounded-card border border-border bg-console">
+      <div
+        class="flex items-center justify-between gap-3 border-b border-border/70 bg-console-muted px-3 py-1.5"
+      >
+        <StatusDot
+          :tone="statusMeta.tone"
+          :pulse="statusMeta.pulse"
+          class="text-2xs text-console-subtle"
+        >
+          {{ statusMeta.label }}
+        </StatusDot>
+        <span class="font-mono text-3xs text-console-subtle tabular-nums">
+          {{ filteredEntries.length }} lines
+        </span>
+      </div>
+
+      <div
+        v-if="!props.serverId || !props.containerId"
+        class="px-4 py-14 text-center text-2xs text-console-subtle"
+      >
+        Select a container to stream logs.
+      </div>
+
+      <div
+        v-else-if="connecting && entries.length === 0"
+        class="px-4 py-14 text-center text-2xs text-console-subtle"
+      >
+        Connecting stream…
+      </div>
+
+      <div
+        v-else-if="error && entries.length === 0"
+        class="px-4 py-14 text-center text-2xs text-console-subtle"
+      >
+        Unable to load container logs.
+      </div>
+
+      <div
+        v-else-if="entries.length === 0"
+        class="px-4 py-14 text-center text-2xs text-console-subtle"
+      >
+        No logs emitted yet.
+      </div>
+
+      <div
+        v-else-if="filteredEntries.length === 0"
+        class="flex flex-col items-center gap-2.5 px-4 py-14 text-center text-2xs text-console-subtle"
+      >
+        <span>No log lines match the current filter.</span>
+        <Button variant="outline" size="xs" @click="resetFilters">Clear filters</Button>
+      </div>
+
+      <div
+        v-else
+        ref="scrollParentRef"
+        role="log"
+        aria-live="off"
+        aria-label="Container logs"
+        class="h-115 overflow-y-auto dv-scroll p-2 font-mono text-xs"
+      >
+        <div :style="{ height: `${totalSize}px`, position: 'relative', width: '100%' }">
+          <div
+            v-for="vRow in virtualRows"
+            :key="vRow.index"
+            :ref="measureRow"
+            :data-index="vRow.index"
+            :style="{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              transform: `translateY(${vRow.start}px)`,
+            }"
+            class="flex items-start gap-2.5 px-2 py-0.5 leading-5 transition-colors hover:bg-surface-muted/50"
+          >
+            <span class="shrink-0 text-2xs text-console-subtle">
+              {{ formatTimeShort(filteredEntries[vRow.index]!.timestamp) }}
+            </span>
+            <span
+              class="shrink-0 rounded px-1 text-3xs uppercase"
+              :class="
+                filteredEntries[vRow.index]!.stream === 'stderr'
+                  ? 'bg-danger-soft text-danger'
+                  : 'bg-surface-muted text-fg-subtle'
+              "
+            >
+              {{ filteredEntries[vRow.index]!.stream }}
+            </span>
+            <span
+              class="min-w-0 text-console-fg"
+              :class="lineWrap ? 'whitespace-pre-wrap break-all' : 'truncate whitespace-pre'"
+            >
+              {{ filteredEntries[vRow.index]!.message }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

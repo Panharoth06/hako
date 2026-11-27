@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package dockview.v1;
+
+option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+
+import "dockview/v1/common.proto";
+
+service TerminalService {
+  rpc OpenTerminal(stream TerminalClientMessage) returns (stream TerminalServerMessage);
+}
+
+message TerminalOpenRequest {
+  RequestMeta meta = 1;
+  string container_id = 2;
+  repeated string command = 3;
+  string user = 4;
+  uint32 cols = 5;
+  uint32 rows = 6;
+}
+
+message TerminalInput {
+  bytes data = 1;
+}
+
+message TerminalResize {
+  uint32 cols = 1;
+  uint32 rows = 2;
+}
+
+message TerminalClose {}
+
+message TerminalExit {
+  int32 exit_code = 1;
+}
+
+message TerminalError {
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message TerminalClientMessage {
+  oneof payload {
+    TerminalOpenRequest open = 1;
+    TerminalInput input = 2;
+    TerminalResize resize = 3;
+    TerminalClose close = 4;
+  }
+}
+
+message TerminalServerMessage {
+  oneof payload {
+    bytes output = 1;
+    TerminalExit exit = 2;
+    TerminalError error = 3;
+    TerminalClose closed = 4;
+  }
+}

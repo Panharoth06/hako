@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package dockview.v1;
+
+option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+
+message RequestMeta {
+  string request_id = 1;
+  int64 client_timestamp_unix_ms = 2;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  CONNECTION_FAILED = 1;
+  AUTHENTICATION_FAILED = 2;
+  CERTIFICATE_INVALID = 3;
+  PERMISSION_DENIED = 4;
+  DOCKER_UNAVAILABLE = 5;
+  AGENT_UNAVAILABLE = 6;
+  RESOURCE_NOT_FOUND = 7;
+  OPERATION_FAILED = 8;
+  OPERATION_TIMEOUT = 9;
+  STREAM_INTERRUPTED = 10;
+  INVALID_REQUEST = 11;
+}
+
+message AgentError {
+  ErrorCode code = 1;
+  string message = 2;
+  bool retryable = 3;
+  map<string, string> details = 4;
+}
+
+message PaginationRequest {
+  int32 limit = 1;
+  string cursor = 2;
+}
+
+message PaginationResponse {
+  string next_cursor = 1;
+  int32 total_count = 2;
+}

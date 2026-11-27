@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue';
+import { Server as ServerIcon } from 'lucide-vue-next';
+import LogViewer from '@/components/logs/LogViewer.vue';
+import ServerDisconnectedState from '@/components/servers/ServerDisconnectedState.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import ErrorBanner from '@/components/ui/ErrorBanner.vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import Select, { type SelectOption } from '@/components/ui/Select.vue';
+import { useContainers } from '@/composables/useContainers';
+import { useServers } from '@/composables/useServers';
+import { useConnectionStore } from '@/stores/connection';
+import { useServerStore } from '@/stores/server';
+
+const serverStore = useServerStore();
+const connectionStore = useConnectionStore();
+const { loadServers } = useServers();
+const { containers, loading, error, refreshContainers } = useContainers(
+  () => serverStore.selectedServer?.id,
+);
+
+const selectedContainerId = ref<string>('');
+let lastSyncedServerId: string | undefined;
+
+const explicitConnectionState = computed(() => {
+  const srv = serverStore.selectedServer;
+  return srv ? connectionStore.statusByServer[srv.id] : undefined;
+});
+
+const isDisconnected = computed(
+  () =>
+    explicitConnectionState.value === 'DISCONNECTED' ||
+    explicitConnectionState.value === 'CONNECTING' ||
+    explicitConnectionState.value === 'AUTHENTICATING' ||
+    explicitConnectionState.value === 'RECONNECTING',
+);
+
+const containerOptions = computed<SelectOption[]>(() =>
+  containers.value.map((c) => ({
+    value: c.id,
+    label: c.name,
+    description: `${c.image} · ${c.state}`,
+  })),
+);
+
+async function syncContainers() {
+  if (serverStore.loading) return;
+  const currentServerId = serverStore.selectedServer?.id;
+  if (currentServerId !== lastSyncedServerId) {
+    lastSyncedServerId = currentServerId;
+    selectedContainerId.value = '';
+  }
+  if (isDisconnected.value) {
+    containers.value = [];
+    error.value = null;
+    selectedContainerId.value = '';
+    return;
+  }
+  await refreshContainers();
+  if (
+    !selectedContainerId.value ||
+    !containers.value.some((c) => c.id === selectedContainerId.value)
+  ) {
+    selectedContainerId.value = containers.value[0]?.id ?? '';
+  }
+}
+
+onMounted(async () => {
+  if (serverStore.servers.length === 0) {
+    await loadServers();
+  }
+  await syncContainers();
+});
+
+watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
+  void syncContainers();
+});
+</script>
+
+<template>
+  <div class="space-y-5">
+    <PageHeader title="Logs" description="Live container output streamed from the active host.">
+      <template v-if="!isDisconnected && serverStore.selectedServer" #actions>
+        <Select
+          v-model="selectedContainerId"
+          :options="containerOptions"
+          :disabled="loading || containerOptions.length === 0"
+          :placeholder="loading ? 'Loading containers...' : 'Select container...'"
+          aria-label="Select container for logs"
+          class="w-72"
+        />
+      </template>
+    </PageHeader>
+
+    <div v-if="!serverStore.selectedServer" class="rounded-card border border-border bg-surface">
+      <EmptyState
+        title="No server selected"
+        description="Choose a server in the top bar to stream container logs."
+        :icon="ServerIcon"
+      />
+    </div>
+
+    <ServerDisconnectedState
+      v-else-if="isDisconnected"
+      :server="serverStore.selectedServer"
+      @connected="syncContainers"
+    />
+
+    <template v-else>
+      <ErrorBanner v-if="error" :error="error" @retry="syncContainers" />
+      <LogViewer :server-id="serverStore.selectedServer?.id" :container-id="selectedContainerId" />
+    </template>
+  </div>
+</template>

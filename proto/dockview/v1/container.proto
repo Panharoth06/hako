@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package dockview.v1;
+
+option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+
+import "dockview/v1/common.proto";
+
+service ContainerService {
+  rpc ListContainers(ContainerListRequest) returns (ContainerListResponse);
+  rpc InspectContainer(ContainerInspectRequest) returns (ContainerInspectResponse);
+  rpc ContainerAction(ContainerActionRequest) returns (ContainerActionResponse);
+  rpc StreamContainerStats(ContainerStatsRequest) returns (stream ContainerStatsResponse);
+  rpc StreamContainerLogs(ContainerLogsRequest) returns (stream ContainerLogBatch);
+}
+
+enum ContainerState {
+  CONTAINER_STATE_UNSPECIFIED = 0;
+  CONTAINER_STATE_RUNNING = 1;
+  CONTAINER_STATE_PAUSED = 2;
+  CONTAINER_STATE_EXITED = 3;
+  CONTAINER_STATE_CREATED = 4;
+  CONTAINER_STATE_RESTARTING = 5;
+  CONTAINER_STATE_DEAD = 6;
+}
+
+enum ContainerActionType {
+  CONTAINER_ACTION_UNSPECIFIED = 0;
+  CONTAINER_START = 1;
+  CONTAINER_STOP = 2;
+  CONTAINER_RESTART = 3;
+  CONTAINER_PAUSE = 4;
+  CONTAINER_UNPAUSE = 5;
+  CONTAINER_REMOVE = 6;
+}
+
+message ContainerPort {
+  uint32 private_port = 1;
+  uint32 public_port = 2;
+  string protocol = 3;
+  string ip = 4;
+}
+
+message ContainerSummary {
+  string id = 1;
+  string name = 2;
+  string image = 3;
+  ContainerState state = 4;
+  string status = 5;
+  double cpu_percent = 6;
+  uint64 memory_used_bytes = 7;
+  uint64 memory_limit_bytes = 8;
+  repeated ContainerPort ports = 9;
+  int64 created_at_unix_ms = 10;
+  string compose_project = 11;
+  string compose_service = 12;
+}
+
+message ContainerMount {
+  string type = 1;
+  string source = 2;
+  string destination = 3;
+  string mode = 4;
+  bool rw = 5;
+}
+
+message ContainerNetworkAttachment {
+  string network_name = 1;
+  string ip_address = 2;
+  string gateway = 3;
+  string mac_address = 4;
+}
+
+message ContainerEnvVar {
+  string key = 1;
+  string value = 2;
+  bool sensitive = 3;
+}
+
+message ContainerDetails {
+  string id = 1;
+  string name = 2;
+  string image = 3;
+  ContainerState state = 4;
+  string status = 5;
+  int64 created_at_unix_ms = 6;
+  int64 started_at_unix_ms = 7;
+  repeated string command = 8;
+  repeated string entrypoint = 9;
+  string working_dir = 10;
+  string restart_policy = 11;
+  repeated ContainerPort ports = 12;
+  repeated ContainerMount mounts = 13;
+  repeated ContainerNetworkAttachment networks = 14;
+  repeated ContainerEnvVar env = 15;
+  map<string, string> labels = 16;
+}
+
+message ContainerListRequest {
+  RequestMeta meta = 1;
+  string state_filter = 2;
+  string search = 3;
+  PaginationRequest pagination = 4;
+}
+
+message ContainerListResponse {
+  repeated ContainerSummary containers = 1;
+  PaginationResponse pagination = 2;
+}
+
+message ContainerInspectRequest {
+  RequestMeta meta = 1;
+  string container_id = 2;
+}
+
+message ContainerInspectResponse {
+  ContainerDetails container = 1;
+}
+
+message ContainerActionRequest {
+  RequestMeta meta = 1;
+  string container_id = 2;
+  ContainerActionType action = 3;
+  int64 timeout_seconds = 4;
+  bool force = 5;
+}
+
+message ContainerActionResponse {
+  bool success = 1;
+}
+
+message ContainerStatsRequest {
+  RequestMeta meta = 1;
+  repeated string container_ids = 2;
+  uint32 interval_seconds = 3;
+}
+
+message ContainerStatsResponse {
+  string container_id = 1;
+  int64 timestamp_unix_ms = 2;
+  double cpu_percent = 3;
+  uint64 memory_used_bytes = 4;
+  uint64 memory_limit_bytes = 5;
+  double network_rx_bytes_per_sec = 6;
+  double network_tx_bytes_per_sec = 7;
+  double block_read_bytes_per_sec = 8;
+  double block_write_bytes_per_sec = 9;
+}
+
+enum LogStreamType {
+  LOG_STREAM_UNSPECIFIED = 0;
+  LOG_STREAM_STDOUT = 1;
+  LOG_STREAM_STDERR = 2;
+}
+
+message ContainerLogsRequest {
+  RequestMeta meta = 1;
+  string container_id = 2;
+  uint32 tail = 3;
+  bool follow = 4;
+  bool timestamps = 5;
+  int64 since_unix_s = 6;
+}
+
+message ContainerLogEntry {
+  int64 timestamp_unix_ms = 1;
+  LogStreamType stream = 2;
+  string message = 3;
+}
+
+message ContainerLogBatch {
+  string session_id = 1;
+  repeated ContainerLogEntry entries = 2;
+  uint64 dropped_count = 3;
+}

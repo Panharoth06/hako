@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package dockview.v1;
+
+option go_package = "github.com/dockview/dockview/agent/internal/gen/dockview/v1;dockviewv1";
+
+import "dockview/v1/common.proto";
+
+service SystemService {
+  rpc GetAgentInfo(AgentInfoRequest) returns (AgentInfoResponse);
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+  rpc GetHostMetrics(HostMetricsRequest) returns (HostMetricsResponse);
+  rpc StreamHostMetrics(HostMetricsRequest) returns (stream HostMetricsResponse);
+  rpc StreamDockerEvents(DockerEventsRequest) returns (stream DockerEvent);
+}
+
+message AgentInfoRequest {
+  RequestMeta meta = 1;
+}
+
+message AgentInfoResponse {
+  string hostname = 1;
+  string os_name = 2;
+  string architecture = 3;
+  string docker_version = 4;
+  string agent_version = 5;
+  string protocol_version = 6;
+  int64 uptime_seconds = 7;
+  uint32 cpu_cores = 8;
+  uint64 memory_total_bytes = 9;
+}
+
+message HealthCheckRequest {
+  RequestMeta meta = 1;
+}
+
+message HealthCheckResponse {
+  bool agent_reachable = 1;
+  bool docker_reachable = 2;
+  string agent_version = 3;
+  string docker_version = 4;
+  AgentError docker_error = 5;
+  int64 checked_at_unix_ms = 6;
+}
+
+message HostMetricsRequest {
+  RequestMeta meta = 1;
+  uint32 interval_seconds = 2;
+}
+
+message HostMetricsResponse {
+  int64 timestamp_unix_ms = 1;
+  double cpu_percent = 2;
+  double load_avg_1 = 3;
+  double load_avg_5 = 4;
+  double load_avg_15 = 5;
+  uint64 memory_used_bytes = 6;
+  uint64 memory_total_bytes = 7;
+  uint64 swap_used_bytes = 8;
+  uint64 swap_total_bytes = 9;
+  uint64 disk_used_bytes = 10;
+  uint64 disk_total_bytes = 11;
+  double network_rx_bytes_per_sec = 12;
+  double network_tx_bytes_per_sec = 13;
+}
+
+message DockerEventsRequest {
+  RequestMeta meta = 1;
+}
+
+message DockerEvent {
+  string id = 1;
+  string type = 2;
+  string action = 3;
+  string actor_name = 4;
+  string actor_id = 5;
+  int64 timestamp_unix_ms = 6;
+}

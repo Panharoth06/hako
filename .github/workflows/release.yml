@@ -157,19 +157,34 @@ jobs:
       - name: Install frontend dependencies
         run: pnpm --dir desktop install --frozen-lockfile
 
+      - name: Configure optional Apple code signing
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          OPT_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          OPT_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          OPT_APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          OPT_APPLE_ID: ${{ secrets.APPLE_ID }}
+          OPT_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          OPT_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$OPT_APPLE_CERTIFICATE" ]; then
+            {
+              echo "APPLE_CERTIFICATE=$OPT_APPLE_CERTIFICATE"
+              echo "APPLE_CERTIFICATE_PASSWORD=$OPT_APPLE_CERTIFICATE_PASSWORD"
+              echo "APPLE_SIGNING_IDENTITY=$OPT_APPLE_SIGNING_IDENTITY"
+              echo "APPLE_ID=$OPT_APPLE_ID"
+              echo "APPLE_PASSWORD=$OPT_APPLE_PASSWORD"
+              echo "APPLE_TEAM_ID=$OPT_APPLE_TEAM_ID"
+            } >> "$GITHUB_ENV"
+          fi
+
       - name: Build and upload Tauri release bundles
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Optional OS signing credentials (inactive until secrets are populated)
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: desktop
           tagName: ${{ needs.prepare.outputs.tag }}

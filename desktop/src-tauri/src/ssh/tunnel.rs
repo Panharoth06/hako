@@ -2,7 +2,7 @@ use crate::models::{AppError, AppErrorCode, AppResult};
 use crate::ssh::config_parser::resolve_ssh_host_params;
 use crate::ssh::known_hosts::{default_known_hosts_path, verify_or_learn_host_key};
 use russh::client::{self, AuthResult, Config, Handle, Msg};
-use russh::keys::agent::client::AgentClient;
+use russh::keys::agent::client::{AgentClient, AgentStream};
 use russh::keys::agent::AgentIdentity;
 use russh::keys::ssh_key::{HashAlg, PublicKey};
 use russh::keys::{load_secret_key, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
@@ -303,13 +303,37 @@ fn parse_jump_spec(spec: &str, default_user: &str) -> JumpTarget {
     JumpTarget { user, host, port }
 }
 
+type BoxedAgentClient = AgentClient<Box<dyn AgentStream + Send + Unpin>>;
+
+async fn connect_ssh_agent() -> Option<BoxedAgentClient> {
+    #[cfg(unix)]
+    {
+        AgentClient::connect_env()
+            .await
+            .ok()
+            .map(AgentClient::dynamic)
+    }
+    #[cfg(windows)]
+    {
+        if let Ok(client) =
+            AgentClient::connect_named_pipe(r"\\.\pipe\openssh-ssh-agent").await
+        {
+            return Some(client.dynamic());
+        }
+        AgentClient::connect_pageant()
+            .await
+            .ok()
+            .map(AgentClient::dynamic)
+    }
+}
+
 async fn authenticate_handle(
     handle: &mut Handle<ClientHandler>,
     user: &str,
     identity_files: &[PathBuf],
 ) -> AppResult<()> {
-    // 1. Try ssh-agent first
-    if let Ok(mut agent) = AgentClient::connect_env().await {
+    // 1. Try ssh-agent first (SSH_AUTH_SOCK on Unix; OpenSSH pipe or Pageant on Windows)
+    if let Some(mut agent) = connect_ssh_agent().await {
         if let Ok(identities) = agent.request_identities().await {
             let best_rsa = handle
                 .best_supported_rsa_hash()

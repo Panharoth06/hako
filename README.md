@@ -34,7 +34,7 @@ Download pre-built binaries from [GitHub Releases](https://github.com/Panharoth0
   ```bash
   brew install --cask panharoth06/tap/hako
   ```
-  > **Note:** Until Apple Developer notarization is enabled, add `--no-quarantine` on install or clear Gatekeeper once with `xattr -dr com.apple.quarantine /Applications/Hako.app`.
+  > **Note:** Hako is not yet Apple-notarized, so Homebrew-installed builds are quarantined. After installing, run `xattr -dr com.apple.quarantine /Applications/Hako.app` (repeat after each `brew upgrade --cask hako`). The `curl` installer below clears this automatically.
 
 - **`curl` installer:**
   ```bash
@@ -135,6 +135,7 @@ For hardened servers where SSH isn't available or you want role-based access con
   ```bash
   xattr -dr com.apple.quarantine /Applications/Hako.app
   ```
+  This is expected for unsigned builds. Repeat it after each `brew install` or `brew upgrade`; the `curl` installer clears the flag automatically. If the app was moved to the Trash, reinstall with `brew reinstall --cask panharoth06/tap/hako` first.
 - **Docker permission denied on your Linux server**  
   Ensure your SSH user can read `/var/run/docker.sock` (typically `sudo usermod -aG docker $USER`, then log out and back in) or uses rootless Docker.
 - **Linux AppImage fails to launch (`dlopen(): error loading libfuse.so.2`)**  

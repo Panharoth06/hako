@@ -189,7 +189,11 @@ jobs:
           projectPath: desktop
           tagName: ${{ needs.prepare.outputs.tag }}
           releaseName: Hako ${{ needs.prepare.outputs.tag }}
-          releaseBody: See release assets and `SHA256SUMS.txt` for verified downloads.
+          releaseBody: |
+            See release assets and `SHA256SUMS.txt` for verified downloads.
+
+            **macOS:** Hako is not yet Apple-notarized. If macOS reports "Hako is damaged and can't be opened", run:
+            `xattr -dr com.apple.quarantine /Applications/Hako.app`
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

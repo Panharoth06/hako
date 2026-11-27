@@ -695,7 +695,11 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
                   :disabled="updateStatus === 'downloading'"
                   @click="installUpdateAndRelaunch"
                 >
-                  <RotateCw v-if="updateStatus === 'ready'" class="h-3.5 w-3.5" aria-hidden="true" />
+                  <RotateCw
+                    v-if="updateStatus === 'ready'"
+                    class="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  />
                   <Download v-else class="h-3.5 w-3.5" aria-hidden="true" />
                   {{
                     updateStatus === 'downloading'
@@ -722,10 +726,11 @@ const descriptionClass = 'mt-0.5 text-2xs text-fg-muted';
             </div>
 
             <pre
-              v-if="releaseNotes && (updateStatus === 'available' || updateStatus === 'downloading')"
+              v-if="
+                releaseNotes && (updateStatus === 'available' || updateStatus === 'downloading')
+              "
               class="mt-3 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-control border border-border bg-surface-muted p-3 font-mono text-2xs text-fg-muted"
-              >{{ releaseNotes }}</pre
-            >
+              >{{ releaseNotes }}</pre>
           </div>
 
           <dl class="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">

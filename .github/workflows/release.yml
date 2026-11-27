@@ -1,0 +1,283 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build (e.g. v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    name: Resolve Release Version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v${TAG}" ;;
+          esac
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+  build-agent:
+    name: Build Linux Agent Binaries
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+      - name: Test, build, and verify agent size budget
+        run: make agent-test agent-build agent-size-check
+      - name: Upload bundled and standalone agent binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: hako-agent-dist
+          path: agent/dist/
+          if-no-files-found: error
+
+  build-desktop:
+    name: Build Desktop (${{ matrix.label }})
+    needs: [prepare, build-agent]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS arm64
+            os: macos-latest
+            args: --target aarch64-apple-darwin
+            is_windows: false
+          - label: macOS x64
+            os: macos-latest
+            args: --target x86_64-apple-darwin
+            is_windows: false
+          - label: Linux x64
+            os: ubuntu-22.04
+            args: --target x86_64-unknown-linux-gnu
+            is_windows: false
+          - label: Linux arm64
+            os: ubuntu-24.04-arm
+            args: --target aarch64-unknown-linux-gnu
+            is_windows: false
+          - label: Windows x64
+            os: windows-latest
+            args: --target x86_64-pc-windows-msvc
+            is_windows: true
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built Linux agent archives
+        uses: actions/download-artifact@v4
+        with:
+          name: hako-agent-dist
+          path: agent/dist
+
+      - name: Sync version from release tag
+        shell: bash
+        run: |
+          VER="${{ needs.prepare.outputs.version }}"
+          node -e '
+            const fs = require("fs");
+            const ver = process.argv[1];
+            const pkg = JSON.parse(fs.readFileSync("desktop/package.json", "utf8"));
+            pkg.version = ver;
+            fs.writeFileSync("desktop/package.json", JSON.stringify(pkg, null, 2) + "\n");
+
+            const conf = JSON.parse(fs.readFileSync("desktop/src-tauri/tauri.conf.json", "utf8"));
+            conf.version = ver;
+            fs.writeFileSync("desktop/src-tauri/tauri.conf.json", JSON.stringify(conf, null, 2) + "\n");
+
+            let cargo = fs.readFileSync("desktop/src-tauri/Cargo.toml", "utf8");
+            cargo = cargo.replace(/^version = ".*"$/m, `version = "${ver}"`);
+            fs.writeFileSync("desktop/src-tauri/Cargo.toml", cargo);
+          ' "$VER"
+
+      - name: Install Linux Tauri dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            protobuf-compiler \
+            squashfs-tools \
+            xdg-utils
+
+      - name: Install macOS protoc
+        if: runner.os == 'macOS'
+        run: brew install protobuf
+
+      - name: Install Windows protoc
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install protoc -y
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install frontend dependencies
+        run: pnpm --dir desktop install --frozen-lockfile
+
+      - name: Build and upload Tauri release bundles
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Optional OS signing credentials (inactive until secrets are populated)
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: desktop
+          tagName: ${{ needs.prepare.outputs.tag }}
+          releaseName: Hako ${{ needs.prepare.outputs.tag }}
+          releaseBody: See release assets and `SHA256SUMS.txt` for verified downloads.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Package Windows portable archive for Scoop
+        if: matrix.is_windows
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.prepare.outputs.version }}"
+          $stage = "portable-stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          $exe = Get-ChildItem -Path "desktop/src-tauri/target/x86_64-pc-windows-msvc/release" -Filter "hako-desktop.exe" | Select-Object -First 1
+          if (-not $exe) { throw "hako-desktop.exe not found" }
+          Copy-Item $exe.FullName "$stage/Hako.exe"
+          Copy-Item "agent/dist/hako-agent-linux-amd64.xz" "$stage/hako-agent-linux-amd64.xz"
+          Copy-Item "agent/dist/hako-agent-linux-arm64.xz" "$stage/hako-agent-linux-arm64.xz"
+          $zipName = "Hako_${ver}_windows-x64-portable.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipName -Force
+          gh release upload "${{ needs.prepare.outputs.tag }}" $zipName --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-release:
+    name: Generate Checksums and Publish Release
+    needs: [prepare, build-agent, build-desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download agent artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: hako-agent-dist
+          path: agent-dist
+
+      - name: Upload standalone agent assets, compute SHA256SUMS.txt, and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          mkdir -p release-assets
+          gh release upload "$TAG" \
+            agent-dist/hako-agent-linux-amd64 \
+            agent-dist/hako-agent-linux-amd64.xz \
+            agent-dist/hako-agent-linux-arm64 \
+            agent-dist/hako-agent-linux-arm64.xz \
+            --clobber
+
+          gh release download "$TAG" --dir release-assets --clobber
+          (
+            cd release-assets
+            rm -f SHA256SUMS.txt
+            sha256sum * > SHA256SUMS.txt
+          )
+          gh release upload "$TAG" release-assets/SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --draft=false
+
+  publish-package-managers:
+    name: Update Homebrew Tap & Scoop Bucket
+    needs: [prepare, publish-release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render and push Homebrew Cask & Scoop manifest
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::warning::TAP_GITHUB_TOKEN secret is not set; skipping Homebrew tap and Scoop bucket push."
+            exit 0
+          fi
+
+          mkdir -p sums rendered
+          gh release download "$TAG" --pattern "SHA256SUMS.txt" --dir sums --clobber
+          ./packaging/render-manifests.sh "$VERSION" sums/SHA256SUMS.txt rendered
+
+          git config --global user.name "hako-release-bot"
+          git config --global user.email "actions@users.noreply.github.com"
+
+          # Update Panharoth06/homebrew-tap
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/Panharoth06/homebrew-tap.git" tap-repo
+          mkdir -p tap-repo/Casks
+          cp rendered/homebrew/Casks/hako.rb tap-repo/Casks/hako.rb
+          (
+            cd tap-repo
+            git add Casks/hako.rb
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(hako): update cask to ${TAG}"
+              git push
+            fi
+          )
+
+          # Update Panharoth06/scoop-bucket
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/Panharoth06/scoop-bucket.git" scoop-repo
+          mkdir -p scoop-repo/bucket
+          cp rendered/scoop/bucket/hako.json scoop-repo/bucket/hako.json
+          (
+            cd scoop-repo
+            git add bucket/hako.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(hako): update manifest to ${TAG}"
+              git push
+            fi
+          )

@@ -64,6 +64,43 @@ flowchart LR
 
 ---
 
+## Installation
+
+Pre-built binaries are published on [GitHub Releases](https://github.com/Panharoth06/hako/releases) with SHA-256 verification and signed in-app auto-updates (`Settings → About`).
+
+### macOS
+
+- **Homebrew (recommended):**
+  ```bash
+  brew install --cask panharoth06/tap/hako
+  ```
+  *(Until Apple Developer notarization is enabled, add `--no-quarantine` or run `xattr -dr com.apple.quarantine /Applications/Hako.app` if Gatekeeper prompts.)*
+- **`curl` installer:**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh
+  ```
+- **Manual DMG:** Download `Hako_<version>_aarch64.dmg` (Apple Silicon) or `Hako_<version>_x64.dmg` (Intel) from [Releases](https://github.com/Panharoth06/hako/releases) and drag `Hako.app` into `/Applications`.
+
+### Windows
+
+- **Scoop:**
+  ```powershell
+  scoop bucket add panharoth06 https://github.com/Panharoth06/scoop-bucket
+  scoop install hako
+  ```
+- **Manual installer:** Download `Hako_<version>_x64-setup.exe` or `Hako_<version>_x64_en-US.msi` from [Releases](https://github.com/Panharoth06/hako/releases).
+
+### Linux
+
+- **`curl` installer (AppImage + desktop entry):**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh
+  ```
+  Pass `--system` to install to `/usr/local/bin/hako` instead of `~/.local/bin/hako`, or `--uninstall` to remove it.
+- **Packages:** `.AppImage`, `.deb`, and `.rpm` artifacts for `x86_64` and `aarch64` are also attached to each [GitHub Release](https://github.com/Panharoth06/hako/releases).
+
+---
+
 ## Prerequisites
 
 Make sure you have these installed before building from source:
@@ -210,6 +247,29 @@ Run the checks matching the part of the codebase you changed:
   Always use `pnpm --dir desktop ...` instead of `npm` or `bun`.
 - **`cargo` or `protoc` command not found**  
   Ensure `$HOME/.cargo/bin` (from [rustup](https://rustup.rs/)) and your `protoc` install directory are on your shell `PATH`.
+
+---
+
+## Releasing (Maintainers)
+
+Releases are automated by [`.github/workflows/release.yml`](./.github/workflows/release.yml) when pushing a semver tag (`v*.*.*`).
+
+### One-Time Repository Setup
+
+1. Create public GitHub repositories `Panharoth06/homebrew-tap` and `Panharoth06/scoop-bucket`.
+2. Add GitHub Actions secrets to `Panharoth06/hako`:
+   - `TAURI_SIGNING_PRIVATE_KEY` (generated via `tauri signer generate`; public key is committed in `desktop/src-tauri/tauri.conf.json`).
+   - `TAP_GITHUB_TOKEN` (fine-grained PAT with `Contents: Read and write` on `homebrew-tap` and `scoop-bucket`).
+   - Optional OS signing secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) when ready for notarized macOS builds.
+
+### Cutting a Release
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow builds `hako-agent` + desktop packages for macOS (`aarch64`/`x64` `.dmg`), Windows (`x64` portable `.zip` + NSIS/MSI), and Linux (`x64`/`arm64` `.AppImage`/`.deb`/`.rpm`), signs `latest.json`, publishes `SHA256SUMS.txt`, and updates the Homebrew Cask and Scoop manifest.
 
 ---
 

@@ -4,7 +4,7 @@ GO_OUT_DIR := agent/internal/gen
 AGENT_DIR := agent
 DIST_DIR := $(AGENT_DIR)/dist
 
-.PHONY: proto agent-test agent-build agent-clean
+.PHONY: proto agent-test agent-build agent-size-check agent-clean packaging-check
 
 proto:
 	@mkdir -p $(GO_OUT_DIR)
@@ -33,6 +33,35 @@ agent-build:
 			echo "  $$out.xz: $${xz_size} bytes"; \
 		fi; \
 	done
+
+agent-size-check:
+	@for arch in amd64 arm64; do \
+		raw="$(DIST_DIR)/hako-agent-linux-$$arch"; \
+		xz_file="$$raw.xz"; \
+		raw_size=$$(wc -c < "$$raw" | tr -d ' '); \
+		xz_size=$$(wc -c < "$$xz_file" | tr -d ' '); \
+		if [ "$$raw_size" -ge 10485760 ]; then \
+			echo "WARNING: $$raw is $$raw_size bytes (>= 10 MB target)"; \
+		fi; \
+		if [ "$$xz_size" -ge 4194304 ]; then \
+			echo "ERROR: $$xz_file is $$xz_size bytes (>= 4 MB limit)" >&2; exit 1; \
+		fi; \
+		echo "OK: $$raw ($${raw_size}B), $$xz_file ($${xz_size}B)"; \
+	done
+
+packaging-check:
+	sh -n scripts/install.sh
+	bash -n packaging/render-manifests.sh
+	@tmp_dir=$$(mktemp -d); \
+	printf '%s\n%s\n%s\n' \
+		"0000000000000000000000000000000000000000000000000000000000000001  Hako_0.1.0_aarch64.dmg" \
+		"0000000000000000000000000000000000000000000000000000000000000002  Hako_0.1.0_x64.dmg" \
+		"0000000000000000000000000000000000000000000000000000000000000003  Hako_0.1.0_windows-x64-portable.zip" \
+		> "$$tmp_dir/SHA256SUMS.txt"; \
+	bash packaging/render-manifests.sh "0.1.0" "$$tmp_dir/SHA256SUMS.txt" "$$tmp_dir/out"; \
+	python3 -m json.tool "$$tmp_dir/out/scoop/bucket/hako.json" >/dev/null; \
+	if command -v ruby >/dev/null 2>&1; then ruby -c "$$tmp_dir/out/homebrew/Casks/hako.rb"; fi; \
+	rm -rf "$$tmp_dir"
 
 agent-clean:
 	rm -rf $(DIST_DIR)

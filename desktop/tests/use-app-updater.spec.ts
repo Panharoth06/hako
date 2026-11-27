@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  setUpdaterTransport,
-  useAppUpdater,
-  type UpdateHandle,
-} from '@/composables/useAppUpdater';
+import { setUpdaterTransport, useAppUpdater, type UpdateHandle } from '@/composables/useAppUpdater';
 
 describe('useAppUpdater', () => {
   it('marks up-to-date when no newer version is published', async () => {

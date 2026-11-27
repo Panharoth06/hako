@@ -4,13 +4,7 @@ import { relaunch } from '@tauri-apps/plugin-process';
 import { check, type DownloadEvent } from '@tauri-apps/plugin-updater';
 
 export type UpdaterStatus =
-  | 'idle'
-  | 'checking'
-  | 'up-to-date'
-  | 'available'
-  | 'downloading'
-  | 'ready'
-  | 'error';
+  'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'ready' | 'error';
 
 export interface UpdateHandle {
   version: string;
@@ -222,9 +216,7 @@ export function useAppUpdater() {
   const bannerVisible = computed(
     () =>
       !dismissed.value &&
-      (status.value === 'available' ||
-        status.value === 'downloading' ||
-        status.value === 'ready'),
+      (status.value === 'available' || status.value === 'downloading' || status.value === 'ready'),
   );
 
   return {

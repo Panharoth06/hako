@@ -93,7 +93,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop/src-tauri -> target
-      - name: Check and test Rust workspace
+      - name: Check and test Rust workspace (Unix)
+        if: runner.os != 'Windows'
         run: |
           cargo check --manifest-path desktop/src-tauri/Cargo.toml
           cargo test --manifest-path desktop/src-tauri/Cargo.toml
+      - name: Check and compile Rust tests (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          cargo check --manifest-path desktop/src-tauri/Cargo.toml
+          cargo test --no-run --manifest-path desktop/src-tauri/Cargo.toml

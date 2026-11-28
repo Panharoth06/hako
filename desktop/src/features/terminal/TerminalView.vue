@@ -89,6 +89,7 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-5">
     <PageHeader
+      class="shrink-0"
       title="Terminal"
       description="Interactive Docker exec sessions without inbound SSH shells."
     >

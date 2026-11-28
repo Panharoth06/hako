@@ -175,12 +175,12 @@ const removeTargetAsList = computed<Container[]>(() =>
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="flex min-h-0 flex-1 flex-col gap-5">
     <div class="sr-only" aria-live="polite" aria-atomic="true">
       {{ announcement }}
     </div>
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex shrink-0 flex-wrap items-start justify-between gap-4">
       <div class="flex min-w-0 items-start gap-2.5">
         <Button
           variant="ghost"
@@ -277,7 +277,7 @@ const removeTargetAsList = computed<Container[]>(() =>
       </div>
     </div>
 
-    <ErrorBanner v-if="error" :error="error" @retry="loadDetails()" />
+    <ErrorBanner v-if="error" class="shrink-0" :error="error" @retry="loadDetails()" />
 
     <div v-if="loading" class="space-y-4">
       <Skeleton class="h-9 w-96" />
@@ -287,8 +287,8 @@ const removeTargetAsList = computed<Container[]>(() =>
       </div>
     </div>
 
-    <Tabs v-else-if="details" v-model="activeTab" class="w-full">
-      <TabsList aria-label="Container detail sections">
+    <Tabs v-else-if="details" v-model="activeTab" class="min-h-0 w-full flex-1">
+      <TabsList aria-label="Container detail sections" class="shrink-0">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="logs">Logs</TabsTrigger>
         <TabsTrigger value="terminal">Terminal</TabsTrigger>
@@ -296,15 +296,15 @@ const removeTargetAsList = computed<Container[]>(() =>
         <TabsTrigger value="inspect">Inspect</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="overview">
+      <TabsContent value="overview" scrollable>
         <ContainerOverviewTab :details="details" />
       </TabsContent>
 
-      <TabsContent value="logs">
-        <LogViewer :server-id="serverId" :container-id="containerId" />
+      <TabsContent value="logs" fill-height>
+        <LogViewer fill-height :server-id="serverId" :container-id="containerId" />
       </TabsContent>
 
-      <TabsContent value="terminal">
+      <TabsContent value="terminal" fill-height>
         <div
           v-if="details.state !== 'running' || actionPending === 'start'"
           class="rounded-card border border-border bg-surface"
@@ -327,17 +327,18 @@ const removeTargetAsList = computed<Container[]>(() =>
         </div>
         <ContainerTerminal
           v-else
+          fill-height
           :server-id="serverId"
           :container-id="containerId"
           :container-name="details.name"
         />
       </TabsContent>
 
-      <TabsContent value="statistics">
+      <TabsContent value="statistics" scrollable>
         <ContainerStatsTab :server-id="serverId" :container-id="containerId" />
       </TabsContent>
 
-      <TabsContent value="inspect">
+      <TabsContent value="inspect" scrollable>
         <ContainerInspectTab :details="details" />
       </TabsContent>
     </Tabs>

@@ -176,4 +176,34 @@ describe('ContainerDetailView & ContainerInspectTab', () => {
     expect(statsSpy).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
+
+  it('gives ContainerDetailView logs and terminal tabs full-height layout', async () => {
+    setActivePinia(createPinia());
+    setIpcClient(createMockIpcAdapter());
+    const router = createAppRouter(true);
+    await router.push('/containers/srv-prod-eu-1/a1f92c84d110?tab=logs');
+    await router.isReady();
+
+    expect(router.currentRoute.value.meta.fullHeight).toBe(true);
+
+    const wrapper = mount(ContainerDetailView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const logViewport = wrapper.find('[role="log"][aria-label="Container logs"]');
+    expect(logViewport.exists()).toBe(true);
+    expect(logViewport.classes()).toContain('flex-1');
+    expect(logViewport.classes()).not.toContain('h-115');
+
+    await router.push('/containers/srv-prod-eu-1/a1f92c84d110?tab=terminal');
+    await flushPromises();
+
+    const termContainer = wrapper.find('.dv-terminal');
+    expect(termContainer.exists()).toBe(true);
+    expect(termContainer.classes()).toContain('flex-1');
+    expect(termContainer.classes()).not.toContain('h-115');
+
+    wrapper.unmount();
+  });
 });

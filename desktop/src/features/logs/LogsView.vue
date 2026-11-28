@@ -79,7 +79,11 @@ watch([() => serverStore.selectedServer?.id, isDisconnected], () => {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-5">
-    <PageHeader title="Logs" description="Live container output streamed from the active host.">
+    <PageHeader
+      class="shrink-0"
+      title="Logs"
+      description="Live container output streamed from the active host."
+    >
       <template v-if="!isDisconnected && serverStore.selectedServer" #actions>
         <Select
           v-model="selectedContainerId"

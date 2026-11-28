@@ -238,7 +238,7 @@ onUnmounted(() => {
 
 <template>
   <div :class="['flex flex-col gap-3', props.fillHeight && 'min-h-0 flex-1']">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
         <Tabs v-model="streamFilter">
           <TabsList aria-label="Filter log stream">
@@ -336,7 +336,12 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <ErrorBanner v-if="error" :error="error" @retry="start(props.serverId, props.containerId)" />
+    <ErrorBanner
+      v-if="error"
+      class="shrink-0"
+      :error="error"
+      @retry="start(props.serverId, props.containerId)"
+    />
 
     <div
       :class="[

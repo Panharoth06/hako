@@ -9,7 +9,9 @@ import { useAppUpdater } from '@/composables/useAppUpdater';
 import { usePlatformShortcuts } from '@/composables/usePlatformShortcuts';
 
 const route = useRoute();
-const isFullHeightRoute = computed(() => Boolean(route?.meta?.fullHeight));
+const fullHeightMode = computed(() => route?.meta?.fullHeight);
+const isFullHeightAlways = computed(() => fullHeightMode.value === true);
+const isFullHeightLg = computed(() => fullHeightMode.value === 'lg');
 const commandPaletteOpen = ref(false);
 const { isCommandShortcut } = usePlatformShortcuts();
 const { maybeCheckOnStartup } = useAppUpdater();
@@ -59,10 +61,20 @@ onUnmounted(() => {
         tabindex="-1"
         :class="[
           'flex-1 dv-scroll px-4 py-5 focus:outline-none sm:px-6 sm:py-6',
-          isFullHeightRoute ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-y-auto',
+          isFullHeightAlways
+            ? 'flex min-h-0 flex-col overflow-hidden'
+            : isFullHeightLg
+              ? 'overflow-y-auto lg:flex lg:min-h-0 lg:flex-col lg:overflow-hidden'
+              : 'overflow-y-auto',
         ]"
       >
-        <div :class="['w-full', isFullHeightRoute && 'flex min-h-0 flex-1 flex-col']">
+        <div
+          :class="[
+            'w-full',
+            isFullHeightAlways && 'flex min-h-0 flex-1 flex-col',
+            isFullHeightLg && 'lg:flex lg:min-h-0 lg:flex-1 lg:flex-col',
+          ]"
+        >
           <slot />
         </div>
       </main>

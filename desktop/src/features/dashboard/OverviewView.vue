@@ -589,17 +589,26 @@ function mergeDockerEvents(
   limit = 50,
 ): DockerEvent[] {
   const seen = new Set<string>();
-  const merged: DockerEvent[] = [];
+  const deduped: DockerEvent[] = [];
   for (const evt of [...existing, ...incoming]) {
     const key = evt.id
       ? `${evt.serverId}:${evt.id}`
       : `${evt.serverId}:${evt.timestamp}:${evt.action}:${evt.actorId}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    merged.push(evt);
-    if (merged.length >= limit) break;
+    deduped.push(evt);
   }
-  return merged;
+  deduped.sort((a, b) => {
+    const ta = Date.parse(a.timestamp);
+    const tb = Date.parse(b.timestamp);
+    const validA = Number.isFinite(ta);
+    const validB = Number.isFinite(tb);
+    if (validA && validB && tb !== ta) return tb - ta;
+    if (validB && !validA) return 1;
+    if (validA && !validB) return -1;
+    return 0;
+  });
+  return deduped.slice(0, limit);
 }
 
 async function loadEventHistory() {
@@ -758,8 +767,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <PageHeader title="Overview" :description="headerDescription">
+  <div class="flex flex-col gap-6 lg:min-h-0 lg:flex-1">
+    <PageHeader class="shrink-0" title="Overview" :description="headerDescription">
       <template #actions>
         <Button variant="outline" size="sm" @click="router.push('/servers')">
           <ServerIcon class="h-3.5 w-3.5" aria-hidden="true" />
@@ -790,7 +799,7 @@ onUnmounted(() => {
     <template v-else>
       <section
         :aria-label="overviewScope === 'single' ? 'Server summary' : 'Fleet summary'"
-        class="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
+        class="grid shrink-0 grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
       >
         <MetricSummaryCard
           v-if="overviewScope === 'all'"
@@ -853,7 +862,7 @@ onUnmounted(() => {
       <section
         v-if="!loadingData && scopedConnectedServers.length > 0"
         aria-label="Host disk pressure"
-        class="rounded-card border border-border bg-surface px-4 py-3"
+        class="shrink-0 rounded-card border border-border bg-surface px-4 py-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
@@ -927,10 +936,10 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
+      <div class="grid grid-cols-1 items-stretch gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
         <section
           v-if="overviewScope === 'all'"
-          class="flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
           <div
             class="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3"
@@ -954,7 +963,7 @@ onUnmounted(() => {
 
           <ul
             v-else
-            class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+            class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll lg:max-h-none"
             role="list"
           >
             <li
@@ -1038,7 +1047,7 @@ onUnmounted(() => {
 
         <section
           v-else-if="selectedSingleServer"
-          class="flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
           <div
             class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5"
@@ -1137,7 +1146,7 @@ onUnmounted(() => {
               </div>
 
               <ul
-                class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+                class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll lg:max-h-none"
                 role="list"
               >
                 <li v-for="ctr in runningWorkloads" :key="ctr.id">
@@ -1229,7 +1238,7 @@ onUnmounted(() => {
         </section>
 
         <section
-          class="flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
           <div
             class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5"
@@ -1280,7 +1289,7 @@ onUnmounted(() => {
 
           <ul
             v-else
-            class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+            class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll lg:max-h-none"
             role="list"
           >
             <li v-for="evt in filteredEvents" :key="evt.id" class="min-w-0">

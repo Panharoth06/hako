@@ -479,4 +479,67 @@ describe('OverviewView', () => {
     expect(wrapper.text()).toContain('start');
     wrapper.unmount();
   });
+
+  it('orders merged Docker events strictly newest-first across history and live streams', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      dockerEventsHistory: vi.fn(async () => [
+        {
+          id: 'evt-older',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: 'exec_create',
+          actorName: 'older-svc',
+          actorId: 'c-older',
+          timestamp: '2026-11-27T08:00:00Z',
+        },
+        {
+          id: 'evt-newest-history',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: 'exec_die',
+          actorName: 'newest-history-svc',
+          actorId: 'c-newest-history',
+          timestamp: '2026-11-27T08:10:00Z',
+        },
+      ]),
+      dockerEventsStart: vi.fn(async (serverId, channel) => {
+        if (serverId === 'srv-prod-eu-1') {
+          channel.emit({
+            id: 'evt-mid-live',
+            serverId: 'srv-prod-eu-1',
+            serverName: 'prod-eu-1',
+            type: 'container',
+            action: 'start',
+            actorName: 'mid-live-svc',
+            actorId: 'c-mid-live',
+            timestamp: '2026-11-27T08:05:00Z',
+          });
+        }
+        return `events-${serverId}`;
+      }),
+    };
+    setIpcClient(spyClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const items = wrapper.findAll('button[aria-label^="Inspect logs for "]');
+    expect(items.map((el) => el.attributes('aria-label'))).toEqual([
+      'Inspect logs for newest-history-svc on prod-eu-1',
+      'Inspect logs for mid-live-svc on prod-eu-1',
+      'Inspect logs for older-svc on prod-eu-1',
+    ]);
+    wrapper.unmount();
+  });
 });

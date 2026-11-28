@@ -21,7 +21,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'overview',
     component: OverviewView,
-    meta: { title: 'Overview' },
+    meta: { title: 'Overview', fullHeight: 'lg' },
   },
   {
     path: '/servers',

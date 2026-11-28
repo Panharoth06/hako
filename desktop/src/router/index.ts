@@ -33,7 +33,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/containers',
     name: 'containers',
     component: ContainersView,
-    meta: { title: 'Containers' },
+    meta: { title: 'Containers', fullHeight: true },
   },
   {
     path: '/containers/:serverId/:containerId',

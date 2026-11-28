@@ -331,12 +331,13 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="flex min-h-0 flex-1 flex-col gap-5">
     <div class="sr-only" aria-live="polite" aria-atomic="true">
       {{ announcement }}
     </div>
 
     <PageHeader
+      class="shrink-0"
       title="Containers"
       :description="
         serverStore.selectedServer
@@ -382,7 +383,7 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
     />
 
     <template v-else>
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <Tabs v-model="stateFilter">
             <TabsList aria-label="Filter containers by state">
@@ -418,18 +419,18 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
         />
       </div>
 
-      <ErrorBanner v-if="error" :error="error" @retry="handleRetry" />
+      <ErrorBanner v-if="error" class="shrink-0" :error="error" @retry="handleRetry" />
 
       <div
         v-if="!error || loading || containers.length > 0"
-        class="overflow-hidden rounded-card border border-border bg-surface"
+        class="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
       >
-        <div class="overflow-x-auto dv-scroll">
-          <div class="min-w-full">
+        <div class="flex min-h-0 flex-col overflow-x-auto overflow-y-hidden dv-scroll">
+          <div class="flex min-h-0 min-w-full flex-col">
             <div
               role="row"
               :class="[
-                'grid h-9 items-center gap-2 border-b border-border bg-surface-muted/60 px-3',
+                'grid h-9 shrink-0 items-center gap-2 border-b border-border bg-surface-muted/60 px-3',
                 CONTAINER_GRID_CLASS,
               ]"
             >
@@ -549,7 +550,7 @@ const headerLabelClass = 'text-3xs font-semibold uppercase tracking-widest text-
               ref="scrollContainerRef"
               role="grid"
               aria-label="Containers"
-              class="max-h-160 overflow-y-auto dv-scroll"
+              class="min-h-0 overflow-y-auto dv-scroll"
             >
               <div :style="{ height: `${totalSize}px`, position: 'relative', width: '100%' }">
                 <div

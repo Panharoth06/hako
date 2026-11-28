@@ -62,12 +62,7 @@ onUnmounted(() => {
           isFullHeightRoute ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-y-auto',
         ]"
       >
-        <div
-          :class="[
-            'mx-auto w-full max-w-screen-2xl',
-            isFullHeightRoute && 'flex min-h-0 flex-1 flex-col',
-          ]"
-        >
+        <div :class="['w-full', isFullHeightRoute && 'flex min-h-0 flex-1 flex-col']">
           <slot />
         </div>
       </main>

@@ -38,13 +38,7 @@ import { getIpcClient } from '@/services/tauri/client';
 import { useConnectionStore } from '@/stores/connection';
 import { useServerStore } from '@/stores/server';
 import type { Container, ContainerStatsFrame, DockerEvent } from '@/types/ipc';
-import {
-  formatBytes,
-  formatBytesPerSec,
-  formatCpuPercent,
-  formatTimeShort,
-  formatUptime,
-} from '@/utils/formatters';
+import { formatBytes, formatCpuPercent, formatTimeShort, formatUptime } from '@/utils/formatters';
 
 defineOptions({ name: 'OverviewView' });
 
@@ -197,36 +191,16 @@ const scopedContainers = computed(() =>
   }),
 );
 
-type WorkloadEntry = Container & {
-  networkRxBytesPerSec: number;
-  networkTxBytesPerSec: number;
-};
-
-const runningWorkloads = computed<WorkloadEntry[]>(() => {
-  const srv = selectedSingleServer.value;
-  const statsMap = srv
-    ? isServerBackgroundStatsActive(srv.id)
-      ? getLatestContainerStatsMap(srv.id)
-      : liveStatsByServer.value[srv.id]
-    : undefined;
-
-  return scopedContainers.value
+const runningWorkloads = computed<Container[]>(() =>
+  scopedContainers.value
     .filter((c) => c.state === 'running')
-    .map((c) => {
-      const frame = statsMap?.[c.id];
-      return {
-        ...c,
-        networkRxBytesPerSec: frame?.networkRxBytesPerSec ?? 0,
-        networkTxBytesPerSec: frame?.networkTxBytesPerSec ?? 0,
-      };
-    })
     .sort((a, b) => {
       if (workloadSortBy.value === 'memory') {
         return b.memoryUsedBytes - a.memoryUsedBytes || b.cpuPercent - a.cpuPercent;
       }
       return b.cpuPercent - a.cpuPercent || b.memoryUsedBytes - a.memoryUsedBytes;
-    });
-});
+    }),
+);
 
 const runningContainersCount = computed(
   () => scopedContainers.value.filter((c) => c.state === 'running').length,
@@ -341,9 +315,9 @@ function isExecProbeEvent(action: string): boolean {
 
 const filteredEvents = computed(() => {
   if (eventFilterMode.value === 'lifecycle') {
-    return scopedEvents.value.filter((evt) => !isExecProbeEvent(evt.action));
+    return scopedEvents.value.filter((evt) => !isExecProbeEvent(evt.action)).slice(0, 50);
   }
-  return scopedEvents.value;
+  return scopedEvents.value.slice(0, 50);
 });
 
 const hiddenExecEventsCount = computed(() =>
@@ -626,7 +600,27 @@ function mergeDockerEvents(
     if (validA && !validB) return -1;
     return 0;
   });
-  return deduped.slice(0, limit);
+  const lifecycle: DockerEvent[] = [];
+  const execProbes: DockerEvent[] = [];
+  for (const evt of deduped) {
+    if (isExecProbeEvent(evt.action)) {
+      if (execProbes.length < limit) execProbes.push(evt);
+    } else if (lifecycle.length < limit) {
+      lifecycle.push(evt);
+    }
+  }
+  const combined = [...lifecycle, ...execProbes];
+  combined.sort((a, b) => {
+    const ta = Date.parse(a.timestamp);
+    const tb = Date.parse(b.timestamp);
+    const validA = Number.isFinite(ta);
+    const validB = Number.isFinite(tb);
+    if (validA && validB && tb !== ta) return tb - ta;
+    if (validB && !validA) return 1;
+    if (validA && !validB) return -1;
+    return 0;
+  });
+  return combined;
 }
 
 async function loadEventHistory() {
@@ -1156,7 +1150,7 @@ onUnmounted(() => {
 
             <template v-else>
               <div
-                class="grid shrink-0 grid-cols-[minmax(0,1fr)_5.5rem_7.5rem] items-center gap-3 border-b border-border bg-surface-muted/40 px-4 py-1.5 text-3xs font-semibold uppercase tracking-widest text-fg-subtle sm:grid-cols-[minmax(0,1fr)_6.5rem_8.5rem]"
+                class="grid shrink-0 grid-cols-[minmax(0,1fr)_5.25rem_6.25rem] items-center gap-3 border-b border-border bg-surface-muted/40 px-4 py-1.5 text-3xs font-semibold uppercase tracking-widest text-fg-subtle"
               >
                 <span>Container</span>
                 <span class="text-right">CPU</span>
@@ -1170,7 +1164,7 @@ onUnmounted(() => {
                 <li v-for="ctr in runningWorkloads" :key="ctr.id">
                   <button
                     type="button"
-                    class="grid w-full grid-cols-[minmax(0,1fr)_5.5rem_7.5rem] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer sm:grid-cols-[minmax(0,1fr)_6.5rem_8.5rem]"
+                    class="grid w-full grid-cols-[minmax(0,1fr)_5.25rem_6.25rem] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
                     :aria-label="`Inspect container ${ctr.name}`"
                     @click="openContainerDetail(selectedSingleServer.id, ctr.id)"
                   >
@@ -1179,7 +1173,7 @@ onUnmounted(() => {
                         <StatusDot :tone="workloadTone(ctr.status)" />
                         <span class="truncate text-body font-medium text-fg">{{ ctr.name }}</span>
                         <Badge
-                          v-if="ctr.composeProject"
+                          v-if="ctr.composeProject && ctr.composeProject !== ctr.name"
                           variant="outline"
                           class="hidden shrink-0 font-mono text-3xs sm:inline-flex"
                         >
@@ -1194,20 +1188,10 @@ onUnmounted(() => {
                         </Badge>
                       </div>
                       <p
-                        class="mt-0.5 flex min-w-0 items-center gap-1.5 pl-4 font-mono text-2xs text-fg-subtle"
+                        class="mt-0.5 truncate pl-4 font-mono text-2xs text-fg-subtle"
+                        :title="ctr.image"
                       >
-                        <span class="truncate" :title="ctr.image">{{
-                          formatWorkloadImage(ctr.image)
-                        }}</span>
-                        <span
-                          v-if="ctr.networkRxBytesPerSec + ctr.networkTxBytesPerSec > 0"
-                          class="hidden shrink-0 text-3xs text-fg-muted xl:inline"
-                        >
-                          ·
-                          {{
-                            formatBytesPerSec(ctr.networkRxBytesPerSec + ctr.networkTxBytesPerSec)
-                          }}
-                        </span>
+                        {{ formatWorkloadImage(ctr.image) }}
                       </p>
                     </div>
 
@@ -1226,14 +1210,14 @@ onUnmounted(() => {
                       </div>
                     </div>
 
-                    <div class="min-w-0">
-                      <div class="flex items-baseline justify-end gap-1.5 font-mono tabular-nums">
-                        <span class="text-2xs font-medium text-fg">
-                          {{ formatBytes(ctr.memoryUsedBytes) }}
-                        </span>
-                        <span class="hidden text-3xs text-fg-subtle sm:inline">
-                          {{ workloadMemoryMeta(ctr) }}
-                        </span>
+                    <div
+                      class="min-w-0"
+                      :title="`${formatBytes(ctr.memoryUsedBytes)} (${workloadMemoryMeta(ctr)})`"
+                    >
+                      <div
+                        class="whitespace-nowrap text-right font-mono text-2xs font-medium text-fg tabular-nums"
+                      >
+                        {{ formatBytes(ctr.memoryUsedBytes) }}
                       </div>
                       <div
                         class="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-muted"

@@ -480,6 +480,56 @@ describe('OverviewView', () => {
     wrapper.unmount();
   });
 
+  it('preserves lifecycle events when 50+ healthcheck exec events arrive', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const execBurst = Array.from({ length: 55 }, (_, idx) => ({
+      id: `evt-exec-burst-${idx}`,
+      serverId: 'srv-prod-eu-1',
+      serverName: 'prod-eu-1',
+      type: 'container',
+      action: 'exec_start: /bin/sh -c true',
+      actorName: 'probe-svc',
+      actorId: 'ctr-probe',
+      timestamp: new Date(Date.UTC(2026, 10, 27, 9, 0, idx)).toISOString(),
+    }));
+    const lifecycleEvt = {
+      id: 'evt-real-restart',
+      serverId: 'srv-prod-eu-1',
+      serverName: 'prod-eu-1',
+      type: 'container',
+      action: 'restart',
+      actorName: 'core-api',
+      actorId: 'ctr-core-api',
+      timestamp: '2026-11-27T08:50:00Z',
+    };
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      dockerEventsHistory: vi.fn(async () => [...execBurst.reverse(), lifecycleEvt]),
+    };
+    setIpcClient(spyClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const eventGroup = wrapper.find('[role="radiogroup"][aria-label="Filter Docker events"]');
+    const lifecycleRadio = eventGroup
+      .findAll('[role="radio"]')
+      .find((r) => r.text() === 'Lifecycle');
+    await lifecycleRadio!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('core-api');
+    expect(wrapper.text()).toContain('restart');
+    wrapper.unmount();
+  });
+
   it('orders merged Docker events strictly newest-first across history and live streams', async () => {
     setActivePinia(createPinia());
     const baseClient = createMockIpcAdapter();

@@ -409,25 +409,43 @@ function workloadMemoryMeta(ctr: Container): string {
 
 function eventCategory(action: string): 'success' | 'danger' | 'warning' | 'neutral' {
   const lower = action.trim().toLowerCase();
-  if (
-    lower === 'start' ||
-    lower === 'unpause' ||
-    lower === 'create' ||
-    (lower.includes('healthy') && !lower.includes('unhealthy'))
-  ) {
-    return 'success';
+  if (lower.includes('unhealthy')) {
+    return 'danger';
   }
   if (
     lower === 'die' ||
     lower === 'kill' ||
     lower === 'oom' ||
     lower === 'destroy' ||
-    lower.includes('unhealthy')
+    lower === 'delete' ||
+    lower === 'remove'
   ) {
     return 'danger';
   }
-  if (lower === 'stop' || lower === 'pause' || lower === 'restart') {
+  if (
+    lower === 'stop' ||
+    lower === 'pause' ||
+    lower === 'restart' ||
+    lower === 'disconnect' ||
+    lower === 'unmount' ||
+    lower === 'prune' ||
+    lower.startsWith('exec_die') ||
+    lower.startsWith('exec_detach')
+  ) {
     return 'warning';
+  }
+  if (
+    lower === 'start' ||
+    lower === 'unpause' ||
+    lower === 'create' ||
+    lower === 'connect' ||
+    lower === 'mount' ||
+    lower === 'pull' ||
+    lower.startsWith('exec_start') ||
+    lower.startsWith('exec_create') ||
+    lower.includes('healthy')
+  ) {
+    return 'success';
   }
   return 'neutral';
 }

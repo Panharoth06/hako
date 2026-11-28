@@ -540,6 +540,11 @@ describe('OverviewView', () => {
       'Inspect logs for mid-live-svc on prod-eu-1',
       'Inspect logs for older-svc on prod-eu-1',
     ]);
+
+    // Semantic StatusDot & Badge colors apply to exec_die (warning), start (success), and exec_create (success)
+    expect(items[0]!.html()).toContain('bg-warning');
+    expect(items[1]!.html()).toContain('bg-success');
+    expect(items[2]!.html()).toContain('bg-success');
     wrapper.unmount();
   });
 });

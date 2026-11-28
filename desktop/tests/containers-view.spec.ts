@@ -246,6 +246,7 @@ describe('ContainersView (Virtualized Explorer)', () => {
     expect(oomRow.text()).toContain('local:8080');
     expect(oomRow.text()).toContain('+1');
     expect(oomRow.text()).toContain('no limit');
+    expect(oomRow.html()).not.toContain('border-dashed');
 
     // Focusing/hovering the multi-port button reveals all port bindings in a Reka Tooltip; clicking opens Popover
     const portsBtn = oomRow.find('button[aria-label^="All port bindings:"]');

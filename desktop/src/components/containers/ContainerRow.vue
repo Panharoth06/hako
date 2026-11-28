@@ -88,9 +88,19 @@ const statusDiagnostic = computed<StatusDiagnostic | null>(() => {
     if (code !== 0) {
       return { label: `Exited (${code})`, variant: 'warning', isOom137: false };
     }
-    return { label: 'Exited (0)', variant: 'outline', isOom137: false };
+    return null;
   }
   return null;
+});
+
+const displayImage = computed(() => {
+  const digestIdx = props.container.image.indexOf('@sha256:');
+  return digestIdx > 0 ? props.container.image.slice(0, digestIdx) : props.container.image;
+});
+
+const showComposeServiceSubtitle = computed(() => {
+  const svc = props.container.composeService?.trim();
+  return Boolean(props.indented && svc && svc !== props.container.name);
 });
 
 function formatPortBinding(p: ContainerPort): string {
@@ -175,13 +185,13 @@ function memoryUtilizationTone(percent: number): string {
       />
     </div>
 
-    <div
-      role="gridcell"
-      :class="cn('min-w-0', props.indented && 'border-l border-border-strong pl-5')"
-    >
-      <div class="flex min-w-0 items-center gap-2">
-        <StatusDot v-if="!props.pendingAction" :tone="stateTone" />
-        <Loader2 v-else class="h-3 w-3 shrink-0 animate-spin text-accent" aria-hidden="true" />
+    <div role="gridcell" :class="cn('min-w-0', props.indented && 'pl-6')">
+      <div class="flex min-w-0 items-center gap-1.5">
+        <Loader2
+          v-if="props.pendingAction"
+          class="h-3 w-3 shrink-0 animate-spin text-accent"
+          aria-hidden="true"
+        />
         <button
           type="button"
           class="block max-w-full truncate text-left text-body font-medium text-fg transition-colors hover:text-accent cursor-pointer"
@@ -191,7 +201,7 @@ function memoryUtilizationTone(percent: number): string {
         </button>
       </div>
       <span class="mt-0.5 block truncate font-mono text-3xs text-fg-subtle">
-        <template v-if="props.indented && props.container.composeService">
+        <template v-if="showComposeServiceSubtitle">
           {{ props.container.composeService }} · {{ formatShortId(props.container.id) }}
         </template>
         <template v-else>{{ formatShortId(props.container.id) }}</template>
@@ -199,9 +209,11 @@ function memoryUtilizationTone(percent: number): string {
     </div>
 
     <div role="gridcell" class="min-w-0">
-      <span class="block truncate font-mono text-2xs text-fg-muted">{{
-        props.container.image
-      }}</span>
+      <span
+        class="block truncate font-mono text-2xs text-fg-muted"
+        :title="props.container.image"
+        >{{ displayImage }}</span
+      >
     </div>
 
     <div role="gridcell" class="min-w-0">
@@ -311,18 +323,17 @@ function memoryUtilizationTone(percent: number): string {
     </div>
 
     <div role="gridcell" class="min-w-0">
-      <div class="flex items-baseline justify-between gap-1">
+      <div class="flex items-baseline justify-between gap-1.5">
         <span class="font-mono text-2xs text-fg tabular-nums">
           {{ formatBytes(props.container.memoryUsedBytes) }}
         </span>
         <span v-if="!hasMemoryLimit" class="font-mono text-3xs text-fg-subtle">no limit</span>
       </div>
       <div
-        class="mt-1 h-0.5 w-full overflow-hidden rounded-full"
-        :class="hasMemoryLimit ? 'bg-surface-muted' : 'border-t border-dashed border-border-strong'"
+        v-if="hasMemoryLimit"
+        class="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-surface-muted"
       >
         <div
-          v-if="hasMemoryLimit"
           :class="['h-full rounded-full', memoryUtilizationTone(memoryPercent)]"
           :style="{ width: `${memoryPercent}%` }"
         />

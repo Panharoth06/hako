@@ -364,4 +364,237 @@ describe('OverviewView', () => {
     expect(list?.className).toContain('overflow-x-hidden');
     wrapper.unmount();
   });
+
+  it('sorts Host & Workloads by CPU/Mem and filters noisy healthcheck exec events in Lifecycle mode', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      containerStatsStart: vi.fn(async () => 'stats-noop'),
+      containerList: async (srvId: string) =>
+        srvId === 'srv-prod-eu-1'
+          ? [
+              {
+                id: 'ctr-cpu-top',
+                name: 'cpu-heavy',
+                image: 'ghcr.io/acme/worker:1.0@sha256:abcdef123456',
+                state: 'running',
+                status: 'Up 2d (healthy)',
+                cpuPercent: 18.5,
+                memoryUsedBytes: 64 * 1024 * 1024,
+                memoryLimitBytes: 512 * 1024 * 1024,
+                ports: [],
+                createdAt: '2026-11-27T00:00:00Z',
+                composeProject: 'mail',
+              },
+              {
+                id: 'ctr-mem-top',
+                name: 'mem-heavy',
+                image: 'postgres:17-alpine',
+                state: 'running',
+                status: 'Up 2d',
+                cpuPercent: 1.2,
+                memoryUsedBytes: 768 * 1024 * 1024,
+                memoryLimitBytes: 0,
+                ports: [],
+                createdAt: '2026-11-27T00:00:00Z',
+              },
+            ]
+          : [],
+      dockerEventsHistory: vi.fn(async () => [
+        {
+          id: 'evt-exec-1',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: 'exec_start: /bin/sh -c pg_isready',
+          actorName: 'mem-heavy',
+          actorId: 'ctr-mem-top',
+          timestamp: '2026-11-27T08:06:00Z',
+        },
+        {
+          id: 'evt-start-1',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: 'start',
+          actorName: 'cpu-heavy',
+          actorId: 'ctr-cpu-top',
+          timestamp: '2026-11-27T08:05:00Z',
+        },
+      ]),
+    };
+    setIpcClient(spyClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    const serverStore = useServerStore();
+    serverStore.setOverviewScope('single');
+    await flushPromises();
+
+    const workloadButtons = () =>
+      wrapper
+        .findAll('button[aria-label^="Inspect container "]')
+        .map((btn) => btn.attributes('aria-label'));
+    expect(workloadButtons()).toEqual([
+      'Inspect container cpu-heavy',
+      'Inspect container mem-heavy',
+    ]);
+    // Image digest stripped for readability and compose badge shown
+    expect(wrapper.text()).toContain('ghcr.io/acme/worker:1.0');
+    expect(wrapper.text()).not.toContain('@sha256:abcdef123456');
+    expect(wrapper.text()).toContain('mail');
+
+    // Switch workload sort to Mem
+    const sortGroup = wrapper.find('[role="radiogroup"][aria-label="Sort workloads by"]');
+    const memRadio = sortGroup.findAll('[role="radio"]').find((r) => r.text() === 'Mem');
+    expect(memRadio).toBeDefined();
+    await memRadio!.trigger('click');
+    await flushPromises();
+
+    expect(workloadButtons()).toEqual([
+      'Inspect container mem-heavy',
+      'Inspect container cpu-heavy',
+    ]);
+
+    // Filter Docker events to Lifecycle -> hides exec_start probe
+    expect(wrapper.text()).toContain('exec_start: /bin/sh -c pg_isready');
+    const eventGroup = wrapper.find('[role="radiogroup"][aria-label="Filter Docker events"]');
+    const lifecycleRadio = eventGroup
+      .findAll('[role="radio"]')
+      .find((r) => r.text() === 'Lifecycle');
+    expect(lifecycleRadio).toBeDefined();
+    await lifecycleRadio!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain('exec_start: /bin/sh -c pg_isready');
+    expect(wrapper.text()).toContain('start');
+    wrapper.unmount();
+  });
+
+  it('preserves lifecycle events when 50+ healthcheck exec events arrive', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const execBurst = Array.from({ length: 55 }, (_, idx) => ({
+      id: `evt-exec-burst-${idx}`,
+      serverId: 'srv-prod-eu-1',
+      serverName: 'prod-eu-1',
+      type: 'container',
+      action: 'exec_start: /bin/sh -c true',
+      actorName: 'probe-svc',
+      actorId: 'ctr-probe',
+      timestamp: new Date(Date.UTC(2026, 10, 27, 9, 0, idx)).toISOString(),
+    }));
+    const lifecycleEvt = {
+      id: 'evt-real-restart',
+      serverId: 'srv-prod-eu-1',
+      serverName: 'prod-eu-1',
+      type: 'container',
+      action: 'restart',
+      actorName: 'core-api',
+      actorId: 'ctr-core-api',
+      timestamp: '2026-11-27T08:50:00Z',
+    };
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      dockerEventsHistory: vi.fn(async () => [...execBurst.reverse(), lifecycleEvt]),
+    };
+    setIpcClient(spyClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const eventGroup = wrapper.find('[role="radiogroup"][aria-label="Filter Docker events"]');
+    const lifecycleRadio = eventGroup
+      .findAll('[role="radio"]')
+      .find((r) => r.text() === 'Lifecycle');
+    await lifecycleRadio!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('core-api');
+    expect(wrapper.text()).toContain('restart');
+    wrapper.unmount();
+  });
+
+  it('orders merged Docker events strictly newest-first across history and live streams', async () => {
+    setActivePinia(createPinia());
+    const baseClient = createMockIpcAdapter();
+    const spyClient: typeof baseClient = {
+      ...baseClient,
+      dockerEventsHistory: vi.fn(async () => [
+        {
+          id: 'evt-older',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: 'exec_create',
+          actorName: 'older-svc',
+          actorId: 'c-older',
+          timestamp: '2026-11-27T08:00:00Z',
+        },
+        {
+          id: 'evt-newest-history',
+          serverId: 'srv-prod-eu-1',
+          serverName: 'prod-eu-1',
+          type: 'container',
+          action: 'exec_die',
+          actorName: 'newest-history-svc',
+          actorId: 'c-newest-history',
+          timestamp: '2026-11-27T08:10:00Z',
+        },
+      ]),
+      dockerEventsStart: vi.fn(async (serverId, channel) => {
+        if (serverId === 'srv-prod-eu-1') {
+          channel.emit({
+            id: 'evt-mid-live',
+            serverId: 'srv-prod-eu-1',
+            serverName: 'prod-eu-1',
+            type: 'container',
+            action: 'start',
+            actorName: 'mid-live-svc',
+            actorId: 'c-mid-live',
+            timestamp: '2026-11-27T08:05:00Z',
+          });
+        }
+        return `events-${serverId}`;
+      }),
+    };
+    setIpcClient(spyClient);
+
+    const router = createAppRouter(true);
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(OverviewView, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const items = wrapper.findAll('button[aria-label^="Inspect logs for "]');
+    expect(items.map((el) => el.attributes('aria-label'))).toEqual([
+      'Inspect logs for newest-history-svc on prod-eu-1',
+      'Inspect logs for mid-live-svc on prod-eu-1',
+      'Inspect logs for older-svc on prod-eu-1',
+    ]);
+
+    // Semantic StatusDot & Badge colors apply to exec_die (warning), start (success), and exec_create (success)
+    expect(items[0]!.html()).toContain('bg-warning');
+    expect(items[1]!.html()).toContain('bg-success');
+    expect(items[2]!.html()).toContain('bg-success');
+    wrapper.unmount();
+  });
 });

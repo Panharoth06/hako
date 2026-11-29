@@ -2,11 +2,10 @@ cask "hako" do
   arch arm: "aarch64", intel: "x64"
 
   version "{{VERSION}}"
-  sha256 arm: "{{SHA256_DARWIN_ARM64}}",
+  sha256 arm:   "{{SHA256_DARWIN_ARM64}}",
          intel: "{{SHA256_DARWIN_X64}}"
 
-  url "https://github.com/Panharoth06/hako/releases/download/v#{version}/Hako_#{version}_#{arch}.dmg",
-      verified: "github.com/Panharoth06/hako/"
+  url "https://github.com/Panharoth06/hako/releases/download/v#{version}/Hako_#{version}_#{arch}.dmg"
   name "Hako"
   desc "Local-first desktop app for managing Docker on remote Linux servers"
   homepage "https://github.com/Panharoth06/hako"
@@ -15,6 +14,8 @@ cask "hako" do
     url :url
     strategy :github_latest
   end
+
+  depends_on :macos
 
   app "Hako.app"
 
@@ -26,9 +27,12 @@ cask "hako" do
   ]
 
   caveats <<~EOS
-    If macOS Gatekeeper blocks Hako because binaries are not yet Apple-notarized, run:
+    Hako is not yet Apple-notarized. On first launch, macOS may report
+    "Hako is damaged and can't be opened". Run:
+
       xattr -dr com.apple.quarantine /Applications/Hako.app
-    Or reinstall with:
-      brew install --cask --no-quarantine panharoth06/tap/hako
+
+    Homebrew re-applies quarantine after each upgrade, so repeat this after
+    `brew upgrade --cask hako` until notarized builds ship.
   EOS
 end

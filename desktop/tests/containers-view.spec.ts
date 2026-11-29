@@ -246,6 +246,7 @@ describe('ContainersView (Virtualized Explorer)', () => {
     expect(oomRow.text()).toContain('local:8080');
     expect(oomRow.text()).toContain('+1');
     expect(oomRow.text()).toContain('no limit');
+    expect(oomRow.html()).not.toContain('border-dashed');
 
     // Focusing/hovering the multi-port button reveals all port bindings in a Reka Tooltip; clicking opens Popover
     const portsBtn = oomRow.find('button[aria-label^="All port bindings:"]');
@@ -447,6 +448,15 @@ describe('ContainersView (Virtualized Explorer)', () => {
     expect(statsSpy).toHaveBeenCalledTimes(1);
     expect(wrapper.text()).toContain('14.3%');
     expect(wrapper.text()).toContain('256.0 MiB');
+
+    const gridEl = wrapper.find('[role="grid"][aria-label="Containers"]');
+    expect(gridEl.exists()).toBe(true);
+    expect(gridEl.classes()).not.toContain('max-h-160');
+    expect(gridEl.classes()).toContain('min-h-0');
+
+    const headerRow = wrapper.find('[role="row"]');
+    expect(headerRow.attributes('class')).toContain('68px');
+
     wrapper.unmount();
   });
 });

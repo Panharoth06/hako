@@ -25,6 +25,7 @@ import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import SegmentedControl, { type SegmentedOption } from '@/components/ui/SegmentedControl.vue';
 import Skeleton from '@/components/ui/Skeleton.vue';
 import StatusDot, { type StatusTone } from '@/components/ui/StatusDot.vue';
 import {
@@ -47,6 +48,16 @@ const connectionStore = useConnectionStore();
 const { loadServers, connectServer } = useServers();
 
 const overviewScope = computed(() => serverStore.overviewScope);
+const workloadSortBy = ref<'cpu' | 'memory'>('cpu');
+const eventFilterMode = ref<'all' | 'lifecycle'>('all');
+const workloadSortOptions: SegmentedOption[] = [
+  { value: 'cpu', label: 'CPU' },
+  { value: 'memory', label: 'Mem' },
+];
+const eventFilterOptions: SegmentedOption[] = [
+  { value: 'all', label: 'All' },
+  { value: 'lifecycle', label: 'Lifecycle' },
+];
 const loadingData = ref(true);
 const containersByServer = shallowRef<Record<string, Container[]>>({});
 const liveStatsByServer = shallowRef<Record<string, Record<string, ContainerStatsFrame>>>({});
@@ -180,6 +191,17 @@ const scopedContainers = computed(() =>
   }),
 );
 
+const runningWorkloads = computed<Container[]>(() =>
+  scopedContainers.value
+    .filter((c) => c.state === 'running')
+    .sort((a, b) => {
+      if (workloadSortBy.value === 'memory') {
+        return b.memoryUsedBytes - a.memoryUsedBytes || b.cpuPercent - a.cpuPercent;
+      }
+      return b.cpuPercent - a.cpuPercent || b.memoryUsedBytes - a.memoryUsedBytes;
+    }),
+);
+
 const runningContainersCount = computed(
   () => scopedContainers.value.filter((c) => c.state === 'running').length,
 );
@@ -273,13 +295,6 @@ const sampledHostDiskEntries = computed(() =>
     .sort((a, b) => b.percent - a.percent),
 );
 
-const topWorkloads = computed(() =>
-  scopedContainers.value
-    .filter((c) => c.state === 'running')
-    .sort((a, b) => b.cpuPercent - a.cpuPercent || b.memoryUsedBytes - a.memoryUsedBytes)
-    .slice(0, 6),
-);
-
 const scopedEvents = computed(() => {
   if (overviewScope.value === 'single' && selectedSingleServer.value) {
     const sid = selectedSingleServer.value.id;
@@ -287,6 +302,137 @@ const scopedEvents = computed(() => {
   }
   return recentEvents.value;
 });
+
+function isExecProbeEvent(action: string): boolean {
+  const lower = action.trim().toLowerCase();
+  return (
+    lower.startsWith('exec_create') ||
+    lower.startsWith('exec_start') ||
+    lower.startsWith('exec_die') ||
+    lower.startsWith('exec_detach')
+  );
+}
+
+const filteredEvents = computed(() => {
+  if (eventFilterMode.value === 'lifecycle') {
+    return scopedEvents.value.filter((evt) => !isExecProbeEvent(evt.action)).slice(0, 50);
+  }
+  return scopedEvents.value.slice(0, 50);
+});
+
+const hiddenExecEventsCount = computed(() =>
+  eventFilterMode.value === 'lifecycle'
+    ? scopedEvents.value.length - filteredEvents.value.length
+    : 0,
+);
+
+function formatWorkloadImage(image: string): string {
+  const digestIdx = image.indexOf('@sha256:');
+  return digestIdx > 0 ? image.slice(0, digestIdx) : image;
+}
+
+function workloadHealthState(status: string): 'healthy' | 'unhealthy' | 'starting' | null {
+  if (/\(unhealthy\)/i.test(status)) return 'unhealthy';
+  if (/\(health:\s*starting\)/i.test(status)) return 'starting';
+  if (/\(healthy\)/i.test(status)) return 'healthy';
+  return null;
+}
+
+function workloadTone(status: string): StatusTone {
+  const health = workloadHealthState(status);
+  if (health === 'unhealthy') return 'danger';
+  if (health === 'starting') return 'warning';
+  return 'success';
+}
+
+function workloadCpuPercentWidth(cpuPercent: number): number {
+  const hostCores = selectedSingleInfo.value?.cpuCores ?? 0;
+  const normalized = hostCores > 0 ? (cpuPercent / (hostCores * 100)) * 100 : cpuPercent;
+  return Math.max(cpuPercent > 0 ? 4 : 0, Math.min(100, normalized));
+}
+
+function workloadMemorySharePercent(ctr: Container): number {
+  const denominator = ctr.memoryLimitBytes > 0 ? ctr.memoryLimitBytes : totalHostMemoryBytes.value;
+  if (denominator <= 0) return 0;
+  return Math.max(
+    ctr.memoryUsedBytes > 0 ? 3 : 0,
+    Math.min(100, (ctr.memoryUsedBytes / denominator) * 100),
+  );
+}
+
+function workloadMemoryBarClass(ctr: Container): string {
+  if (ctr.memoryLimitBytes > 0) {
+    const pct = (ctr.memoryUsedBytes / ctr.memoryLimitBytes) * 100;
+    if (pct >= 90) return 'bg-danger';
+    if (pct >= 75) return 'bg-warning';
+  }
+  return 'bg-chart-memory';
+}
+
+function workloadMemoryMeta(ctr: Container): string {
+  if (ctr.memoryLimitBytes > 0) {
+    const pct = Math.round((ctr.memoryUsedBytes / ctr.memoryLimitBytes) * 100);
+    return `${pct}% of ${formatBytes(ctr.memoryLimitBytes)}`;
+  }
+  if (totalHostMemoryBytes.value > 0) {
+    const pct = ((ctr.memoryUsedBytes / totalHostMemoryBytes.value) * 100).toFixed(1);
+    return `${pct}% host`;
+  }
+  return 'no limit';
+}
+
+function eventCategory(action: string): 'success' | 'danger' | 'warning' | 'neutral' {
+  const lower = action.trim().toLowerCase();
+  if (lower.includes('unhealthy')) {
+    return 'danger';
+  }
+  if (
+    lower === 'die' ||
+    lower === 'kill' ||
+    lower === 'oom' ||
+    lower === 'destroy' ||
+    lower === 'delete' ||
+    lower === 'remove'
+  ) {
+    return 'danger';
+  }
+  if (
+    lower === 'stop' ||
+    lower === 'pause' ||
+    lower === 'restart' ||
+    lower === 'disconnect' ||
+    lower === 'unmount' ||
+    lower === 'prune' ||
+    lower.startsWith('exec_die') ||
+    lower.startsWith('exec_detach')
+  ) {
+    return 'warning';
+  }
+  if (
+    lower === 'start' ||
+    lower === 'unpause' ||
+    lower === 'create' ||
+    lower === 'connect' ||
+    lower === 'mount' ||
+    lower === 'pull' ||
+    lower.startsWith('exec_start') ||
+    lower.startsWith('exec_create') ||
+    lower.includes('healthy')
+  ) {
+    return 'success';
+  }
+  return 'neutral';
+}
+
+function eventTone(action: string): StatusTone {
+  return eventCategory(action);
+}
+
+function eventBadgeVariant(action: string): 'success' | 'danger' | 'warning' | 'outline' {
+  const cat = eventCategory(action);
+  if (cat === 'neutral') return 'outline';
+  return cat;
+}
 
 function diskPercentForServer(serverId: string): number | null {
   const frame = serverStore.latestHostMetricsByServer[serverId];
@@ -432,20 +578,49 @@ async function stopEventStreams() {
 function mergeDockerEvents(
   existing: DockerEvent[],
   incoming: DockerEvent[],
-  limit = 20,
+  limit = 50,
 ): DockerEvent[] {
   const seen = new Set<string>();
-  const merged: DockerEvent[] = [];
+  const deduped: DockerEvent[] = [];
   for (const evt of [...existing, ...incoming]) {
     const key = evt.id
       ? `${evt.serverId}:${evt.id}`
       : `${evt.serverId}:${evt.timestamp}:${evt.action}:${evt.actorId}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    merged.push(evt);
-    if (merged.length >= limit) break;
+    deduped.push(evt);
   }
-  return merged;
+  deduped.sort((a, b) => {
+    const ta = Date.parse(a.timestamp);
+    const tb = Date.parse(b.timestamp);
+    const validA = Number.isFinite(ta);
+    const validB = Number.isFinite(tb);
+    if (validA && validB && tb !== ta) return tb - ta;
+    if (validB && !validA) return 1;
+    if (validA && !validB) return -1;
+    return 0;
+  });
+  const lifecycle: DockerEvent[] = [];
+  const execProbes: DockerEvent[] = [];
+  for (const evt of deduped) {
+    if (isExecProbeEvent(evt.action)) {
+      if (execProbes.length < limit) execProbes.push(evt);
+    } else if (lifecycle.length < limit) {
+      lifecycle.push(evt);
+    }
+  }
+  const combined = [...lifecycle, ...execProbes];
+  combined.sort((a, b) => {
+    const ta = Date.parse(a.timestamp);
+    const tb = Date.parse(b.timestamp);
+    const validA = Number.isFinite(ta);
+    const validB = Number.isFinite(tb);
+    if (validA && validB && tb !== ta) return tb - ta;
+    if (validB && !validA) return 1;
+    if (validA && !validB) return -1;
+    return 0;
+  });
+  return combined;
 }
 
 async function loadEventHistory() {
@@ -604,8 +779,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <PageHeader title="Overview" :description="headerDescription">
+  <div class="flex flex-col gap-6 lg:min-h-0 lg:flex-1">
+    <PageHeader class="shrink-0" title="Overview" :description="headerDescription">
       <template #actions>
         <Button variant="outline" size="sm" @click="router.push('/servers')">
           <ServerIcon class="h-3.5 w-3.5" aria-hidden="true" />
@@ -636,7 +811,7 @@ onUnmounted(() => {
     <template v-else>
       <section
         :aria-label="overviewScope === 'single' ? 'Server summary' : 'Fleet summary'"
-        class="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
+        class="grid shrink-0 grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
       >
         <MetricSummaryCard
           v-if="overviewScope === 'all'"
@@ -699,7 +874,7 @@ onUnmounted(() => {
       <section
         v-if="!loadingData && scopedConnectedServers.length > 0"
         aria-label="Host disk pressure"
-        class="rounded-card border border-border bg-surface px-4 py-3"
+        class="shrink-0 rounded-card border border-border bg-surface px-4 py-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
@@ -728,7 +903,17 @@ onUnmounted(() => {
           to sample root filesystem capacity without background polling.
         </p>
 
-        <div v-else class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          v-else
+          :class="[
+            'mt-3 grid grid-cols-1 gap-3',
+            sampledHostDiskEntries.length === 2
+              ? 'sm:grid-cols-2'
+              : sampledHostDiskEntries.length >= 3
+                ? 'sm:grid-cols-2 lg:grid-cols-3'
+                : '',
+          ]"
+        >
           <button
             v-for="entry in sampledHostDiskEntries"
             :key="entry.serverId"
@@ -763,12 +948,14 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div class="grid grid-cols-1 items-stretch gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
         <section
           v-if="overviewScope === 'all'"
-          class="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
-          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div
+            class="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3"
+          >
             <h2 class="text-section font-semibold text-fg">Server Health</h2>
             <span class="font-mono text-2xs text-fg-subtle">{{ totalServers }} registered</span>
           </div>
@@ -788,7 +975,7 @@ onUnmounted(() => {
 
           <ul
             v-else
-            class="max-h-80 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+            class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll lg:max-h-none"
             role="list"
           >
             <li
@@ -872,18 +1059,34 @@ onUnmounted(() => {
 
         <section
           v-else-if="selectedSingleServer"
-          class="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
-          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <h2 class="text-section font-semibold text-fg">Host & Workloads</h2>
-            <Button
-              variant="ghost"
-              size="xs"
-              @click="openServerContainers(selectedSingleServer.id)"
-            >
-              All Containers
-              <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
-            </Button>
+          <div
+            class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5"
+          >
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-section font-semibold text-fg">Host & Workloads</h2>
+              <span v-if="!loadingData" class="font-mono text-2xs text-fg-subtle tabular-nums">
+                {{ runningWorkloads.length }} running
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <SegmentedControl
+                v-if="!loadingData && runningWorkloads.length > 0"
+                v-model="workloadSortBy"
+                :options="workloadSortOptions"
+                aria-label="Sort workloads by"
+              />
+              <Button
+                variant="ghost"
+                size="xs"
+                @click="openServerContainers(selectedSingleServer.id)"
+              >
+                All Containers
+                <ArrowUpRight class="h-3 w-3" aria-hidden="true" />
+              </Button>
+            </div>
           </div>
 
           <div v-if="loadingData" class="space-y-2 p-4">
@@ -893,87 +1096,171 @@ onUnmounted(() => {
           <template v-else>
             <dl
               v-if="selectedSingleInfo"
-              class="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-border bg-surface-muted/30 px-4 py-2.5 text-2xs sm:grid-cols-4"
+              class="grid shrink-0 grid-cols-2 gap-x-4 gap-y-2 border-b border-border bg-surface-muted/30 px-4 py-2.5 text-2xs sm:grid-cols-4"
             >
-              <div>
+              <div class="min-w-0">
                 <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">OS</dt>
                 <dd class="mt-0.5 truncate text-fg" :title="selectedSingleInfo.osName">
                   {{ selectedSingleInfo.osName }}
                 </dd>
               </div>
-              <div>
+              <div class="min-w-0">
                 <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
                   Docker
                 </dt>
-                <dd class="mt-0.5 font-mono text-fg">{{ selectedSingleInfo.dockerVersion }}</dd>
+                <dd class="mt-0.5 truncate font-mono text-fg">
+                  {{ selectedSingleInfo.dockerVersion }}
+                </dd>
               </div>
-              <div>
+              <div class="min-w-0">
                 <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
                   Capacity
                 </dt>
-                <dd class="mt-0.5 font-mono text-fg tabular-nums">
+                <dd class="mt-0.5 truncate font-mono text-fg tabular-nums">
                   {{ selectedSingleInfo.cpuCores }}c ·
                   {{ formatBytes(selectedSingleInfo.memoryTotalBytes) }}
                 </dd>
               </div>
-              <div>
+              <div class="min-w-0">
                 <dt class="text-3xs font-semibold uppercase tracking-widest text-fg-subtle">
                   Agent
                 </dt>
-                <dd class="mt-0.5 font-mono text-fg tabular-nums">
+                <dd
+                  class="mt-0.5 truncate font-mono text-fg tabular-nums"
+                  :title="
+                    selectedSingleAgentMetrics
+                      ? `v${selectedSingleInfo.agentVersion} · ${formatBytes(selectedSingleAgentMetrics.rssBytes)} RSS · ${formatCpuPercent(selectedSingleAgentMetrics.cpuPercent)} CPU`
+                      : `v${selectedSingleInfo.agentVersion}`
+                  "
+                >
                   v{{ selectedSingleInfo.agentVersion }}
                   <span v-if="selectedSingleAgentMetrics" class="text-fg-muted">
-                    · {{ formatBytes(selectedSingleAgentMetrics.rssBytes) }} ·
-                    {{ formatCpuPercent(selectedSingleAgentMetrics.cpuPercent) }}
+                    · {{ formatBytes(selectedSingleAgentMetrics.rssBytes) }}
                   </span>
                 </dd>
               </div>
             </dl>
 
             <EmptyState
-              v-if="topWorkloads.length === 0"
+              v-if="runningWorkloads.length === 0"
               title="No running containers"
               description="Start a container on this host to view live resource workloads."
               :icon="Box"
             />
 
-            <ul
-              v-else
-              class="max-h-72 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
-              role="list"
-            >
-              <li v-for="ctr in topWorkloads" :key="ctr.id">
-                <button
-                  type="button"
-                  class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
-                  :aria-label="`Inspect container ${ctr.name}`"
-                  @click="openContainerDetail(selectedSingleServer.id, ctr.id)"
-                >
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      <StatusDot tone="success" />
-                      <span class="truncate text-body font-medium text-fg">{{ ctr.name }}</span>
+            <template v-else>
+              <div
+                class="grid shrink-0 grid-cols-[minmax(0,1fr)_5.25rem_6.25rem] items-center gap-3 border-b border-border bg-surface-muted/40 px-4 py-1.5 text-3xs font-semibold uppercase tracking-widest text-fg-subtle"
+              >
+                <span>Container</span>
+                <span class="text-right">CPU</span>
+                <span class="text-right">Memory</span>
+              </div>
+
+              <ul
+                class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll lg:max-h-none"
+                role="list"
+              >
+                <li v-for="ctr in runningWorkloads" :key="ctr.id">
+                  <button
+                    type="button"
+                    class="grid w-full grid-cols-[minmax(0,1fr)_5.25rem_6.25rem] items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
+                    :aria-label="`Inspect container ${ctr.name}`"
+                    @click="openContainerDetail(selectedSingleServer.id, ctr.id)"
+                  >
+                    <div class="min-w-0">
+                      <div class="flex min-w-0 items-center gap-2">
+                        <StatusDot :tone="workloadTone(ctr.status)" />
+                        <span class="truncate text-body font-medium text-fg">{{ ctr.name }}</span>
+                        <Badge
+                          v-if="ctr.composeProject && ctr.composeProject !== ctr.name"
+                          variant="outline"
+                          class="hidden shrink-0 font-mono text-3xs sm:inline-flex"
+                        >
+                          {{ ctr.composeProject }}
+                        </Badge>
+                        <Badge
+                          v-if="workloadHealthState(ctr.status) === 'unhealthy'"
+                          variant="danger"
+                          class="shrink-0 text-3xs"
+                        >
+                          unhealthy
+                        </Badge>
+                      </div>
+                      <p
+                        class="mt-0.5 truncate pl-4 font-mono text-2xs text-fg-subtle"
+                        :title="ctr.image"
+                      >
+                        {{ formatWorkloadImage(ctr.image) }}
+                      </p>
                     </div>
-                    <p class="mt-0.5 truncate pl-4 font-mono text-2xs text-fg-subtle">
-                      {{ ctr.image }}
-                    </p>
-                  </div>
-                  <div class="flex shrink-0 items-center gap-3 font-mono text-2xs tabular-nums">
-                    <span class="text-fg">{{ formatCpuPercent(ctr.cpuPercent) }}</span>
-                    <span class="text-fg-muted">{{ formatBytes(ctr.memoryUsedBytes) }}</span>
-                  </div>
-                </button>
-              </li>
-            </ul>
+
+                    <div class="min-w-0">
+                      <div class="text-right font-mono text-2xs font-medium text-fg tabular-nums">
+                        {{ formatCpuPercent(ctr.cpuPercent) }}
+                      </div>
+                      <div
+                        class="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-muted"
+                        aria-hidden="true"
+                      >
+                        <div
+                          class="h-full rounded-full bg-chart-cpu transition-[width] duration-300"
+                          :style="{ width: `${workloadCpuPercentWidth(ctr.cpuPercent)}%` }"
+                        />
+                      </div>
+                    </div>
+
+                    <div
+                      class="min-w-0"
+                      :title="`${formatBytes(ctr.memoryUsedBytes)} (${workloadMemoryMeta(ctr)})`"
+                    >
+                      <div
+                        class="whitespace-nowrap text-right font-mono text-2xs font-medium text-fg tabular-nums"
+                      >
+                        {{ formatBytes(ctr.memoryUsedBytes) }}
+                      </div>
+                      <div
+                        class="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-muted"
+                        aria-hidden="true"
+                      >
+                        <div
+                          :class="[
+                            'h-full rounded-full transition-[width] duration-300',
+                            workloadMemoryBarClass(ctr),
+                          ]"
+                          :style="{ width: `${workloadMemorySharePercent(ctr)}%` }"
+                        />
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              </ul>
+            </template>
           </template>
         </section>
 
         <section
-          class="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
+          class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
         >
-          <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <h2 class="text-section font-semibold text-fg">Recent Docker Events</h2>
-            <Activity class="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+          <div
+            class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5"
+          >
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-section font-semibold text-fg">Recent Docker Events</h2>
+              <span v-if="!loadingData" class="font-mono text-2xs text-fg-subtle tabular-nums">
+                {{ filteredEvents.length }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <SegmentedControl
+                v-if="!loadingData && scopedEvents.length > 0"
+                v-model="eventFilterMode"
+                :options="eventFilterOptions"
+                aria-label="Filter Docker events"
+              />
+              <Activity class="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+            </div>
           </div>
 
           <div v-if="loadingData" class="space-y-2 p-4">
@@ -991,41 +1278,54 @@ onUnmounted(() => {
             :icon="Activity"
           />
 
+          <EmptyState
+            v-else-if="filteredEvents.length === 0"
+            title="No lifecycle events"
+            :description="`${hiddenExecEventsCount} healthcheck exec event${hiddenExecEventsCount === 1 ? '' : 's'} hidden.`"
+            :icon="Activity"
+          >
+            <Button variant="outline" size="xs" @click="eventFilterMode = 'all'">
+              Show All Events
+            </Button>
+          </EmptyState>
+
           <ul
             v-else
-            class="max-h-80 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll"
+            class="min-h-0 max-h-112 flex-1 divide-y divide-border overflow-x-hidden overflow-y-auto dv-scroll lg:max-h-none"
             role="list"
           >
-            <li v-for="evt in scopedEvents" :key="evt.id" class="min-w-0">
+            <li v-for="evt in filteredEvents" :key="evt.id" class="min-w-0">
               <button
                 type="button"
                 class="flex w-full min-w-0 items-start gap-3 overflow-hidden px-4 py-2.5 text-left transition-colors hover:bg-surface-muted/60 cursor-pointer"
                 :aria-label="`Inspect logs for ${evt.actorName} on ${evt.serverName}`"
                 @click="openEventLogs(evt)"
               >
-                <span
-                  class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-                  aria-hidden="true"
-                />
+                <StatusDot :tone="eventTone(evt.action)" class="mt-1.5 shrink-0" />
                 <div class="min-w-0 flex-1 overflow-hidden">
-                  <div class="flex min-w-0 flex-wrap items-center gap-2">
-                    <span class="min-w-0 max-w-full truncate text-body font-medium text-fg">
-                      {{ evt.actorName }}
+                  <div class="flex min-w-0 items-baseline justify-between gap-2">
+                    <div class="flex min-w-0 items-baseline gap-2">
+                      <span class="truncate text-body font-medium text-fg">
+                        {{ evt.actorName }}
+                      </span>
+                      <span class="hidden shrink-0 font-mono text-3xs text-fg-subtle sm:inline">
+                        {{ evt.serverName }} · {{ evt.actorId.slice(0, 12) }}
+                      </span>
+                    </div>
+                    <span class="shrink-0 font-mono text-2xs text-fg-subtle tabular-nums">
+                      {{ formatTimeShort(evt.timestamp) }}
                     </span>
+                  </div>
+                  <div class="mt-1 flex min-w-0 items-center">
                     <Badge
+                      :variant="eventBadgeVariant(evt.action)"
                       class="max-w-full min-w-0 overflow-hidden font-mono"
                       :title="evt.action"
                     >
                       <span class="min-w-0 truncate">{{ evt.action }}</span>
                     </Badge>
                   </div>
-                  <p class="mt-0.5 truncate font-mono text-2xs text-fg-subtle">
-                    {{ evt.serverName }} · {{ evt.actorId.slice(0, 12) }}
-                  </p>
                 </div>
-                <span class="shrink-0 font-mono text-2xs text-fg-subtle">
-                  {{ formatTimeShort(evt.timestamp) }}
-                </span>
               </button>
             </li>
           </ul>

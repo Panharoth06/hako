@@ -33,6 +33,18 @@ describe('App Shell (AppLayout, AppSidebar, AppHeader)', () => {
       attachTo: document.body,
     });
 
+    const mainContentWrapper = wrapper.find('#main-content > div');
+    expect(mainContentWrapper.classes()).toContain('w-full');
+    expect(mainContentWrapper.classes()).not.toContain('max-w-screen-2xl');
+
+    await router.push('/containers');
+    await flushPromises();
+    expect(wrapper.find('#main-content').classes()).toContain('overflow-hidden');
+    expect(wrapper.find('#main-content > div').classes()).toContain('flex-1');
+
+    await router.push('/');
+    await flushPromises();
+
     const navButtons = wrapper.findAll('nav[aria-label="Primary"] button');
     expect(navButtons.length).toBe(10);
 

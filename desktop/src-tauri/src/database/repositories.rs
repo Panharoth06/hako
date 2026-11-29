@@ -527,10 +527,27 @@ impl Database {
                 sqlx::query(
                     r#"
                     SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp
-                    FROM docker_events_history
-                    WHERE server_id = ?1 AND recorded_at_ms >= ?2
+                    FROM (
+                        SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                        FROM (
+                            SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                            FROM docker_events_history
+                            WHERE server_id = ?1 AND recorded_at_ms >= ?2
+                            ORDER BY recorded_at_ms DESC, seq DESC
+                            LIMIT ?3
+                        )
+                        UNION
+                        SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                        FROM (
+                            SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                            FROM docker_events_history
+                            WHERE server_id = ?1 AND recorded_at_ms >= ?2
+                              AND LOWER(action) NOT LIKE 'exec\_%' ESCAPE '\'
+                            ORDER BY recorded_at_ms DESC, seq DESC
+                            LIMIT ?3
+                        )
+                    )
                     ORDER BY recorded_at_ms DESC, seq DESC
-                    LIMIT ?3
                     "#,
                 )
                 .bind(sid)
@@ -543,10 +560,27 @@ impl Database {
                 sqlx::query(
                     r#"
                     SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp
-                    FROM docker_events_history
-                    WHERE recorded_at_ms >= ?1
+                    FROM (
+                        SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                        FROM (
+                            SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                            FROM docker_events_history
+                            WHERE recorded_at_ms >= ?1
+                            ORDER BY recorded_at_ms DESC, seq DESC
+                            LIMIT ?2
+                        )
+                        UNION
+                        SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                        FROM (
+                            SELECT id, server_id, server_name, event_type, action, actor_name, actor_id, timestamp, recorded_at_ms, seq
+                            FROM docker_events_history
+                            WHERE recorded_at_ms >= ?1
+                              AND LOWER(action) NOT LIKE 'exec\_%' ESCAPE '\'
+                            ORDER BY recorded_at_ms DESC, seq DESC
+                            LIMIT ?2
+                        )
+                    )
                     ORDER BY recorded_at_ms DESC, seq DESC
-                    LIMIT ?2
                     "#,
                 )
                 .bind(cutoff_ms)
@@ -1260,5 +1294,81 @@ mod tests {
             .await
             .expect("cascaded docker events")
             .is_empty());
+    }
+
+    #[tokio::test]
+    async fn docker_events_history_preserves_lifecycle_events_beyond_exec_probe_limit() {
+        let dir = tempdir().expect("tempdir");
+        let db_path = dir.path().join("hako-events.db");
+        let pool = init_pool(&db_path).await.expect("init_pool");
+        let db = Database::new(pool);
+
+        let now = now_utc_rfc3339();
+        let server = Server {
+            id: "srv-1".to_string(),
+            name: "prod".to_string(),
+            transport_mode: TransportMode::Ssh,
+            host: "10.0.0.1".to_string(),
+            port: 22,
+            ssh_host_alias: None,
+            ssh_user: Some("deploy".to_string()),
+            certificate_id: None,
+            enabled: true,
+            created_at: now.clone(),
+            updated_at: now,
+        };
+        db.insert_server(&server).await.expect("insert_server");
+
+        let base_ms: i64 = 1_700_000_000_000;
+        let lifecycle = DockerEvent {
+            id: "evt-lifecycle-1".to_string(),
+            server_id: "srv-1".to_string(),
+            server_name: "prod".to_string(),
+            event_type: "container".to_string(),
+            action: "restart".to_string(),
+            actor_name: "api".to_string(),
+            actor_id: "ctr-1".to_string(),
+            timestamp: "2023-11-14T22:13:20.000Z".to_string(),
+        };
+        db.insert_docker_event_and_prune(&lifecycle, base_ms, base_ms - DOCKER_EVENTS_RETENTION_MS)
+            .await
+            .expect("insert_lifecycle");
+
+        for idx in 0..30 {
+            let probe = DockerEvent {
+                id: format!("evt-exec-{idx}"),
+                server_id: "srv-1".to_string(),
+                server_name: "prod".to_string(),
+                event_type: "container".to_string(),
+                action: "exec_start: /bin/sh -c true".to_string(),
+                actor_name: "api".to_string(),
+                actor_id: "ctr-1".to_string(),
+                timestamp: "2023-11-14T22:14:00.000Z".to_string(),
+            };
+            db.insert_docker_event_and_prune(
+                &probe,
+                base_ms + 1000 + idx,
+                base_ms - DOCKER_EVENTS_RETENTION_MS,
+            )
+            .await
+            .expect("insert_exec");
+        }
+
+        let all_servers = db
+            .list_docker_events_history(None, base_ms - DOCKER_EVENTS_RETENTION_MS, 20)
+            .await
+            .expect("list_all_servers");
+        assert!(all_servers
+            .iter()
+            .any(|e| e.id == "evt-lifecycle-1" && e.action == "restart"));
+        assert_eq!(all_servers[0].id, "evt-exec-29");
+
+        let single_server = db
+            .list_docker_events_history(Some("srv-1"), base_ms - DOCKER_EVENTS_RETENTION_MS, 20)
+            .await
+            .expect("list_single_server");
+        assert!(single_server
+            .iter()
+            .any(|e| e.id == "evt-lifecycle-1" && e.action == "restart"));
     }
 }

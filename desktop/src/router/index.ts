@@ -21,7 +21,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'overview',
     component: OverviewView,
-    meta: { title: 'Overview' },
+    meta: { title: 'Overview', fullHeight: 'lg' },
   },
   {
     path: '/servers',
@@ -33,13 +33,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/containers',
     name: 'containers',
     component: ContainersView,
-    meta: { title: 'Containers' },
+    meta: { title: 'Containers', fullHeight: true },
   },
   {
     path: '/containers/:serverId/:containerId',
     name: 'container-detail',
     component: ContainerDetailView,
-    meta: { title: 'Container Detail' },
+    meta: { title: 'Container Detail', fullHeight: true },
   },
   {
     path: '/images',
